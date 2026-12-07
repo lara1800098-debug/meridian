@@ -184,6 +184,16 @@ html[data-theme="light"] .scope h1{color:#fff}
 .pill.lux{background:rgba(176,137,62,.16);color:#9a7428;border:1px solid rgba(176,137,62,.35)}
 .idot{display:inline-block;width:8px;height:8px;border-radius:50%;background:hsl(var(--h) 55% 45%);margin-inline-end:5px}
 .indtable{margin-top:18px;overflow-x:auto}.indtable table{width:100%;border-collapse:collapse;font-size:13.5px}.indtable th,.indtable td{padding:10px 14px;border-bottom:1px solid var(--line);text-align:start;white-space:nowrap}.indtable thead th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3)}
+.access .atabs{margin-bottom:10px;flex-wrap:wrap}
+.routes{list-style:none;margin:0;padding:0;display:grid;gap:8px}.routes li{display:grid;grid-template-columns:64px 1fr;gap:10px;align-items:start;padding:10px 12px;border:1px solid var(--line);border-radius:10px}
+.routes p{margin:2px 0 0;font-size:13px;color:var(--ink-2);line-height:1.5}
+.rw{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;border-radius:6px;padding:3px 6px;text-align:center}.rw.high{background:var(--sea-soft);color:var(--sea)}.rw.med{background:var(--brass-soft);color:var(--brass)}.rw.low{background:var(--line);color:var(--ink-3)}
+.finds{list-style:none;margin:0;padding:0;display:grid;gap:6px}.finds li{display:flex;flex-direction:column;padding:8px 12px;border:1px solid var(--line);border-radius:10px}.finds a{color:var(--sea);text-decoration:none}.finds span{font-size:12.5px;color:var(--ink-3)}
+.evs{margin:6px 0;padding-inline-start:18px;font-size:13px;line-height:1.7}
+.conn a.btn{text-decoration:none;color:var(--sea)}.conn{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}@media (max-width:700px){.conn{grid-template-columns:1fr}}.conn p{margin:4px 0 8px}
+.askpre{white-space:pre-wrap;font-size:12px;background:var(--bg,rgba(0,0,0,.03));border:1px solid var(--line);border-radius:8px;padding:8px;margin:6px 0}
+.paths{list-style:none;margin:6px 0;padding:0;display:grid;gap:6px}.path{display:flex;gap:8px;align-items:center;padding:6px 10px;border:1px solid var(--line);border-radius:8px}.path>div{flex:1;min-width:0;display:flex;flex-direction:column}.path small{color:var(--ink-3)}
+.pathform{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.pathform input{flex:1 1 180px;min-width:0}
 .pagehead{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-end;justify-content:space-between;margin-top:18px}
 .pagehead h1{font-size:clamp(24px,3vw,32px);letter-spacing:-.02em}
 .pagehead p{margin:4px 0 0;color:var(--ink-3);max-width:72ch}
@@ -1269,6 +1279,86 @@ function accountBrief(p, cs, kind) {
       </dl></div>
   </section>`;
 }
+/* ---------- GET TO THE PERSON: routes in, where to find them, Concentrix connections ---------- */
+// Public industry events where buyers in each industry gather. Typical timing only — always check this year's dates.
+const EVENTS = {
+  healthcare: [["World Health Expo (WHX) Dubai — formerly Arab Health", "Dubai", "early in the year"], ["Global Health Exhibition", "Riyadh", "autumn"], ["Africa Health ExCon", "Cairo", "mid-year"]],
+  fintech: [["Money20/20 Middle East", "Riyadh", "autumn"], ["Seamless Middle East", "Dubai", "spring"], ["Dubai FinTech Summit", "Dubai", "spring"], ["Abu Dhabi Finance Week", "Abu Dhabi", "December"]],
+  bfsi: [["Money20/20 Middle East", "Riyadh", "autumn"], ["Abu Dhabi Finance Week", "Abu Dhabi", "December"], ["Seamless Middle East", "Dubai", "spring"]],
+  luxury: [["Seamless Middle East (retail & e-commerce)", "Dubai", "spring"], ["Brand launches and pop-ups around Dubai Shopping Festival and Riyadh Season", "Dubai / Riyadh", "winter"], ["GITEX Global (retail tech)", "Dubai", "October"]],
+  government: [["World Government Summit", "Dubai", "February"], ["GITEX Global", "Dubai", "October"], ["LEAP", "Riyadh", "early in the year"], ["Cairo ICT", "Cairo", "November"]],
+  tech: [["GITEX Global", "Dubai", "October"], ["LEAP", "Riyadh", "early in the year"], ["Cairo ICT", "Cairo", "November"]],
+  travel: [["Arabian Travel Market", "Dubai", "spring"], ["Future Hospitality Summit", "Riyadh", "spring"]],
+  real_estate: [["Cityscape Global", "Riyadh", "autumn"], ["Cityscape Egypt", "Cairo", "varies"]],
+  other: [["GITEX Global", "Dubai", "October"], ["LEAP", "Riyadh", "early in the year"]],
+};
+// Which Concentrix leader is the natural peer for the person's role (a role, never a named person).
+function peerFor(title = "") {
+  const t = title.toLowerCase();
+  if (/chief executive|ceo|managing director|founder|president|chairman|director general|secretary general/.test(t)) return ["Concentrix country or MET regional leader", "Top executives take a first meeting with a peer, not with sales. Ask your MET leader to send a two-line note."];
+  if (/operat|coo|service|contact cent|customer care|happiness/.test(t)) return ["Concentrix operations / delivery leader", "Operations leaders trust people who have run large service floors. Offer a site walk-through with our delivery head."];
+  if (/experience|cx|customer|client|patient|clientel/.test(t)) return ["Concentrix CX consulting lead", "Lead with an outside-in view of their service, not a pitch: a short CX health check finding."];
+  if (/financ|cfo|revenue|collect|credit|account/.test(t)) return ["Concentrix finance & back-office solutions lead", "Talk cost per transaction, cash collected and working capital — CFO language."];
+  if (/digital|technolog|information|cio|cto|cdo|data|ai|innovation/.test(t)) return ["Concentrix technology / iX solutions lead", "Bring a working demo (iX Hello, iX Hero) and talk integration, data and security."];
+  if (/procure|purchas|sourcing|tender|contract/.test(t)) return ["Concentrix bid / deal-desk lead", "Procurement wants compliance, references and clear pricing. Use the formal channel only."];
+  if (/hr|people|talent|human/.test(t)) return ["Concentrix talent / workforce leader", "Talk nationalisation, hiring speed and training academies."];
+  return ["Concentrix MET account leader for this industry", "Pick the most senior colleague with a reason to call: a shared client, event or partner."];
+}
+const gsearch = (q) => `https://www.google.com/search?q=${encodeURIComponent(q)}`;
+const lipost = (q) => `https://www.linkedin.com/search/results/content/?keywords=${encodeURIComponent(q)}`;
+const PATH_STATUS = [["idea", "Idea"], ["asked", "Asked colleague"], ["intro", "Intro made"], ["meeting", "Meeting booked"], ["dead", "Dead end"]];
+function accessBrief(p, rcpt) {
+  const org = p.org || "the organisation", who = rcpt.name || rcpt.title || "the buyer", title = rcpt.title || "";
+  const ik = typeof indOf === "function" ? indOf(p) : "other", ind = INDK?.[ik];
+  const [peer, peerWhy] = peerFor(title);
+  const src = (p.sources || []).map((s) => safeUrl(s.url)).find(Boolean);
+  const namedHere = rcpt.name && (p.people || []).find((x) => x.name === rcpt.name);
+  const gov = p.sector === "government", tender = isTender(p);
+  const tab = S.atab || "routes";
+  const pipeSame = S.deals.filter((d) => (d.status || "open") === "open" && d.org && d.org !== p.org && S.logos.some((l) => l.name === d.org && indOf(l) === ik)).slice(0, 4);
+  const sameInd = S.logos.filter((l) => l.name !== p.org && indOf(l) === ik && l.country === p.country && l.qualifies && !l.international).slice(0, 5);
+  const routes = [
+    tender && ["Formal channel first", "This is a live tender. Use only the clarification questions and contacts named in the tender documents — side contact with the evaluation team can disqualify the bid. Warm routes below are for the wider relationship after award.", "high"],
+    ["Warm intro through a mutual connection", `Open ${who}'s LinkedIn and check 2nd-degree connections. A colleague who knows them can forward a two-line note — reply rates are far higher than a cold email.`, "high"],
+    ["Executive peer-to-peer", `Match ${title || "their role"} with a ${peer}. ${peerWhy}`, "high"],
+    namedHere || src ? ["Open with their own news", `${rcpt.name ? rcpt.name + " was named in" : "Start from"} "${p.title.slice(0, 110)}${p.title.length > 110 ? "…" : ""}". Congratulate, add one useful point, ask one question. Engage with their LinkedIn posts for a week or two before the ask.`, "med"] : null,
+    ["Invite them to see it, not hear it", "Offer a Dubai experience-centre visit or a live demo of a floor running their kind of work. Senior buyers accept visits more readily than sales meetings.", "med"],
+    ["Give before you ask", `Offer a free 2-week outside-in CX check of ${org}'s channels (mystery calls, chat, app reviews) and share the findings in a 20-minute call.`, "med"],
+    ind?.featured || EVENTS[ik] ? ["Meet them where they gather", `Check the speaker and exhibitor lists of the events below for ${org}. Book a 15-minute meeting before the event — calendars fill early.`, "med"] : null,
+    ["Through a technology partner", `If ${org} is rolling out a new contact-centre, CRM or cloud platform, the vendor's account team often needs a delivery partner and can introduce us.`, "low"],
+    ["The side door", `Reach the person one level below ${who} who lives with the problem daily (see "Roles we should reach"). They become your internal champion and bring you up.`, "low"],
+    gov && ["Government etiquette", "Request meetings through the entity's official channel or the director's office, ideally referencing a public programme they announced. Register as a supplier on their official portal if required.", "low"],
+  ].filter(Boolean);
+  const find = [
+    src && [`The article${rcpt.name ? " that names " + rcpt.name : ""}`, src, "Read their exact words: reuse them in your opener."],
+    [`${who} on LinkedIn`, li(`${rcpt.name || title} ${org}`), "Check mutual connections, past employers and recent posts."],
+    rcpt.name && [`${rcpt.name}'s recent posts`, lipost(`${rcpt.name}`), "What they post about is what they care about this quarter."],
+    rcpt.name && ["Talks, panels and interviews", gsearch(`"${rcpt.name}" ${org} (speaker OR panel OR interview OR keynote)`), "A quote from their own talk is the strongest opener there is."],
+    [`${org} leadership & newsroom`, gsearch(`${org} leadership team OR newsroom OR press release`), "Confirm the current title — people move fast."],
+    [`${org} annual report / strategy`, gsearch(`${org} annual report OR strategy 2030 customer experience`), "Find their stated goals and link your pitch to one of them."],
+  ].filter(Boolean);
+  const ev = (EVENTS[ik] || EVENTS.other).map(([n, c, w]) => `<li><b>${esc(n)}</b> <span class="small">${esc(c)} · typically ${esc(w)}</span> <a class="cite" href="${esc(gsearch(n + " " + new Date().getFullYear() + " speakers"))}" target="_blank" rel="noopener noreferrer">speakers ↗</a></li>`).join("");
+  const ask = `Hi all — does anyone know ${rcpt.name ? rcpt.name + (title ? ", " + title : "") : "anyone senior in " + (title || "customer operations")} at ${org}${p.country ? " (" + (MK[p.country]?.[0] || p.country) + ")" : ""}?\nWhy now: ${p.title}\nLooking for a warm intro or 10 minutes of context. Ex-${org} colleagues, shared clients or partners on the account all help. Thanks!`;
+  const paths = (S.playState[p.id] || {}).paths || [];
+  const plist = paths.map((x, i) => `<li class="path"><div><b dir="auto">${esc(x.via)}</b><small dir="auto">${esc(x.how || "")}</small></div><select data-pathst="${i}" aria-label="Status">${PATH_STATUS.map(([k, l]) => `<option value="${k}" ${x.st === k ? "selected" : ""}>${l}</option>`).join("")}</select><button class="linkbtn" data-pathdel="${i}" aria-label="Remove">✕</button></li>`).join("");
+  const body = tab === "routes" ? `<ol class="routes">${routes.map(([h, d, w]) => `<li><span class="rw ${w}">${w === "high" ? "Best" : w === "med" ? "Strong" : "Also"}</span><div><b>${esc(h)}</b><p>${esc(d)}</p></div></li>`).join("")}</ol>`
+    : tab === "find" ? `<ul class="finds">${find.map(([h, u, d]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener noreferrer"><b>${esc(h)} ↗</b></a><span>${esc(d)}</span></li>`).join("")}</ul>
+        <div class="label" style="margin-top:12px">Events where ${esc(ind?.en || "this industry")} buyers gather</div><ul class="evs">${ev}</ul>
+        <p class="small" style="color:var(--ink-3)">Links open a search in your own browser. Meridian does not collect personal contact details — use business channels only.</p>`
+    : `<div class="conn">
+        <div><div class="label">1 · Ex-${esc(org)} people now at Concentrix</div><p class="small">Former employees know who decides and how. Search, then message them internally.</p><a class="btn sm" href="${esc(li(`Concentrix ${org}`))}" target="_blank" rel="noopener noreferrer">Find Concentrix people with ${esc(org)} in their history ↗</a></div>
+        <div><div class="label">2 · Your peer for ${esc(who)}</div><p class="small"><b>${esc(peer)}</b> — ${esc(peerWhy)}</p></div>
+        <div><div class="label">3 · Accounts you can use as references</div>${pipeSame.length ? `<p class="small">Same industry, already in our pipeline — ask the deal owner for context:</p><div class="looks">${pipeSame.map((d) => `<span class="look q">${esc(d.org)}</span>`).join("")}</div>` : ""}<p class="small">Name a Concentrix client in ${esc(ind?.en || "this industry")}${p.country ? " in " + esc(MK[p.country]?.[0] || p.country) : ""} only with the account owner's OK.${sameInd.length ? " Peers they watch: " + sameInd.map((l) => esc(l.name)).join(", ") + "." : ""}</p></div>
+        <div><div class="label">4 · Ask the team</div><pre class="askpre">${esc(ask)}</pre><button class="btn sm" id="copyAsk">Copy internal ask</button></div>
+      </div>`;
+  return `<section class="ab access"><h3><span class="abn">5</span>Get to ${esc(rcpt.name || "the person")}</h3>
+    <p class="small" style="margin:0 0 10px;color:var(--ink-3)">Email alone rarely opens a door. Pick two or three routes and run them in parallel. Choose who to target under "Points of contact" (Write to).</p>
+    <div class="seg atabs">${[["routes", "Routes in"], ["find", "Where to find them"], ["conn", "Concentrix connections"]].map(([k, l]) => `<button data-atab="${k}" aria-pressed="${tab === k}">${l}</button>`).join("")}</div>
+    <div class="abody">${body}</div>
+    <div class="label" style="margin-top:14px">Warm-path tracker <span class="small" style="text-transform:none;letter-spacing:0">— shared with the team</span></div>
+    ${plist ? `<ul class="paths">${plist}</ul>` : `<p class="small" style="color:var(--ink-3);margin:4px 0">No routes logged yet. Log who you asked and where it stands.</p>`}
+    <form id="pathForm" class="pathform"><input id="pathVia" required maxlength="80" placeholder="Who or what (e.g. Ahmed — ex-${esc(org)}; GITEX; cloud partner)"><input id="pathHow" maxlength="140" placeholder="Note (optional)"><button class="btn sm">+ Log route</button></form></section>`;
+}
 function oppDetail(p) {
   if (!p) return `<div class="empty">—</div>`;
   const cs = catsOf(p), kind = orgKind(p), st = playStatus(p), ps = S.playState[p.id] || {};
@@ -1295,6 +1385,7 @@ function oppDetail(p) {
     ${accountBrief(p, cs, kind)}
     ${playbook(p, cs)}
     ${(p.related || []).length ? `<div><div class="label">${esc(L("More news on this logo", "أخبار أخرى عن هذه الجهة"))}</div><ul class="upd" style="margin-top:4px">${p.related.map((r) => { const u = safeUrl(r.url); return `<li><time>${esc(fmtDate(r.date).replace(/ \d{4}$/, ""))}</time><span dir="auto">${u ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(r.title)}</a>` : esc(r.title)}</span></li>`; }).join("")}</ul></div>` : ""}
+    ${accessBrief(p, rcpt)}
     <section class="pocs"><h3>${esc(L("Points of contact", "جهات الاتصال"))}</h3>
       ${named ? `<div class="label">${esc(L("Named in the news", "وردت أسماؤهم في الأخبار"))}</div><ul class="poclist">${named}</ul>` : ""}
       <div class="label">${esc(L("Roles we should reach", "أدوار ينبغي الوصول إليها"))}</div><ul class="poclist">${roles}</ul>
@@ -1928,6 +2019,12 @@ function bind() {
   m.querySelectorAll("[data-delcontact]").forEach((b) => { let armed = false; b.onclick = () => { if (!armed) { armed = true; b.textContent = L("Delete?", "حذف؟"); return; } delContact(b.dataset.delcontact); }; });
   m.querySelectorAll("[data-copytext]").forEach((b) => (b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.copytext); toast(t("copied")); } catch {} }));
   const pf = $("#promoteForm"); if (pf) pf.onsubmit = async (e) => { e.preventDefault(); const p = S.plays.find((x) => x.id === S.osel); if (!p) return; await savePlayState(p.id, { promoted: true, promotedNote: $("#promoteNote").value.trim() || null, promotedBy: S.me?.id || null, promotedAt: new Date().toISOString() }); S.oev = "demand"; toast(L("Moved to Buying now", "نُقلت إلى يشترون الآن")); render(); };
+  m.querySelectorAll("[data-atab]").forEach((b) => (b.onclick = () => { S.atab = b.dataset.atab; render(); }));
+  const ca = $("#copyAsk"); if (ca) ca.onclick = async () => { try { await navigator.clipboard.writeText($(".askpre").textContent); toast("Copied — paste it in your team chat"); } catch {} };
+  const curP = () => S.plays.find((x) => x.id === S.osel);
+  const pthf = $("#pathForm"); if (pthf) pthf.onsubmit = (e) => { e.preventDefault(); const p = curP(); if (!p) return; const via = $("#pathVia").value.trim(); if (!via) return; savePlayState(p.id, { paths: [...((S.playState[p.id] || {}).paths || []), { via, how: $("#pathHow").value.trim(), st: "idea", at: new Date().toISOString() }] }); };
+  m.querySelectorAll("[data-pathst]").forEach((sel) => (sel.onchange = () => { const p = curP(); if (!p) return; const ps = [...((S.playState[p.id] || {}).paths || [])]; ps[+sel.dataset.pathst] = { ...ps[+sel.dataset.pathst], st: sel.value }; savePlayState(p.id, { paths: ps }); }));
+  m.querySelectorAll("[data-pathdel]").forEach((b) => (b.onclick = () => { const p = curP(); if (!p) return; const ps = ((S.playState[p.id] || {}).paths || []).filter((_, i) => i !== +b.dataset.pathdel); savePlayState(p.id, { paths: ps }); }));
   const cf = $("#cform"); if (cf) cf.onsubmit = (e) => { e.preventDefault(); const p = S.plays.find((x) => x.id === S.osel); if (p) saveContact(p.org || p.title); };
   const oc = $("#oCopy"); if (oc) oc.onclick = async () => { try { await navigator.clipboard.writeText($("#oText").textContent); toast(t("copied")); } catch { const r = document.createRange(); r.selectNodeContents($("#oText")); getSelection().removeAllRanges(); getSelection().addRange(r); } };
   const od = $("#oDraft"); if (od) od.onclick = () => draftOpp(od);
