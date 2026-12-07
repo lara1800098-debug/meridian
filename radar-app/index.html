@@ -208,6 +208,12 @@ html[data-theme="light"] .scope h1{color:#fff}
 .askpre{white-space:pre-wrap;font-size:12px;background:var(--bg,rgba(0,0,0,.03));border:1px solid var(--line);border-radius:8px;padding:8px;margin:6px 0}
 .paths{list-style:none;margin:6px 0;padding:0;display:grid;gap:6px}.path{display:flex;gap:8px;align-items:center;padding:6px 10px;border:1px solid var(--line);border-radius:8px}.path>div{flex:1;min-width:0;display:flex;flex-direction:column}.path small{color:var(--ink-3)}
 .pathform{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.pathform input{flex:1 1 180px;min-width:0}
+.waybar{margin-top:16px;padding:14px 16px;border-left:4px solid var(--good)}
+.wayh{display:flex;gap:12px;align-items:center}.wayh>div{flex:1;display:flex;flex-direction:column;gap:2px}.wayh .small{color:var(--ink-3)}.key{font-size:20px}
+.wayl{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;margin-top:10px}
+.wayi{display:flex;flex-direction:column;align-items:flex-start;text-align:start;gap:2px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-size:12.5px}.wayi span{color:var(--ink-3)}
+.wayi.warm{border-color:var(--good);background:rgba(83,192,138,.08)}.wayi.named{border-color:rgba(29,111,123,.4)}
+.pill.way{font-size:10.5px;padding:0 7px}.pill.way.warm{background:rgba(83,192,138,.16);color:var(--good)}.pill.way.named{background:var(--sea-soft);color:var(--sea)}
 .pagehead{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-end;justify-content:space-between;margin-top:18px}
 .pagehead h1{font-size:clamp(24px,3vw,32px);letter-spacing:-.02em}
 .pagehead p{margin:4px 0 0;color:var(--ink-3);max-width:72ch}
@@ -550,7 +556,7 @@ const T = {
 /* ---------------- state ---------------- */
 const S = {
   lang: "en", olang: "en", cur: load("mer_cur2", "USD"), view: "radar",
-  plays: [], logos: [], trends: [], contacts: [], ocountry: "ALL", ocat: "ALL", oind: "ALL", ind: null, luxury: [], osort: "urgency", oshow: "open", osel: null, oto: "r0", osearch: "", oev: "all", lq: load("mer_lq2", "q"), lc: "ALL", lsearch: "", lintl: false, offers: {}, playState: {}, deals: [], settings: {}, sel: null, filter: load("mer_filter", "open"),
+  plays: [], logos: [], trends: [], contacts: [], ocountry: "ALL", ocat: "ALL", oind: "ALL", oway: false, ind: null, luxury: [], osort: "urgency", oshow: "open", osel: null, oto: "r0", osearch: "", oev: "all", lq: load("mer_lq2", "q"), lc: "ALL", lsearch: "", lintl: false, offers: {}, playState: {}, deals: [], settings: {}, sel: null, filter: load("mer_filter", "open"),
   db: null, user: null, me: null, profiles: {}, sample: null, downloads: null, live: false, outLang: null,
 };
 function load(k, d) { try { return localStorage.getItem(k) ?? d; } catch { return d; } }
@@ -1006,11 +1012,27 @@ const orgKind = (p) => (p.sector === "government" ? "gov" : ["funding"].includes
 const li = (q) => `https://www.linkedin.com/search/results/people/?keywords=${encodeURIComponent(q)}`;
 const contactsFor = (p) => S.contacts.filter((c) => c.org && p.org && c.org.toLowerCase() === p.org.toLowerCase());
 
+/** A way in: someone we can actually reach — our own contact, a logged intro, or a decision-maker named in the news. */
+function wayIn(p) {
+  const ours = contactsFor(p), paths = (S.playState[p.id] || {}).paths || [];
+  const intro = paths.find((x) => ["intro", "meeting"].includes(x.st));
+  if (ours.length) return { k: "warm", short: "Our contact", label: `Our contact: ${ours[0].name}${ours.length > 1 ? ` +${ours.length - 1}` : ""}` };
+  if (intro) return { k: "warm", short: intro.st === "meeting" ? "Meeting booked" : "Intro made", label: `${intro.st === "meeting" ? "Meeting booked" : "Intro made"}: ${intro.via}` };
+  if ((p.people || []).length) { const x = p.people[0]; return { k: "named", short: "Named contact", label: `${x.name}${x.title ? ", " + x.title : ""}` }; }
+  return null;
+}
+function wayBanner(list) {
+  const w = list.filter((p) => wayIn(p));
+  if (!w.length) return "";
+  return `<section class="panel waybar"><div class="wayh"><span class="key">🔑</span><div><b>${w.length} of ${list.length} opportunities have a way in</b><span class="small">A decision-maker named in the news, one of our contacts, or an intro already made. Start here.</span></div>
+      <button class="chipbtn" data-oway="1" aria-pressed="${!!S.oway}">${S.oway ? "Show all" : "Only these"}</button></div>
+    <div class="wayl">${w.slice(0, 12).map((p) => { const x = wayIn(p); return `<button class="wayi ${x.k}" data-osel="${esc(p.id)}"><b dir="auto">${esc(p.org || p.title)}</b><span dir="auto">${esc(x.label)}</span></button>`; }).join("")}</div></section>`;
+}
 function oppList() {
   const q = (S.osearch || "").toLowerCase();
   return S.plays.filter((p) => (S.oshow === "all" ? playStatus(p) !== "dismissed" : isOpen(p))
     && (S.oev === "demand" ? isDemand(p) : S.oev === "trigger" ? !isDemand(p) : true)
-    && (S.oind === "ALL" || indOf(p) === S.oind) && (S.ocountry === "ALL" || p.country === S.ocountry) && (S.ocat === "ALL" || catsOf(p).some((c) => c.k === S.ocat))
+    && (!S.oway || wayIn(p)) && (S.oind === "ALL" || indOf(p) === S.oind) && (S.ocountry === "ALL" || p.country === S.ocountry) && (S.ocat === "ALL" || catsOf(p).some((c) => c.k === S.ocat))
     && (!q || `${p.title} ${p.org || ""}`.toLowerCase().includes(q)))
     .sort((a, b) => S.osort === "urgency" || !S.osort ? byUrgency(a, b) : S.osort === "score" ? b.total - a.total : S.osort === "new" ? String(seenDate(b)).localeCompare(String(seenDate(a))) : S.osort === "value" ? mid(b) - mid(a) : b.total - a.total);
 }
@@ -1019,7 +1041,7 @@ function callList() {
   const calls = S.plays.filter(isOpen).sort(byUrgency).slice(0, 8);
   if (!calls.length) return "";
   return `<section class="panel calllist"><div class="clhead"><h3>Today's call list</h3><span class="small">Most urgent first: closing bids, overdue follow-ups and fresh buying signals. Work it top to bottom; tick each touch in the account's sequence.</span><button class="btn sm" id="dlCalls">Download call list (CSV)</button></div>
-    <ol>${calls.map((p) => { const nt = nextTouch(p); return `<li><span class="pill ${URG[urgency(p)][1]}">${URG[urgency(p)][0]}</span> <button class="linkbtn" data-osel="${esc(p.id)}"><b>${esc(p.org || p.title)}</b></button>${isNew(p) ? ` <span class="pill good">New</span>` : ""}${isDemand(p) ? ` <span class="pill bad">Buying now</span>` : ""}<span class="clnext ${nt.late ? "late" : ""}">${esc(nextAction(p))}</span></li>`; }).join("")}</ol></section>`;
+    <ol>${calls.map((p) => { const nt = nextTouch(p), wi = wayIn(p); return `<li>${wi ? `<span class="pill way ${wi.k}" title="${esc(wi.label)}">🔑</span> ` : ""}<span class="pill ${URG[urgency(p)][1]}">${URG[urgency(p)][0]}</span> <button class="linkbtn" data-osel="${esc(p.id)}"><b>${esc(p.org || p.title)}</b></button>${isNew(p) ? ` <span class="pill good">New</span>` : ""}${isDemand(p) ? ` <span class="pill bad">Buying now</span>` : ""}<span class="clnext ${nt.late ? "late" : ""}">${esc(nextAction(p))}</span></li>`; }).join("")}</ol></section>`;
 }
 /** Sequence, objections and similar accounts for one opportunity. */
 function playbook(p, cs) {
@@ -1048,13 +1070,14 @@ function viewOpps() {
     const u = urgency(p), head = (S.osort === "urgency" || !S.osort) && u !== band ? `<div class="uband u${u}">${URG[u][0]} <span class="num">${list.filter((x) => urgency(x) === u).length}</span></div>` : ""; band = u;
     const cs = catsOf(p), n = (p.people || []).length + contactsFor(p).length;
     return `${head}<button class="orow ${S.osel === p.id ? "sel" : ""}" data-osel="${esc(p.id)}"><span class="sc ${p.tier}">${p.total}</span>
-      <span style="min-width:0"><b dir="auto">${esc(p.org || p.title)}</b>${isNew(p) ? ` <span class="pill good" style="font-size:10px;padding:0 6px">New</span>` : ""}<span class="t2" dir="auto">${esc(p.title)}</span>
+      <span style="min-width:0"><b dir="auto">${esc(p.org || p.title)}</b>${wayIn(p) ? ` <span class="pill way ${wayIn(p).k}" title="${esc(wayIn(p).label)}">🔑 ${esc(wayIn(p).short)}</span>` : ""}${isNew(p) ? ` <span class="pill good" style="font-size:10px;padding:0 6px">New</span>` : ""}<span class="t2" dir="auto">${esc(p.title)}</span>
       <span class="dots">${cs.map((c) => `<i style="background:${CAT_COLOR[c.k]}" title="${esc(L(CAT[c.k].en, CAT[c.k].ar))}"></i>`).join("")}<span>${esc(L(...(MK[p.country] || COUNTRY[p.country] || [p.country])))} · ${money(mid(p))}${p.deadline ? ` · ⏳ ${esc(fmtDate(p.deadline))}` : p.followUp ? ` · ↻ ${esc(fmtDate(p.followUp))}` : ""}${n ? ` · 👤 ${n}` : ""}${playStatus(p) === "accepted" ? " · ✓" : ""}</span></span></span></button>`;
   }).join("");
   const nD = S.plays.filter((p) => isOpen(p) && isDemand(p)).length, nT = S.plays.filter((p) => isOpen(p) && !isDemand(p)).length;
   const empty = `<div class="empty">${esc(L("Nothing matches these filters.", "لا شيء مطابق."))}</div>`;
   return `<div class="pagehead"><div><h1>${esc(L("Opportunities", "الفرص"))}</h1><p>${esc(L(`${list.length} accounts to work — each with the service to lead with, who to contact and a ready email.`, `${list.length} جهة للعمل عليها — لكل منها الخدمة المناسبة ومن نتواصل معه ومسودة بريد جاهزة.`))}</p></div>
       ${nD ? `<div class="seg evseg"><button data-oev="all" aria-pressed="${S.oev !== "demand"}">${esc(L("All accounts", "كل الجهات"))} <b class="num">${nD + nT}</b></button><button data-oev="demand" aria-pressed="${S.oev === "demand"}"><span class="evdot d"></span>${esc(L("Buying now", "يشترون الآن"))} <b class="num">${nD}</b></button></div>` : ""}</div></div>
+    ${wayBanner(S.plays.filter(isOpen))}
     ${callList()}
     <div class="fbar">${cc}</div><div class="fbar">${indChips()}</div><div class="fbar">${kc}<input type="search" id="osearch" placeholder="${esc(L("Search company or news", "ابحث عن جهة أو خبر"))}" value="${esc(S.osearch || "")}" aria-label="Search">
       <select id="osort" aria-label="Sort"><option value="urgency" ${!["score", "new", "value"].includes(S.osort) ? "selected" : ""}>Sort: urgency</option><option value="score" ${S.osort === "score" ? "selected" : ""}>Sort: score</option><option value="new" ${S.osort === "new" ? "selected" : ""}>${esc(L("Sort: newest", "ترتيب: الأحدث"))}</option><option value="value" ${S.osort === "value" ? "selected" : ""}>${esc(L("Sort: value", "ترتيب: القيمة"))}</option></select></div>
@@ -2152,6 +2175,7 @@ function bind() {
   m.querySelectorAll("[data-addlux]").forEach((b) => (b.onclick = async () => { const n = b.dataset.addlux, l = [...S.luxury, ...S.logos].find((x) => x.name === n); if (!l || dealFor(n)) return;
     await addDeal({ title: `${n} — ${INDK[indOf(l)]?.en || "new logo"}`, org: n, valueUsd: 0, stage: "identified", source: "meridian", playId: null, event: (l.updates?.[0]?.title || "").slice(0, 200), nextStep: "First outreach", nextDate: addDays(3), closeDate: addDays(120), history0: "Added from Industries: " + (l.updates?.[0]?.title || n).slice(0, 120) });
     toast("✓ Added to pipeline"); render(); }));
+  m.querySelectorAll("[data-oway]").forEach((b) => (b.onclick = () => { S.oway = !S.oway; S.osel = null; render(); }));
   m.querySelectorAll("[data-oind]").forEach((b) => (b.onclick = () => { S.oind = b.dataset.oind; S.osel = null; render(); }));
   m.querySelectorAll("[data-ocat]").forEach((b) => (b.onclick = () => { S.ocat = b.dataset.ocat; render(); }));
   m.querySelectorAll("[data-oev]").forEach((b) => (b.onclick = () => { S.oev = b.dataset.oev; S.osel = null; render(); }));
