@@ -3,13 +3,14 @@
  * market trends mapped to Concentrix offers, and sweep metadata. Run after `npm run ingest:once`.
  * Usage: npm run export:radar [-- --out radar-app]
  */
-import { writeFileSync, mkdirSync } from 'node:fs';
+import { writeFileSync, mkdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { sql } from '../src/db';
-import { classify, headlineSubject, isCompanyNews, isInternational } from '../src/lib/engine/classify';
+import { classify, headlineSubject, isCompanyNews, isInternational, ORG_WORD, extractOrgs } from '../src/lib/engine/classify';
+const AR_TEXT = /[؀-ۿ]/;
 import { COUNTRIES, DELIVERY_COUNTRIES } from '../src/lib/taxonomy';
 import { buyerCheck, AR_ALIASES } from '../src/lib/engine/clean';
-import { briefFacts } from '../src/lib/engine/brief';
+import { briefFacts, counterpartOf } from '../src/lib/engine/brief';
 import { demandEvidence } from '../src/lib/engine/evidence';
 import { SERVICE_OFFERS, SERVICE_VALUE, type ServiceCat } from '../src/lib/engine/tenders';
 
@@ -46,7 +47,8 @@ const ALIAS = new Map<string, string>(aliasRows.flatMap((o) => o.aliases.map((a:
 for (const [ar, en] of Object.entries(AR_ALIASES)) ALIAS.set(ar.toLowerCase(), en);
 const trimOrg = (n: string) => n.replace(/\s+(?:Launches|Launch|Signs|Opens|Announces|Unveils|Marks|Begins|Wins|Raises|Acquires|Partners|Expands|Introduces|Rolls|Debuts|Reports|Posts|Records|Sees|Plans|Targets|Joins|Secures|Completes|Approves)\b.*$/, '').trim();
 const canon = (n: string) => { const t = trimOrg(n); return ALIAS.get(t.toLowerCase()) ?? t; };
-const key = (n: string) => canon(n).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+// Same logo whatever the plural or "International": "Al Othaim Developments" = "Al Othaim Development", "Al Maktoum International Airport" = "Al Maktoum Airport".
+const key = (n: string) => canon(n).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').replace(/\binternational\b/g, ' ').split(/\s+/).filter(Boolean).map((w) => (w.length > 4 ? w.replace(/s$/, '') : w)).join(' ');
 const allPlays = plays.map((p) => ({
   id: short(p.id), headline: p.headline, headline_ar: p.headline_ar, title: p.title, lang: p.lang, type: p.type, track: p.track, country: p.country, sector: p.sector,
   org: p.org ? canon(p.org) : p.org, org_ar: p.org_ar, total: p.total, tier: p.tier, confidence: p.confidence, scores: p.scores, why: p.why, risks: p.risks, buyers: p.buyers, offers: p.offers,
@@ -134,17 +136,32 @@ for (const s of signals) {
 const news = await sql`
   SELECT sn.title, sn.excerpt, sn.url, coalesce(src.name, '') AS outlet, coalesce(sn.published_at, sn.fetched_at) AS date, src.country AS src_country
   FROM snapshots sn LEFT JOIN sources src ON src.id = sn.source_id
-  WHERE NOT sn.is_demo AND NOT EXISTS (SELECT 1 FROM signal_sources ss WHERE ss.snapshot_id = sn.id) AND coalesce(sn.published_at, sn.fetched_at) > now() - interval '30 days'`;
+  WHERE NOT sn.is_demo AND NOT EXISTS (SELECT 1 FROM signal_sources ss WHERE ss.snapshot_id = sn.id) AND coalesce(sn.published_at, sn.fetched_at) > now() - interval '60 days'`;
 const comps = (await sql`SELECT name, aliases FROM competitors`).flatMap((c) => [c.name, ...c.aliases]);
+// Names that are places, people, events or headline words — never a logo.
+const NAME_NOISE = /^(?:Japan|Poland|Qatar|Pakistan|West|East|Eastern Province|Western Region|Trump|Madbouly|Putin|Netanyahu|Erdogan|MoU|Missiles?|Coalition|Air Defenses?|Less|More|Attiyah|Al-Attiyah|Jennifer Lopez|Evanescence|Revived Egypt|Iliad)$|\b(?:Agreements?|Declares?|Delegates?|Destroys?|Safeguard|Hackathon|Cold Air|Emergency|Ballistic|Missiles?|Drones?|Sevens|7s|Concert|Tour|Ruler|Crown Prince|Discuss(?:es)?|Counterpart|-owned|-backed)\b|^Way /i;
+// A name made only of generic words ("Digital Health", "Control Centre", "Saudi Arabia Bank") is not a logo.
+const GENERIC_TOKENS = new Set('the of for and & al saudi arabia arabian uae emirates abu dhabi dubai egypt jordan west east gulf national international regional global united new best future digital health healthcare occupational control relief advisory monthly rent pay priority pass way development developments company group bank centre center council authority ministry department hospital university fund agency commission office services service airport airline airlines care medical clinic public private general holding holdings capital investment investments trade'.split(' '));
+const allGeneric = (n: string) => n.toLowerCase().split(/[\s-]+/).every((w) => GENERIC_TOKENS.has(w));
+const KNOWN_ORGS =new Set((await sql`SELECT lower(name_en) AS n FROM organisations WHERE NOT is_demo`).map((r) => r.n as string));
+const compRe = comps.length ? new RegExp(`\\b(${comps.map((c) => c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})\\b`, 'i') : null;
 for (const n of news) {
   const subj = headlineSubject(n.title);
-  if (!isCompanyNews(n.title, subj)) continue;
   const ex = classify(`${n.title}\n${n.excerpt}`, comps);
-  if (!MET.has(ex.country) || ex.competitors.length || ex.sector === 'other') continue; // company-like and in region only
-  add(subj!, { sector: ex.sector, country: ex.country, international: isInternational(n.title, subj), competitor: false },
-    { title: n.title, url: n.url, outlet: n.outlet, date: n.date, type: 'news', total: null, playId: null }, null, null, []);
+  // Company news in the region: the headline's subject, plus the other party in a partnership or deal ("X signs MoU with Y").
+  if (!MET.has(ex.country) || ex.competitors.length) continue;
+  const base = (name: string) => ({ sector: ex.sector, country: ex.country, international: isInternational(n.title, name), competitor: false });
+  const upd = { title: n.title, url: n.url, outlet: n.outlet, date: n.date, type: 'news', total: null, playId: null };
+  const okName = (name: string) => !NAME_NOISE.test(name) && buyerCheck({ org: name, title: n.title, type: 'news', offers: ['x'] }).clean;
+  // Headline subject: a company doing business, in a sector we serve (or with an organisation word in its name).
+  if (isCompanyNews(n.title, subj) && (ex.sector !== 'other' || ORG_WORD.test(subj!)) && okName(subj!)) add(subj!, base(subj!), upd, null, null, []);
+  // The other party in a deal or partnership, when it is clearly an organisation.
+  const cp = counterpartOf(n.title, subj);
+  if (cp && !(compRe?.test(cp)) && (ORG_WORD.test(cp) || KNOWN_ORGS.has(cp.toLowerCase())) && cp.split(/\s+/).length <= 5 && okName(cp)) add(cp, base(cp), upd, null, null, []);
+  // Organisations named in the headline with an organisation word ("… Emirates NBD and Dubai Health Authority …").
+  for (const o of extractOrgs(n.title)) if (o !== subj && o !== cp && !AR_TEXT.test(o) && !/^(The|A|An)\s/.test(o) && o.split(/\s+/).length <= 5 && !(compRe?.test(o)) && okName(o)) add(o, base(o), upd, null, null, []);
 }
-const logosOut = [...logos.values()].filter((l) => { const v = buyerCheck({ org: l.name, title: '', type: 'news', offers: ['x'] }); return v.clean; }).map((l) => {
+const logosOut = [...logos.values()].filter((l) => !NAME_NOISE.test(l.name) && (l.playIds.length > 0 || !allGeneric(l.name)) && buyerCheck({ org: l.name, title: '', type: 'news', offers: ['x'] }).clean).map((l) => {
   l.playIds = [...new Set(l.playIds.map((id) => keptId.get(id)).filter(Boolean) as string[])];
   const delivery = DELIVERY_COUNTRIES.includes(l.country);
   const signal = l.maxScore >= 55 && l.playIds.length > 0;
@@ -185,6 +202,78 @@ const trends = THEMES.map((th) => {
 const [{ articles }] = await sql`SELECT count(*)::int AS articles FROM snapshots WHERE NOT is_demo`;
 const [{ sources }] = await sql`SELECT count(*)::int AS sources FROM sources WHERE enabled AND last_success_at IS NOT NULL`;
 const meta = { articles, sources, date: new Date().toISOString(), plays: playsOut.length, demand: playsOut.filter((p) => p.evidence === 'demand').length, triggers: playsOut.filter((p) => p.evidence === 'trigger').length, tenders: tenders.length, screened, logos: logosOut.length, qualifying: logosOut.filter((l) => l.qualifies).length };
+// ---- English only: the page shows no Arabic. Arabic text is replaced by its translation (AI translation stored on the
+// snapshot, or data/translations-en.json); anything with no translation is left off the page and counted.
+const AR = /[؀-ۿ]/;
+const TR: Record<string, string> = JSON.parse(readFileSync('data/translations-en.json', 'utf8'));
+const EXC: Record<string, string> = {};
+for (const r of await sql`SELECT title, title_translated, excerpt, excerpt_translated FROM snapshots WHERE title_translated IS NOT NULL OR excerpt_translated IS NOT NULL`) {
+  if (r.title_translated) TR[r.title.trim()] ??= r.title_translated;
+  if (r.excerpt_translated) EXC[String(r.excerpt).slice(0, 500)] = r.excerpt_translated;
+}
+const en = (s: string | null | undefined): string | null => {
+  if (!s || !AR.test(s)) return s ?? null;
+  const t = TR[s.trim()];
+  if (t) return t;
+  // A sentence that quotes an Arabic headline we have translated ("Reported: “…” (outlet)")
+  let out = s; for (const [a, e] of Object.entries(TR)) if (a.length > 12 && out.includes(a)) out = out.split(a).join(e);
+  return AR.test(out) ? null : out;
+};
+const SCOPE_EN: Record<string, string> = { cs: 'Contact-centre & customer-service', auto: 'AI & automation', app: 'App & digital services', consult: 'Consultancy', ops: 'Back-office & data operations' };
+// Outlet names: "Abu Dhabi Media Office — الصحة" → "Abu Dhabi Media Office (Arabic)"; "الشرق الأوسط (Asharq Al-Awsat, Arabic)" → "Asharq Al-Awsat (Arabic)".
+const outletEn = (o: string) => {
+  if (!AR.test(o)) return o;
+  const inner = /\(([^)]*[A-Za-z][^)]*)\)/.exec(o)?.[1]?.replace(/,?\s*Arabic/i, '').trim();
+  const base = inner || o.split(/\s—\s/).filter((x) => !AR.test(x)).join(' — ').trim() || 'Arabic-language outlet';
+  return `${base} (Arabic)`;
+};
+const stripAr = (o: any): any => {
+  if (Array.isArray(o)) return o.map(stripAr);
+  if (o instanceof Date) return o.toISOString();
+  if (o && typeof o === 'object') return Object.fromEntries(Object.entries(o).filter(([k]) => k !== 'ar' && !k.endsWith('_ar')).map(([k, v]) => [k, k === 'outlet' && typeof v === 'string' ? outletEn(v) : stripAr(v)]));
+  return o;
+};
+let untranslated = 0;
+const englishPlays: any[] = [];
+for (const p of playsOut) {
+  const isTender = String(p.id).startsWith('T');
+  const org = en(p.org) ?? (isTender ? `Jordanian public entity (tender ${p.tenderRef})` : null);
+  const title = en(p.title) ?? (isTender ? `${(p.cats ?? []).map((c: string) => SCOPE_EN[c]).filter(Boolean).join(' / ') || 'Services'} tender — ${org}` : null);
+  if (!org || !title) { untranslated++; continue; }
+  const sources = (p.sources ?? []).map((s: any) => {
+    const st = s.id === 'tender' ? title : en(s.title);
+    if (!st) return null;
+    const ex = s.id === 'tender' ? `${org} · tender ${p.tenderRef}` : AR.test(s.excerpt ?? '') ? (EXC[String(s.excerpt).slice(0, 500)] ?? '') : s.excerpt;
+    return { ...s, title: st, excerpt: ex, lang: 'en' };
+  }).filter(Boolean);
+  const related = (p.related ?? []).map((r: any) => { const t = en(r.title); return t ? { ...r, title: t } : null; }).filter(Boolean);
+  const why = (p.why ?? []).map((w: any) => { const t = en(w.en); return t ? { ...w, en: t } : null; }).filter(Boolean);
+  const people = (p.people ?? []).filter((x: any) => !AR.test(`${x.name} ${x.title}`));
+  const outreach = p.outreach && !AR.test(JSON.stringify(p.outreach.en ?? '')) ? { en: p.outreach.en } : null;
+  englishPlays.push(stripAr({ ...p, org, title, lang: 'en', headline: en(p.headline), sources, related, why, people, outreach }));
+}
+playsOut.length = 0; playsOut.push(...englishPlays);
+const englishLogos = logosOut.map((l) => {
+  const name = en(l.name);
+  if (!name) { untranslated++; return null; }
+  const updates = l.updates.map((u) => { const t = en(u.title); return t ? { ...u, title: t } : null; }).filter(Boolean) as typeof l.updates;
+  return stripAr({ ...l, name, updates });
+}).filter((l): l is NonNullable<typeof l> => !!l && l.updates.length > 0);
+// A translated Arabic name can match an English logo already listed: merge them.
+const byKey = new Map<string, (typeof englishLogos)[number]>();
+for (const l of englishLogos) {
+  const k = key(l.name), cur = byKey.get(k);
+  if (!cur) { byKey.set(k, l); continue; }
+  cur.updates = [...cur.updates, ...l.updates.filter((u) => !cur.updates.some((x) => x.url === u.url))].slice(0, 6);
+  cur.playIds = [...new Set([...cur.playIds, ...l.playIds])]; cur.offers = [...new Set([...cur.offers, ...l.offers])];
+  cur.maxScore = Math.max(cur.maxScore, l.maxScore); cur.qualifies ||= l.qualifies;
+}
+logosOut.length = 0; logosOut.push(...byKey.values());
+const englishTrends = trends.map((t) => stripAr({ ...t, logos: t.logos.map(en).filter(Boolean), items: t.items.map((i) => { const x = en(i.title); return x ? { ...i, title: x } : null; }).filter(Boolean) }));
+trends.length = 0; trends.push(...englishTrends);
+Object.assign(meta, { untranslated, plays: playsOut.length, logos: logosOut.length, qualifying: logosOut.filter((l) => l.qualifies).length,
+  demand: playsOut.filter((p) => p.evidence === 'demand').length, triggers: playsOut.filter((p) => p.evidence === 'trigger').length });
+
 // Account-specific facts for the brief, copied word for word from the articles (main story first, then related news).
 for (const p of playsOut as any[]) Object.assign(p, briefFacts(p.org ?? null, p.title, p.sources ?? []));
 const w = (f: string, d: unknown) => writeFileSync(path.join(outDir, f), JSON.stringify(d));

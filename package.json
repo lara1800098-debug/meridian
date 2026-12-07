@@ -19,11 +19,12 @@
     "sample": "tsx scripts/make-sample.ts",
     "backup": "bash scripts/backup.sh",
     "verify:egress": "tsx --conditions=react-server scripts/verify-egress.ts",
+    "translate": "tsx --conditions=react-server scripts/translate.ts",
     "rescan": "tsx --conditions=react-server scripts/rescan.ts",
     "reclassify": "tsx --conditions=react-server scripts/reclassify.ts",
     "reresolve": "tsx --conditions=react-server scripts/reresolve.ts",
     "export:radar": "tsx --conditions=react-server scripts/export-radar.ts",
-    "refresh:radar": "npm run ingest:once && npm run ingest:tenders && npm run rescan && npm run reclassify && npm run reresolve && npm run enrich:people && npm run export:radar",
+    "refresh:radar": "npm run ingest:once && npm run ingest:tenders && npm run rescan && npm run translate && npm run reclassify && npm run reresolve && npm run enrich:people && npm run export:radar",
     "enrich:people": "tsx --conditions=react-server scripts/enrich-people.ts",
     "ingest:tenders": "tsx --conditions=react-server scripts/ingest-tenders.ts"
   },

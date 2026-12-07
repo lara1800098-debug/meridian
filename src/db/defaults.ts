@@ -246,6 +246,8 @@ const SOURCES = [
   ['rss', 'Daily News Egypt — business', 'https://www.dailynewsegypt.com/category/business/feed/', 'en', 'business_news', 3, false, true, false, 'Verified 2026-12-07.'],
   ['rss', 'اليوم السابع — اقتصاد (Youm7 economy, Egypt)', 'https://www.youm7.com/rss/SectionRss?SectionID=297', 'ar', 'business_news', 3, false, true, false, 'Arabic Egypt economy. Verified 2026-12-07.'],
   ['rss', 'Fintech News Middle East', 'https://www.fintechnews.ae/feed/', 'en', 'business_news', 3, false, true, false, 'Fintech launches, licences, funding. Verified 2026-12-07.'],
+  ['rss', 'TahawulTech — Gulf technology news', 'https://www.tahawultech.com/feed/', 'en', 'business_news', 3, false, true, false, 'Gulf enterprise IT: banks, telcos, government digital and AI deployments. Robots allow /feed/. Verified 2026-12-07.'],
+  ['rss', 'Healthcare MEA', 'https://www.healthcaremea.com/feed', 'en', 'business_news', 3, false, true, false, 'Healthcare providers, insurers and health authorities in the region. Verified 2026-12-07.'],
   // Official — feed endpoints found but returned no items from this probe; verify from UAE VM.
   ['rss', 'WAM — Emirates News Agency (EN)', 'https://www.wam.ae/en/rss', 'en', 'government', 5, true, false, false, 'Endpoint returned 200 but no <item> elements in probe. Verify feed URL & terms, then enable.'],
   ['rss', 'Dubai Media Office (EN)', 'https://www.mediaoffice.ae/en/rss', 'en', 'government', 5, true, false, false, 'Endpoint returned 200 but no items in probe. Verify.'],

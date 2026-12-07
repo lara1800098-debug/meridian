@@ -53,6 +53,14 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .tools{margin-inline-start:auto;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .chipbtn{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:5px 11px;font-size:12px;font-weight:500}
 .chipbtn[aria-pressed="true"]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.status.stale #statusText{color:#b7791f}
+.calllist{margin:0 0 12px;padding:14px 16px}.calllist .clhead{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;justify-content:space-between}.calllist h3{margin:0;font-size:15px}.calllist .clhead .small{color:var(--ink-3)}
+.calllist ol{margin:8px 0 0;padding-inline-start:20px;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:6px 18px}.calllist li{font-size:13.5px;line-height:1.4}.calllist .linkbtn{padding:0}
+.clnext{display:block;color:var(--ink-3);font-size:12.5px}.clnext.late{color:#b7791f}
+.playbook .seq{margin:4px 0 10px;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px}.playbook .seq li{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;padding:4px 8px;border-radius:8px}.playbook .seq li.next{background:rgba(194,116,23,.1)}.playbook .seq li.done span{text-decoration:line-through;color:var(--ink-3)}.playbook .seq small{color:var(--ink-3);white-space:nowrap}.playbook .seq label{display:flex;gap:8px;align-items:flex-start;cursor:pointer}
+.objs{margin:4px 0 10px;padding-inline-start:18px;font-size:13.5px}.objs li{margin:4px 0}.objs b{display:block}.objs span{color:var(--ink-2,var(--ink))}
+.looks{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}.look{font-size:12.5px;border:1px solid var(--line);border-radius:999px;padding:2px 10px}.look.q{border-color:var(--good);color:var(--good)}
+
 .status{font-size:12px;color:var(--ink-3);display:flex;align-items:center;gap:6px}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--ink-3)}
 .dot.live{background:var(--good);box-shadow:0 0 0 3px color-mix(in srgb,var(--good) 25%,transparent)}
@@ -377,9 +385,8 @@ html[data-theme="light"] .scope h1{color:#fff}
       <a href="#pipeline" data-view="pipeline" data-i="nav_pipeline">Pipeline</a>
     </nav>
     <div class="tools">
-      <span class="status" id="status"><span class="dot"></span><span id="statusText">Connecting…</span></span>
+      <span class="status" id="status"><span class="dot"></span><span id="statusText">Loading data…</span></span>
       <div class="seg" role="group" aria-label="Currency" id="curSeg"></div>
-      <button class="chipbtn" id="langBtn" aria-label="Language">ع</button>
     </div>
   </div>
 </header>
@@ -487,7 +494,7 @@ const T = {
 
 /* ---------------- state ---------------- */
 const S = {
-  lang: load("mer_lang", "en"), cur: load("mer_cur2", "USD"), view: "radar",
+  lang: "en", olang: "en", cur: load("mer_cur2", "USD"), view: "radar",
   plays: [], logos: [], trends: [], contacts: [], ocountry: "ALL", ocat: "ALL", osort: "score", oshow: "open", osel: null, oto: "r0", osearch: "", oev: "all", lq: load("mer_lq2", "q"), lc: "ALL", lsearch: "", lintl: false, offers: {}, playState: {}, deals: [], settings: {}, sel: null, filter: load("mer_filter", "open"),
   db: null, user: null, me: null, profiles: {}, sample: null, downloads: null, live: false, outLang: null,
 };
@@ -588,11 +595,16 @@ async function saveSettings(patch) {
 function applyLang() {
   document.documentElement.lang = S.lang; document.documentElement.dir = S.lang === "ar" ? "rtl" : "ltr";
   document.querySelectorAll("[data-i]").forEach((el) => (el.textContent = t(el.dataset.i)));
-  $("#langBtn").textContent = S.lang === "ar" ? "EN" : "ع";
+
   const seg = $("#curSeg"); seg.textContent = "";
   for (const c of Object.keys(FX)) { const b = document.createElement("button"); b.textContent = c; b.setAttribute("aria-pressed", String(S.cur === c)); b.onclick = () => { S.cur = c; keep("mer_cur2", c); render(); }; seg.appendChild(b); }
   document.querySelectorAll(".tabs a").forEach((a) => { if (a.dataset.view === S.view) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
-  const st = $("#status"); st.querySelector(".dot").classList.toggle("live", S.live); $("#statusText").textContent = S.live ? t("live") : t("offline");
+  // Data freshness: when the public sources were last swept. Amber if older than 36 hours (a daily refresh was missed).
+  const st = $("#status"), md = S.meta?.date ? new Date(S.meta.date) : null, ageH = md ? (Date.now() - md.getTime()) / 36e5 : null;
+  st.querySelector(".dot").classList.toggle("live", ageH != null && ageH <= 36);
+  st.classList.toggle("stale", ageH != null && ageH > 36);
+  $("#statusText").textContent = md ? `Data updated ${new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Dubai" }).format(md)} (Dubai)${ageH > 36 ? " — refresh overdue" : ""}` : "Loading data…";
+  st.title = md ? `Public news and tenders were last checked ${Math.max(0, Math.round(ageH))} hours ago. Meridian refreshes every morning at 05:41 Dubai time.` : "";
 }
 function render() {
   applyLang();
@@ -716,7 +728,7 @@ function playCard(p) {
         <div class="label" style="margin-top:10px">${esc(t("risks"))}</div><ul style="font-size:12.5px">${(p.risks || []).map((r) => `<li>${esc(S.lang === "ar" ? r.ar || r.en : r.en)}</li>`).join("")}</ul></div>
     </div>
     <div class="outreach"><div class="row" style="justify-content:space-between"><span class="label">${esc(t("outreach"))}</span>
-      <span class="seg"><button data-olang="en" aria-pressed="${ol === "en"}">EN</button><button data-olang="ar" aria-pressed="${ol === "ar"}">ع</button></span></div>
+</div>
       <div class="row" style="margin-top:8px;justify-content:space-between"><span class="seg">${tabs}</span>
       <span class="row"><button class="btn" data-copy>${esc(t("copy"))}</button>${S.sample ? `<button class="btn brass" data-draft>${esc(t("draft"))}</button>` : ""}</span></div>
       <pre id="outText" dir="${ol === "ar" ? "rtl" : "ltr"}" lang="${ol}">${esc(text)}</pre></div>
@@ -763,6 +775,62 @@ const isTender = (p) => /^tender/.test(p.type) && !!p.tenderRef;
 const dueOf = (p) => p.deadline || p.followUp || null;
 const mid = (p) => ((p.low || 0) + (p.high || 0)) / 2;
 const seenDate = (p) => p.seen || p.sources?.[0]?.date || null;
+
+/* ---------- SALES PLAYBOOK: how strong outbound teams work triggers ----------
+   1. Speed: act within days of the news — reply rates fall fast after the first week.
+   2. Prioritise daily: bids closing soon, confirmed demand and fresh news first.
+   3. Multi-touch, multi-channel: 7 touches over 14 days (email, LinkedIn, phone).
+   4. Multi-thread: reach 3 people — the decision-maker, the day-to-day owner and an influencer.
+   5. Lead with their problem, prepare for objections, and reuse a win on similar accounts. */
+const CADENCE = [
+  { k: "research", day: 0, en: "Read the brief and pick 3 people: decision-maker, day-to-day owner, influencer" },
+  { k: "email1", day: 0, en: "Send the email (Email draft below)" },
+  { k: "li", day: 1, en: "Connect on LinkedIn with one line about their news" },
+  { k: "call1", day: 3, en: "Call — use the opening line, then the 3 questions" },
+  { k: "email2", day: 7, en: "Follow up with value: offer the one-page outline" },
+  { k: "call2", day: 10, en: "Second call — try a different person on your list" },
+  { k: "email3", day: 14, en: "Close the loop: a short last email, then park for 60 days" },
+];
+const daysAgo = (d) => (d ? (Date.now() - new Date(d).getTime()) / 864e5 : 999);
+const touchesOf = (p) => S.playState[p.id]?.touches || {};
+function nextTouch(p) {
+  const t = touchesOf(p), start = t.research || t.email1 || null;
+  const step = CADENCE.find((c) => !t[c.k]);
+  if (!step) return { done: true, en: "Sequence complete — park and watch for new news" };
+  const due = start ? new Date(new Date(start).getTime() + step.day * 864e5) : new Date();
+  const late = due.getTime() < Date.now() - 864e5;
+  return { step, due, late, en: step.en };
+}
+/** Daily priority: confirmed demand, deadline pressure and freshness on top of the fit score. */
+function priority(p) {
+  let s = p.total + (isDemand(p) ? 25 : 0);
+  const age = daysAgo(seenDate(p)); s += age <= 3 ? 15 : age <= 7 ? 8 : age <= 14 ? 3 : 0;
+  if (p.deadline) { const d = -daysAgo(p.deadline); if (d >= 0 && d <= 14) s += 20; }
+  const nt = nextTouch(p); if (nt.done) s -= 40; else if (nt.late) s += 10;
+  return s;
+}
+function nextAction(p) {
+  const nt = nextTouch(p), t = touchesOf(p);
+  if (p.deadline && !t.email1) { const d = Math.ceil(-daysAgo(p.deadline)); return `Bid closes in ${d} day${d === 1 ? "" : "s"} — get the clarification contact today`; }
+  if (nt.done) return nt.en;
+  if (!Object.keys(t).length) {
+    const age = Math.max(0, Math.floor(daysAgo(seenDate(p)))), what = L(...(TYPES[p.type] || [p.type, p.type]));
+    return p.followUp ? `${what} — renewal around ${fmtDate(p.followUp)}: meet them before the re-tender` : `${what}, ${age === 0 ? "today" : age === 1 ? "yesterday" : `${age} days ago`} — start the sequence: email + LinkedIn today`;
+  }
+  const when =!Object.keys(t).length ? (daysAgo(seenDate(p)) <= 7 ? "today — the news is fresh" : "today") : nt.late ? "overdue" : sameDay(nt.due, new Date()) ? "today" : fmtDate(nt.due);
+  return `${nt.en} · ${when}`;
+}
+const sameDay = (a, b) => a.toDateString() === b.toDateString();
+const OBJECTIONS = {
+  cs: [["“We already have an in-house team.”", "Keep it. We add flexible capacity for peaks, new channels or Arabic coverage — without adding fixed headcount."], ["“We already have a provider.”", "Let us run one queue or one language side by side and compare. No change to the current contract."], ["“Not a priority this quarter.”", "Then let's agree what would make it one. I'll send a one-page outline you can use when it is."]],
+  auto: [["“We're building AI in-house.”", "Good — we bring the operations side: content, testing, hand-off to people and quality, so customers actually use it."], ["“AI didn't work for us before.”", "Start with one repetitive journey and measure containment and satisfaction for 90 days."]],
+  app: [["“Our IT team owns this.”", "IT keeps the platform. We work on the customer journey and service design alongside them."], ["“We only just launched.”", "The first months show where customers drop out — that is when small fixes pay back most."]],
+  consult: [["“We don't need consultants.”", "Not a long engagement: a fixed 4-week CX health check that ends with a costed plan."], ["“There's no budget.”", "Start with a benchmark against regional peers — it builds the business case for next year's budget."]],
+  ops: [["“Data can't leave the country.”", "We deliver from in-country sites in the UAE, Saudi Arabia, Egypt and Jordan."], ["“Outsourcing is risky.”", "Start with one process, clear service levels and a transition plan. Scale only when it works."]],
+};
+/** Similar accounts: same sector and market — reuse the pitch, and use a win here as a reference there. */
+const lookalikes = (p) => (S.logos || []).filter((l) => l.sector === p.sector && l.country === p.country && l.name.toLowerCase() !== String(p.org || "").toLowerCase()).sort((a, b) => Number(b.qualifies) - Number(a.qualifies) || b.maxScore - a.maxScore).slice(0, 6);
+const isNew = (p) => S.lastVisit && seenDate(p) && new Date(seenDate(p)).getTime() > S.lastVisit;
 
 /* conversion assumptions (per viewer) */
 function assumptions() { const d = { demand: 20, promoted: 30 }; try { return { ...d, ...JSON.parse(load("mer_assume2", "{}")) }; } catch { return d; } }
@@ -879,6 +947,26 @@ function oppList() {
     && (!q || `${p.title} ${p.org || ""}`.toLowerCase().includes(q)))
     .sort((a, b) => (S.osort === "score" || !S.osort) && dueOf(a) !== dueOf(b) && (a.deadline || b.deadline) ? String(a.deadline || "9").localeCompare(String(b.deadline || "9")) : S.osort === "new" ? String(seenDate(b)).localeCompare(String(seenDate(a))) : S.osort === "value" ? mid(b) - mid(a) : b.total - a.total);
 }
+/** Today's call list: the 8 accounts to work first, each with its next action. */
+function callList() {
+  const calls = S.plays.filter(isOpen).sort((a, b) => priority(b) - priority(a)).slice(0, 8);
+  if (!calls.length) return "";
+  return `<section class="panel calllist"><div class="clhead"><h3>Today's call list</h3><span class="small">Ranked by deadline, confirmed demand, freshness and fit. Work it top to bottom; tick each touch in the account's sequence.</span></div>
+    <ol>${calls.map((p) => { const nt = nextTouch(p); return `<li><button class="linkbtn" data-osel="${esc(p.id)}"><b>${esc(p.org || p.title)}</b></button>${isNew(p) ? ` <span class="pill good">New</span>` : ""}${isDemand(p) ? ` <span class="pill bad">Buying now</span>` : ""}<span class="clnext ${nt.late ? "late" : ""}">${esc(nextAction(p))}</span></li>`; }).join("")}</ol></section>`;
+}
+/** Sequence, objections and similar accounts for one opportunity. */
+function playbook(p, cs) {
+  const t = touchesOf(p), nt = nextTouch(p), start = t.research || t.email1;
+  const steps = CADENCE.map((c) => { const due = start ? new Date(new Date(start).getTime() + c.day * 864e5) : null; const isNext = !nt.done && nt.step.k === c.k;
+    return `<li class="${t[c.k] ? "done" : ""} ${isNext ? "next" : ""}"><label><input type="checkbox" data-touch="${c.k}" ${t[c.k] ? "checked" : ""}> <span>${esc(c.en)}</span></label><small>${t[c.k] ? "Done " + esc(fmtDate(t[c.k])) : due ? "Due " + esc(fmtDate(due)) : "Day " + c.day}</small></li>`; }).join("");
+  const obj = (OBJECTIONS[cs[0].k] || OBJECTIONS.cs).map(([o, a]) => `<li><b>${esc(o)}</b><span>${esc(a)}</span></li>`).join("");
+  const look = lookalikes(p);
+  return `<section class="ab playbook"><h3><span class="abn">4</span>Work the account</h3>
+    <div class="label">Outreach sequence — 7 touches in 14 days${nt.done ? "" : ` · next: ${esc(nextAction(p))}`}</div><ol class="seq">${steps}</ol>
+    <div class="label">Likely objections — and what to say</div><ul class="objs">${obj}</ul>
+    ${look.length ? `<div class="label">Similar accounts — same sector and market, reuse this pitch</div><div class="looks">${look.map((l) => `<span class="look ${l.qualifies ? "q" : ""}" title="${esc(l.updates?.[0]?.title || "")}">${esc(l.name)}${l.qualifies ? " ✓" : ""}</span>`).join("")}</div>` : ""}
+    <p class="small" style="color:var(--ink-3)">Ticks are saved in this browser.</p></section>`;
+}
 function viewOpps() {
   const list = oppList();
   if (!S.osel || !list.some((p) => p.id === S.osel)) S.osel = list[0]?.id || null;
@@ -887,13 +975,14 @@ function viewOpps() {
   const rows = list.map((p) => {
     const cs = catsOf(p), n = (p.people || []).length + contactsFor(p).length;
     return `<button class="orow ${S.osel === p.id ? "sel" : ""}" data-osel="${esc(p.id)}"><span class="sc ${p.tier}">${p.total}</span>
-      <span style="min-width:0"><b dir="auto">${esc(p.org || p.title)}</b><span class="t2" dir="auto">${esc(p.title)}</span>
+      <span style="min-width:0"><b dir="auto">${esc(p.org || p.title)}</b>${isNew(p) ? ` <span class="pill good" style="font-size:10px;padding:0 6px">New</span>` : ""}<span class="t2" dir="auto">${esc(p.title)}</span>
       <span class="dots">${cs.map((c) => `<i style="background:${CAT_COLOR[c.k]}" title="${esc(L(CAT[c.k].en, CAT[c.k].ar))}"></i>`).join("")}<span>${esc(L(...(MK[p.country] || COUNTRY[p.country] || [p.country])))} · ${money(mid(p))}${p.deadline ? ` · ⏳ ${esc(fmtDate(p.deadline))}` : p.followUp ? ` · ↻ ${esc(fmtDate(p.followUp))}` : ""}${n ? ` · 👤 ${n}` : ""}${playStatus(p) === "accepted" ? " · ✓" : ""}</span></span></span></button>`;
   }).join("");
   const nD = S.plays.filter((p) => isOpen(p) && isDemand(p)).length, nT = S.plays.filter((p) => isOpen(p) && !isDemand(p)).length;
   const empty = `<div class="empty">${esc(L("Nothing matches these filters.", "لا شيء مطابق."))}</div>`;
   return `<div class="pagehead"><div><h1>${esc(L("Opportunities", "الفرص"))}</h1><p>${esc(L(`${list.length} accounts to work — each with the service to lead with, who to contact and a ready email.`, `${list.length} جهة للعمل عليها — لكل منها الخدمة المناسبة ومن نتواصل معه ومسودة بريد جاهزة.`))}</p></div>
       ${nD ? `<div class="seg evseg"><button data-oev="all" aria-pressed="${S.oev !== "demand"}">${esc(L("All accounts", "كل الجهات"))} <b class="num">${nD + nT}</b></button><button data-oev="demand" aria-pressed="${S.oev === "demand"}"><span class="evdot d"></span>${esc(L("Buying now", "يشترون الآن"))} <b class="num">${nD}</b></button></div>` : ""}</div></div>
+    ${callList()}
     <div class="fbar">${cc}</div><div class="fbar">${kc}<input type="search" id="osearch" placeholder="${esc(L("Search company or news", "ابحث عن جهة أو خبر"))}" value="${esc(S.osearch || "")}" aria-label="Search">
       <select id="osort" aria-label="Sort"><option value="score" ${S.osort !== "new" && S.osort !== "value" ? "selected" : ""}>${esc(L("Sort: score", "ترتيب: التقييم"))}</option><option value="new" ${S.osort === "new" ? "selected" : ""}>${esc(L("Sort: newest", "ترتيب: الأحدث"))}</option><option value="value" ${S.osort === "value" ? "selected" : ""}>${esc(L("Sort: value", "ترتيب: القيمة"))}</option></select></div>
     <div class="olayout"><div class="panel olist">${rows || empty}</div>
@@ -1063,6 +1152,7 @@ function oppDetail(p) {
     <div class="evbanner ${isDemand(p) ? "d" : "t"}"><b>${esc(isDemand(p) ? (p.evidence === "demand" ? L("Buying now", "يشترون الآن") : L("Buying now — confirmed by our team", "يشترون الآن — أكده فريقنا")) : L("Worth a call", "تستحق اتصالاً"))}</b> — ${esc(S.playState[p.id]?.promoted && p.evidence !== "demand" ? (S.playState[p.id].promotedNote || L("A conversation confirmed a need.", "أكد حديثٌ وجود حاجة.")) : L(p.evidenceWhy?.en || "", p.evidenceWhy?.ar))}${p.deadline ? ` <span class="pill bad">⏳ ${esc(L("Bids close", "آخر موعد"))} ${esc(fmtDate(p.deadline))}</span>` : ""}${p.followUp ? ` <span class="pill warn">↻ ${esc(fmtDate(p.followUp))}</span>` : ""}
       ${!isDemand(p) ? `<form class="promote" id="promoteForm"><input id="promoteNote" maxlength="160" placeholder="${esc(L("What did they confirm? e.g. 'COO wants 40 Arabic agents by Q2'", "ماذا أكدوا؟ مثال: 'يريد مدير العمليات 40 موظفاً بحلول الربع الثاني'"))}" aria-label="Confirmed need"><button class="btn primary sm">${esc(L("They confirmed a need → Buying now", "أكدوا الحاجة ← يشترون الآن"))}</button></form>` : S.playState[p.id]?.promoted && p.evidence !== "demand" ? `<button class="btn sm" data-oact="unpromote">${esc(L("Undo", "تراجع"))}</button>` : ""}</div>
     ${accountBrief(p, cs, kind)}
+    ${playbook(p, cs)}
     ${(p.related || []).length ? `<div><div class="label">${esc(L("More news on this logo", "أخبار أخرى عن هذه الجهة"))}</div><ul class="upd" style="margin-top:4px">${p.related.map((r) => { const u = safeUrl(r.url); return `<li><time>${esc(fmtDate(r.date).replace(/ \d{4}$/, ""))}</time><span dir="auto">${u ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(r.title)}</a>` : esc(r.title)}</span></li>`; }).join("")}</ul></div>` : ""}
     <section class="pocs"><h3>${esc(L("Points of contact", "جهات الاتصال"))}</h3>
       ${named ? `<div class="label">${esc(L("Named in the news", "وردت أسماؤهم في الأخبار"))}</div><ul class="poclist">${named}</ul>` : ""}
@@ -1075,7 +1165,7 @@ function oppDetail(p) {
         <div><button class="btn primary">${esc(L("Save contact", "حفظ"))}</button></div></form>
         <p class="small" style="color:var(--ink-3)">${esc(L("Business contact details only. Visible to everyone with access to this page.", "بيانات اتصال العمل فقط. يراها كل من لديه صلاحية الصفحة."))}</p></details></section>
     <section class="outreach"><div class="row" style="justify-content:space-between"><h3>${esc(L("Email draft", "مسودة البريد"))}</h3>
-      <span class="seg"><button data-olang="en" aria-pressed="${el === "en"}">EN</button><button data-olang="ar" aria-pressed="${el === "ar"}">ع</button></span></div>
+</div>
       <div class="row" style="margin-top:6px">${cs.length > 1 ? `<span class="seg">${cs.map((c) => `<button data-ocatemail="${c.k}" aria-pressed="${cat === c.k}">${esc(L(CAT[c.k].en, CAT[c.k].ar))}</button>`).join("")}</span>` : ""}
         <span class="small" style="color:var(--ink-3)">${esc(L("To:", "إلى:"))} <b>${esc(rcpt.name || (S.lang === "ar" ? ROLE_AR[rcpt.title] || rcpt.title : rcpt.title) || "—")}</b>${rcpt.email ? ` &lt;${esc(rcpt.email)}&gt;` : ""}</span></div>
       <pre id="oText" dir="${el === "ar" ? "rtl" : "ltr"}" lang="${el}">${esc(draft)}</pre>
@@ -1591,6 +1681,11 @@ function bind() {
   m.querySelectorAll("[data-ocat]").forEach((b) => (b.onclick = () => { S.ocat = b.dataset.ocat; render(); }));
   m.querySelectorAll("[data-oev]").forEach((b) => (b.onclick = () => { S.oev = b.dataset.oev; S.osel = null; render(); }));
   m.querySelectorAll("[data-oshow]").forEach((b) => (b.onclick = () => { S.oshow = b.dataset.oshow; render(); }));
+  m.querySelectorAll("[data-touch]").forEach((cb) => (cb.onchange = () => {
+    const p = S.plays.find((x) => x.id === S.osel); if (!p) return;
+    const t = { ...touchesOf(p) }; if (cb.checked) t[cb.dataset.touch] = new Date().toISOString(); else delete t[cb.dataset.touch];
+    savePlayState(p.id, { touches: t });
+  }));
   m.querySelectorAll("[data-osel]").forEach((b) => (b.onclick = () => { S.osel = b.dataset.osel; S.oto = "r0"; S.ocatEmail = null; render(); if (innerWidth < 980) $(".olayout .card")?.scrollIntoView({ behavior: "smooth" }); }));
   const os = $("#osearch"); if (os) os.oninput = () => { S.osearch = os.value; const pos = os.selectionStart; render(); const n = $("#osearch"); n.focus(); n.setSelectionRange(pos, pos); };
   const so = $("#osort"); if (so) so.onchange = () => { S.osort = so.value; render(); };
@@ -1693,13 +1788,15 @@ addEventListener("keydown", (e) => {
 });
 function route() { const h = location.hash.slice(1); S.view = h === "expected" ? "pipeline" : ["markets", "opportunities", "pipeline", "logos", "radar", "brief", "sizer"].includes(h) ? h : "markets"; document.querySelectorAll(".more").forEach((d) => d.removeAttribute("open")); closeLayer(); render(); scrollTo(0, 0); }
 addEventListener("hashchange", route);
-$("#langBtn").onclick = () => { S.lang = S.lang === "ar" ? "en" : "ar"; keep("mer_lang", S.lang); S.outLang = null; render(); };
+{ const lb = $("#langBtn"); if (lb) lb.remove(); }
 
 /* ---------------- boot ---------------- */
 async function boot() {
   try { S.playState = JSON.parse(load("mer_playstate", "{}")); S.contacts = JSON.parse(load("mer_contacts", "[]")); S.deals = JSON.parse(load("mer_deals", "[]")); S.settings = JSON.parse(load("mer_settings", "{}")); } catch {}
   route();
   const [plays, offers, meta, logos, trends] = await Promise.all(["plays", "offers", "meta", "logos", "trends"].map((f) => fetch(f + ".json").then((r) => r.json()).catch(() => (f === "meta" || f === "offers" ? {} : []))));
+  // "New since your last visit": remember the previous visit in this browser, then mark this one.
+  S.lastVisit = Number(load("mer_lastvisit", "0")) || null; keep("mer_lastvisit", String(Date.now()));
   S.plays = plays; S.offers = offers; S.meta = meta; S.logos = logos; S.trends = trends; render();
   if (!window.claude?.use) return;
   const [db, user, sample, downloads] = await Promise.all(["db", "user", "sample", "downloads"].map((n) => window.claude.use(n).catch(() => null)));
