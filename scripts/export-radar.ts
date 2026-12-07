@@ -82,7 +82,8 @@ const seenTender = new Set<string>(); // a re-issued tender (same buyer, same sc
 const dayMs = 864e5, now = Date.now();
 const iso = (d: any) => (d ? new Date(d).toISOString().slice(0, 10) : null);
 for (const t of tenders) {
-  const scope = t.scope as ServiceCat[];
+  const scope = (t.scope ?? []) as ServiceCat[];
+  if (!scope.length) continue; // out of our service lines after re-scoping
   const tk = key(t.buyer) + '|' + [...t.scope].sort().join(',') + '|' + String(t.title).slice(0, 40);
   if (seenTender.has(tk)) continue; seenTender.add(tk);
   const closes = t.closes ? new Date(t.closes).getTime() : null;

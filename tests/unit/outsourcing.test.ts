@@ -25,3 +25,9 @@ describe('outsourcing and retail coverage', () => {
     expect(tenderScope({ title: 'توريد أجهزة حاسوب', category: 'اللوازم' })).toEqual([]);
   });
 });
+describe('IT maintenance is not outsourcing we sell', () => {
+  it('drops server and database support tenders', () => {
+    expect(tenderScope({ title: 'خدمات الدعم الفني لمكونات غرفة السيرفر' })).toEqual([]);
+    expect(tenderScope({ title: 'تجديد اتفاقية الدعم الفني لقواعد البيانات اوراكل' })).toEqual([]);
+  });
+});
