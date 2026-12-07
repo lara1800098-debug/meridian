@@ -1,0 +1,76 @@
+# Meridian Radar on GitHub Pages — runs entirely on GitHub, no Claude involved.
+# Every morning (05:41 Dubai): restore saved state → crawl public sources and tenders → rebuild the page data
+# → save state back to the repo → publish radar-app/ to GitHub Pages.
+name: Meridian Radar
+
+on:
+  schedule:
+    - cron: '41 1 * * *' # 05:41 Asia/Dubai
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['radar-app/**']
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: radar
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: meridian
+          POSTGRES_PASSWORD: meridian
+          POSTGRES_DB: meridian
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U meridian" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgres://meridian:meridian@localhost:5432/meridian
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
+      - run: npm ci --no-audit --no-fund
+      - run: bash scripts/state.sh restore
+      - run: npm run -s refresh:radar
+      - run: bash scripts/state.sh save
+      - name: Save state and page data
+        run: |
+          git config user.name "meridian-bot"
+          git config user.email "meridian-bot@users.noreply.github.com"
+          git add data/state.sql.gz radar-app
+          git diff --cached --quiet || git commit -m "Daily radar refresh $(date -u +%F)"
+          git push
+
+  deploy:
+    needs: refresh
+    if: always() && (needs.refresh.result == 'success' || needs.refresh.result == 'skipped')
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: radar-app
+      - id: pages
+        uses: actions/deploy-pages@v4
