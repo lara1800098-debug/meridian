@@ -345,6 +345,15 @@ html[data-theme="light"] .scope h1{color:#fff}
 .evbanner{border-radius:10px;padding:10px 12px;font-size:13.5px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;border:1px solid var(--line)}
 .evbanner.d{background:color-mix(in srgb,var(--good) 10%,transparent);border-color:color-mix(in srgb,var(--good) 35%,var(--line))}
 .evbanner.t{background:var(--panel-2)}
+.abrief{display:flex;flex-direction:column;gap:12px}
+.ab{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:color-mix(in srgb,var(--panel-2) 35%,var(--panel))}
+.ab h3{font-size:15.5px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}.ab h3 small{font:400 12px var(--f-body);color:var(--ink-3)}
+.abn{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--panel);font:600 12px var(--f-mono)}
+.abq{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:13.5px}.abq li.ok::before{content:"✓";color:var(--good);font-weight:700;margin-inline-end:8px}
+.ab p{margin:0 0 6px;font-size:14px;line-height:1.55}.abcost{color:var(--bad)}.abcost b{color:var(--bad)}
+.bscore{margin-top:8px;font-size:12.5px;color:var(--ink-2)}.bscore summary{cursor:pointer;color:var(--sea)}.bscore ul{margin:6px 0 0;padding-inline-start:18px}
+.abd{display:grid;grid-template-columns:130px minmax(0,1fr);gap:8px 14px;margin:0;font-size:13.5px}.abd dt{color:var(--ink-3);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.05em;padding-top:2px}html[lang="ar"] .abd dt{letter-spacing:0}.abd dd{margin:0}.abd ol,.abd ul{margin:0;padding-inline-start:18px}
+@media (max-width:560px){.abd{grid-template-columns:1fr}.abd dt{padding-top:6px}}
 .execs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:16px}@media (max-width:820px){.execs{grid-template-columns:1fr}}
 .exec{text-align:start;padding:16px 18px;display:flex;flex-direction:column;gap:4px;cursor:pointer;color:var(--ink)}.exec:hover{border-color:var(--sea)}.exec .ev{font-size:clamp(26px,2.7vw,36px);font-weight:500;line-height:1.05}.exec b{font-family:var(--f-display);font-size:16px}.exec p{margin:0;font-size:13px;color:var(--ink-2);line-height:1.45}
 .promote{display:flex;gap:6px;flex-wrap:wrap;width:100%}
@@ -890,6 +899,93 @@ function viewOpps() {
     <div class="olayout"><div class="panel olist">${rows || empty}</div>
       <section class="panel" aria-live="polite">${list.length ? oppDetail(S.plays.find((p) => p.id === S.osel)) : `<div class="empty">—</div>`}</section></div>`;
 }
+/* ---------- ACCOUNT BRIEF: why it qualifies · their business problem · what to contact them with ---------- */
+const PROBLEM = {
+  expansion: ["Growth is outpacing their operations. New locations, products and customers bring more calls, chats, orders and admin work — usually before the team to handle them is hired and trained.", "النمو يسبق جاهزية عملياتهم. المواقع والمنتجات والعملاء الجدد يجلبون مزيداً من المكالمات والمحادثات والطلبات والأعمال الإدارية، عادةً قبل توظيف الفريق وتدريبه.", "Longer waiting times, lost sales and a slower launch.", "انتظار أطول ومبيعات ضائعة وإطلاق أبطأ."],
+  regional_hq: ["They need to serve customers in a market where they have no team yet — in Arabic and English, to local expectations, from day one.", "يحتاجون إلى خدمة عملاء في سوق لا يملكون فيه فريقاً بعد، بالعربية والإنجليزية ووفق التوقعات المحلية، من اليوم الأول.", "A weak first impression and months lost to hiring.", "انطباع أول ضعيف وأشهر تضيع في التوظيف."],
+  cross_border: ["They are entering a new country without local customer-facing teams, language coverage or knowledge of local rules.", "يدخلون بلداً جديداً دون فرق محلية لخدمة العملاء أو تغطية لغوية أو معرفة بالمتطلبات المحلية.", "Slow adoption and complaints in the new market.", "تبنٍّ بطيء وشكاوى في السوق الجديد."],
+  funding: ["They have new money and targets to grow fast. Customer support, sales and back-office capacity become the bottleneck long before headcount catches up.", "لديهم تمويل جديد وأهداف نمو سريع، وتصبح طاقة الدعم والمبيعات والعمليات المساندة عائقاً قبل أن يلحق بها التوظيف.", "Growth targets missed and service quality slipping as volumes rise.", "تفويت أهداف النمو وتراجع جودة الخدمة مع ارتفاع الأحجام."],
+  mna: ["Two organisations are being merged. Customers, systems and service teams must be brought together without disruption — while staff are uncertain and attrition rises.", "يجري دمج جهتين، ويجب توحيد العملاء والأنظمة وفرق الخدمة دون تعطيل، في وقت يسود فيه القلق بين الموظفين وترتفع نسب الاستقالة.", "Customer churn and integration costs running over plan.", "خسارة عملاء وتجاوز تكاليف الدمج للخطة."],
+  leader_appointed: ["A new leader has to show results fast and will review how customer operations are run, what they cost and who supports them.", "على القائد الجديد إظهار نتائج سريعة، وسيراجع طريقة إدارة عمليات العملاء وتكلفتها والجهات الداعمة لها.", "A missed window: plans and partners are often set in the first 100 days.", "فرصة ضائعة: الخطط والشركاء يُحددون غالباً في أول 100 يوم."],
+  new_licence: ["They must launch a regulated service on a deadline, with onboarding, customer support, complaints handling and compliance ready on day one.", "عليهم إطلاق خدمة خاضعة للتنظيم في موعد محدد، مع جاهزية تسجيل العملاء والدعم ومعالجة الشكاوى والامتثال من اليوم الأول.", "A delayed launch or regulatory findings.", "تأخر الإطلاق أو ملاحظات من الجهة الرقابية."],
+  new_entity: ["A new organisation has to stand up customer service and operations quickly, often before permanent teams, processes and systems exist.", "على جهة جديدة تأسيس خدمة العملاء والعمليات بسرعة، وغالباً قبل وجود فرق وإجراءات وأنظمة دائمة.", "A slow, inconsistent start for its first customers.", "بداية بطيئة وغير متسقة لأول العملاء."],
+  gov_cx_programme: ["They have committed publicly to better, faster or AI-enabled services. Now they must deliver measurable results customers can feel.", "التزموا علناً بخدمات أفضل وأسرع أو مدعومة بالذكاء الاصطناعي، وعليهم الآن تحقيق نتائج ملموسة يشعر بها المتعاملون.", "A programme that is announced but not felt — and weak ratings.", "برنامج مُعلن لا يلمسه المتعاملون وتقييمات ضعيفة."],
+  service_ratings: ["Their service is being measured and published. Weak scores come from the front line: waiting times, unresolved requests, complaints.", "تُقاس خدماتهم وتُنشر نتائجها، والتقييمات الضعيفة مصدرها الخطوط الأمامية: الانتظار والطلبات غير المحلولة والشكاوى.", "Public pressure and a lower rating next round.", "ضغط علني وتقييم أدنى في الجولة القادمة."],
+  regulation: ["New rules change how they must serve, record and report on customers — on a fixed deadline, with penalties for missing it.", "متطلبات جديدة تغيّر طريقة خدمة العملاء وتوثيقها والإبلاغ عنها، بموعد نهائي وعقوبات عند التأخر.", "Fines, findings or rushed, expensive fixes.", "غرامات أو ملاحظات أو إصلاحات متسرعة ومكلفة."],
+  seasonal_peak: ["A short peak will multiply calls, chats, orders and returns for a few weeks — too short to hire for, too costly to miss.", "موسم ذروة قصير سيضاعف المكالمات والمحادثات والطلبات والمرتجعات لأسابيع، وهي مدة أقصر من أن يُوظَّف لها وأغلى من أن تُفوَّت.", "Abandoned calls and carts in their best sales weeks.", "مكالمات وسلال شراء متروكة في أفضل أسابيع المبيعات."],
+  complaints: ["Service problems have gone public. They need more trained capacity and a clear escalation path quickly, before reputation suffers further.", "أصبحت مشكلات الخدمة علنية، ويحتاجون بسرعة إلى طاقة مدربة إضافية ومسار تصعيد واضح قبل مزيد من الضرر للسمعة.", "Customer churn and regulator attention.", "خسارة عملاء واهتمام الجهات الرقابية."],
+  hiring_cs: ["They need customer-service capacity now and are trying to hire it — slow, costly and hard to scale back down.", "يحتاجون إلى طاقة لخدمة العملاء الآن ويحاولون توظيفها، وهو مسار بطيء ومكلف ويصعب تقليصه لاحقاً.", "Months of under-capacity and fixed costs that do not flex.", "أشهر من نقص الطاقة وتكاليف ثابتة لا تتغير مع الطلب."],
+  outsourcing: ["They have decided to move work to an outside provider and are choosing who, for what scope, and on what terms.", "قرروا نقل أعمال إلى مزود خارجي ويحددون الآن المزود والنطاق والشروط.", "If we are not on the shortlist now, the decision is made without us.", "إن لم نكن في القائمة المختصرة الآن، سيُتخذ القرار من دوننا."],
+  cc_transformation: ["They are changing how they serve customers — new channels, AI or a new operating model — while keeping today's service running.", "يغيّرون طريقة خدمة عملائهم بقنوات جديدة أو ذكاء اصطناعي أو نموذج تشغيل جديد، مع الحفاظ على سير الخدمة الحالية.", "Service dips during the change and costs that do not fall.", "تراجع الخدمة خلال التغيير وتكاليف لا تنخفض."],
+  tender: ["They have a defined requirement and budget, published as a tender.", "لديهم متطلبات وميزانية محددة نُشرت كمناقصة.", "If we do not bid, a competitor takes the contract.", "إن لم نقدّم عرضاً سيذهب العقد لمنافس."],
+  tender_award: ["A contract in our area was just awarded. Delivery, follow-on phases and support around it are still open.", "رُسي للتو عقد في مجالنا، وما زالت مراحل التنفيذ والمراحل اللاحقة والدعم المرتبط به مفتوحة.", "Follow-on work goes to whoever is already in the room.", "الأعمال اللاحقة تذهب لمن هو حاضر بالفعل."],
+  tender_renewal: ["Their current contract will come up for renewal. Requirements for the next one are being shaped now.", "سيحين موعد تجديد عقدهم الحالي، ومتطلبات العقد القادم تتشكل الآن.", "The next tender is written around the incumbent.", "تُكتب المناقصة القادمة على مقاس المزود الحالي."],
+};
+const SECTOR_PAIN = {
+  government: ["Government services are judged on customer happiness and published star ratings.", "تُقاس الخدمات الحكومية بسعادة المتعاملين وتقييمات النجوم المعلنة."],
+  bfsi: ["Banks and insurers must serve customers fast and compliantly in Arabic and English, and complaints are tracked by the regulator.", "على البنوك وشركات التأمين خدمة العملاء بسرعة وامتثال بالعربية والإنجليزية، والشكاوى تتابعها الجهة الرقابية."],
+  fintech: ["Fintechs live or die on onboarding speed, fraud checks and support quality as they scale.", "نجاح شركات التقنية المالية مرتبط بسرعة التسجيل والتحقق من الاحتيال وجودة الدعم مع التوسع."],
+  telecom: ["Telecom operators handle very high contact volumes on billing, outages and sales.", "تتعامل شركات الاتصالات مع أحجام تواصل عالية جداً حول الفواتير والأعطال والمبيعات."],
+  healthcare: ["Healthcare providers face spikes in appointment, insurance-approval and results enquiries as capacity grows.", "يواجه مقدمو الرعاية الصحية ارتفاعاً في استفسارات المواعيد وموافقات التأمين والنتائج مع زيادة الطاقة."],
+  retail: ["Retailers see orders, delivery questions and returns multiply in sale seasons.", "تتضاعف الطلبات واستفسارات التوصيل والمرتجعات لدى متاجر التجزئة في مواسم التخفيضات."],
+  travel: ["Travel businesses face bookings, changes and disruption calls that peak with seasons and events.", "تواجه شركات السفر حجوزات وتعديلات ومكالمات اضطرابات تبلغ ذروتها مع المواسم والفعاليات."],
+  utilities: ["Utilities handle billing, connection and outage contacts at scale, under service-level rules.", "تتعامل شركات المرافق مع استفسارات الفواتير والتوصيل والانقطاعات بأحجام كبيرة ووفق معايير خدمة ملزمة."],
+  logistics: ["Logistics firms field constant tracking, delivery and claims enquiries.", "تتلقى شركات اللوجستيات استفسارات مستمرة عن التتبع والتسليم والمطالبات."],
+  real_estate: ["Developers must handle sales enquiries, handovers and owner service at scale.", "على المطورين العقاريين التعامل مع استفسارات البيع والتسليم وخدمة الملاك بأحجام كبيرة."],
+  technology: ["Tech companies need support, onboarding and trust & safety that scale with users.", "تحتاج شركات التقنية إلى دعم وتسجيل مستخدمين وثقة وأمان تتوسع مع عدد المستخدمين."],
+  education: ["Education providers face admissions and student-service peaks each term.", "تواجه الجهات التعليمية ذروة في القبول وخدمات الطلاب كل فصل."],
+};
+const ASK = {
+  cs: ["How many calls, chats and emails do you handle a month, and where are the peaks?", "What are your waiting-time and resolution targets today, and are you hitting them?", "Which languages and hours do you need to cover?", "كم مكالمة ومحادثة ورسالة تتعاملون معها شهرياً، ومتى الذروة؟", "ما أهدافكم الحالية لزمن الانتظار وحل الطلبات، وهل تحققونها؟", "ما اللغات وساعات العمل التي تحتاجون تغطيتها؟"],
+  auto: ["Which customer questions are the most repetitive today?", "What have you tried with AI or chatbots so far, and what held it back?", "How would you measure success in the first six months?", "ما أكثر أسئلة العملاء تكراراً اليوم؟", "ما الذي جربتموه في الذكاء الاصطناعي أو المحادثة الآلية حتى الآن، وما الذي عرقله؟", "كيف ستقيسون النجاح في الأشهر الستة الأولى؟"],
+  app: ["Where do customers drop out of your app or website today?", "Which services still push customers to call or visit?", "Who owns the digital roadmap, and what is planned for this year?", "أين يتوقف العملاء عن إكمال رحلتهم في التطبيق أو الموقع اليوم؟", "ما الخدمات التي ما زالت تدفع العملاء للاتصال أو الزيارة؟", "من المسؤول عن خارطة الطريق الرقمية، وما المخطط لهذا العام؟"],
+  ops: ["Which back-office, finance or support processes take the most people today?", "What would you move to a partner first, and what must stay in-house?", "Are there data, location or language requirements a partner must meet?", "ما العمليات المساندة أو المالية أو الدعم التي تستهلك أكبر عدد من الموظفين اليوم؟", "ما الذي ستنقلونه إلى شريك أولاً، وما الذي يجب أن يبقى داخلياً؟", "هل توجد متطلبات للبيانات أو الموقع أو اللغة يجب أن يلتزم بها الشريك؟"],
+  consult: ["What does a great customer experience look like for you in two years?", "Which measures does your leadership track today?", "What is the biggest obstacle between today and that goal?", "كيف تبدو تجربة العملاء المثالية لديكم بعد عامين؟", "ما المؤشرات التي تتابعها القيادة اليوم؟", "ما أكبر عائق بين الوضع الحالي وهذا الهدف؟"],
+};
+function accountBrief(p, cs, kind) {
+  const ar = S.lang === "ar", org = p.org || L("This organisation", "هذه الجهة");
+  const src = (p.sources || [])[0], su = src && safeUrl(src.url);
+  const cite = su ? ` <a class="cite" href="${esc(su)}" target="_blank" rel="noopener noreferrer">${esc((src.outlet || "").split(" —")[0])}</a>` : "";
+  const sec = L(...(SECTOR[p.sector] || [p.sector, p.sector])), ctry = L(...(MK[p.country] || COUNTRY[p.country] || [p.country, p.country]));
+  const sc = p.scores || {};
+  const gauge = (k, en, arL) => sc[k] ? `<li><b>${esc(L(en, arL))} ${sc[k].score}</b> — ${esc(ar ? sc[k].why?.ar || sc[k].why?.en : sc[k].why?.en || "")}</li>` : "";
+  const ok = (txt) => `<li class="ok">${txt}</li>`;
+  const qualifies = [
+    ok(`${esc(L("Named buyer", "جهة محددة"))}: <b dir="auto">${esc(org)}</b> · ${esc(sec)} · ${esc(ctry)}`),
+    ok(esc(L(`We deliver in ${ctry}, so we can serve them locally.`, `نقدّم خدماتنا في ${ctry}، ويمكننا خدمتهم محلياً.`))),
+    ok(`${esc(L("Fresh reason to talk", "سبب جديد للتواصل"))} (${esc(L(...(TYPES[p.type] || [p.type, p.type])))}, ${esc(fmtDate(seenDate(p)))}): <span dir="auto">“${esc(p.title)}”</span>${cite}`),
+    p.deadline ? ok(esc(L(`Open tender — bids close ${fmtDate(p.deadline)}.`, `مناقصة مفتوحة — آخر موعد ${fmtDate(p.deadline)}.`))) : p.followUp ? ok(esc(L(`Contract likely up for renewal around ${fmtDate(p.followUp)}.`, `يُرجّح تجديد العقد قرابة ${fmtDate(p.followUp)}.`))) : "",
+    ok(`${esc(L("Fits what we sell", "يناسب ما نبيعه"))}: ${cs.map((c) => `<b style="color:${CAT_COLOR[c.k]}">${esc(L(CAT[c.k].en, CAT[c.k].ar))}</b>`).join(" · ")}`),
+    ok(`${esc(L("Worth pursuing", "تستحق المتابعة"))}: <b class="num">${money(p.low)} – ${money(p.high).replace(/^\w+ /, "")}</b> ${esc(L("indicative first-year value", "قيمة تقديرية للسنة الأولى"))}`),
+  ].join("");
+  const score = `<details class="bscore"><summary>${esc(L(`Score ${p.total}/100 — how it was worked out`, `التقييم ${p.total}/100 — كيف احتُسب`))}</summary><ul>${gauge("fit", "Fit", "الملاءمة")}${gauge("intent", "Intent", "النية")}${gauge("timing", "Timing", "التوقيت")}${gauge("access", "Access", "الوصول")}</ul></details>`;
+  const pr = PROBLEM[p.type] || PROBLEM.expansion, sp = SECTOR_PAIN[p.sector];
+  const lead = cs[0], leadKey = lead.k === "cs" && p.sector === "retail" ? "ecom_cx" : CAT[lead.k].def, o = S.offers[leadKey] || {};
+  const others = [...new Set([...(p.offers || []), ...cs.map((c) => c.offer)])].filter((k) => k !== leadKey && k !== "experience_visit").map((k) => S.offers[k]).filter(Boolean).slice(0, 3);
+  const hook = HOOK[p.type], sub = (x) => x.replaceAll("{org}", org);
+  const roles = [...new Set(cs.flatMap((c) => ROLES[c.k][kind]))].slice(0, 3).map((r) => ar ? ROLE_AR[r] || r : r);
+  const asks = (ASK[lead.k] || ASK.cs).slice(ar ? 3 : 0, ar ? 6 : 3);
+  const next = p.deadline ? L(`Get the clarification contact this week and prepare the bid before ${fmtDate(p.deadline)}.`, `احصل على جهة الاستفسارات هذا الأسبوع وجهّز العرض قبل ${fmtDate(p.deadline)}.`)
+    : p.followUp ? L(`Meet them well before ${fmtDate(p.followUp)} to shape the next tender.`, `التقِ بهم قبل ${fmtDate(p.followUp)} بوقت كافٍ للتأثير في المناقصة القادمة.`)
+    : p.type === "tender_award" ? L("Ask who won and what follow-on work is planned.", "اسأل عن الفائز والأعمال اللاحقة المخطط لها.")
+    : L("Send the email below, then call within 3 days. Goal: a 20-minute discovery call.", "أرسل البريد أدناه ثم اتصل خلال 3 أيام. الهدف: اتصال استكشافي مدته 20 دقيقة.");
+  const risks = (p.risks || []).slice(0, 3).map((r) => `<li>${esc(ar ? r.ar || r.en : r.en)}</li>`).join("");
+  return `<section class="abrief">
+    <div class="ab"><h3><span class="abn">1</span>${esc(L("Why they qualify", "لماذا هي مؤهلة"))}</h3><ul class="abq">${qualifies}</ul>${score}</div>
+    <div class="ab"><h3><span class="abn">2</span>${esc(L("Their business problem", "مشكلتهم في العمل"))} <small>${esc(L("likely — confirm in the first call", "مرجّح — تأكد منه في أول اتصال"))}</small></h3>
+      <p>${esc(ar ? pr[1] : pr[0])}${sp ? " " + esc(ar ? sp[1] : sp[0]) : ""}</p>
+      <p class="abcost"><b>${esc(L("If it is not solved:", "إن لم تُحل:"))}</b> ${esc(ar ? pr[3] : pr[2])}</p></div>
+    <div class="ab"><h3><span class="abn">3</span>${esc(L("What to contact them with", "بماذا نتواصل معهم"))}</h3>
+      <dl class="abd">
+        <dt>${esc(L("Lead with", "ابدأ بـ"))}</dt><dd><b>${esc(L(o.en || CAT[lead.k].en, o.ar || CAT[lead.k].ar))}</b> — ${esc(L(o.pitch_en || "", o.pitch_ar || ""))}${others.length ? `<br><span class="small" style="color:var(--ink-3)">${esc(L("Also relevant:", "ذات صلة أيضاً:"))} ${others.map((x) => esc(L(x.en, x.ar))).join(" · ")}</span>` : ""}</dd>
+        <dt>${esc(L("Who to contact", "من نتواصل معه"))}</dt><dd>${(p.people || []).length ? `<b dir="auto">${esc(p.people[0].name)}</b> (${esc(p.people[0].title)}) · ` : ""}${roles.map(esc).join(" · ")}</dd>
+        ${hook ? `<dt>${esc(L("Opening line", "جملة الافتتاح"))}</dt><dd>“${esc(L(`I saw the news: ${p.title.replace(/[.!]$/, "")}. `, `اطلعتُ على خبر: ${p.title}. `))}${esc(ar ? sub(hook[3]) : sub(hook[2]))}”</dd>` : ""}
+        <dt>${esc(L("Ask in the call", "اسأل في الاتصال"))}</dt><dd><ol>${asks.map((q) => `<li>${esc(q)}</li>`).join("")}</ol></dd>
+        <dt>${esc(L("Next step", "الخطوة التالية"))}</dt><dd><b>${esc(next)}</b></dd>
+        ${risks ? `<dt>${esc(L("Watch out for", "انتبه إلى"))}</dt><dd><ul>${risks}</ul></dd>` : ""}
+      </dl></div>
+  </section>`;
+}
 function oppDetail(p) {
   if (!p) return `<div class="empty">—</div>`;
   const cs = catsOf(p), kind = orgKind(p), st = playStatus(p), ps = S.playState[p.id] || {};
@@ -913,11 +1009,8 @@ function oppDetail(p) {
     <div><div class="label">${esc(p.org || L("Organisation not named", "الجهة غير محددة"))}</div><h2 dir="auto">${esc(p.title)}</h2></div>
     <div class="evbanner ${isDemand(p) ? "d" : "t"}"><b>${esc(isDemand(p) ? (p.evidence === "demand" ? L("Buying now", "يشترون الآن") : L("Buying now — confirmed by our team", "يشترون الآن — أكده فريقنا")) : L("Worth a call", "تستحق اتصالاً"))}</b> — ${esc(S.playState[p.id]?.promoted && p.evidence !== "demand" ? (S.playState[p.id].promotedNote || L("A conversation confirmed a need.", "أكد حديثٌ وجود حاجة.")) : L(p.evidenceWhy?.en || "", p.evidenceWhy?.ar))}${p.deadline ? ` <span class="pill bad">⏳ ${esc(L("Bids close", "آخر موعد"))} ${esc(fmtDate(p.deadline))}</span>` : ""}${p.followUp ? ` <span class="pill warn">↻ ${esc(fmtDate(p.followUp))}</span>` : ""}
       ${!isDemand(p) ? `<form class="promote" id="promoteForm"><input id="promoteNote" maxlength="160" placeholder="${esc(L("What did they confirm? e.g. 'COO wants 40 Arabic agents by Q2'", "ماذا أكدوا؟ مثال: 'يريد مدير العمليات 40 موظفاً بحلول الربع الثاني'"))}" aria-label="Confirmed need"><button class="btn primary sm">${esc(L("They confirmed a need → Buying now", "أكدوا الحاجة ← يشترون الآن"))}</button></form>` : S.playState[p.id]?.promoted && p.evidence !== "demand" ? `<button class="btn sm" data-oact="unpromote">${esc(L("Undo", "تراجع"))}</button>` : ""}</div>
-    <ul class="why">${why}</ul>
+    ${accountBrief(p, cs, kind)}
     ${(p.related || []).length ? `<div><div class="label">${esc(L("More news on this logo", "أخبار أخرى عن هذه الجهة"))}</div><ul class="upd" style="margin-top:4px">${p.related.map((r) => { const u = safeUrl(r.url); return `<li><time>${esc(fmtDate(r.date).replace(/ \d{4}$/, ""))}</time><span dir="auto">${u ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(r.title)}</a>` : esc(r.title)}</span></li>`; }).join("")}</ul></div>` : ""}
-    <div><div class="label">${esc(L("What we can sell here", "ما يمكننا بيعه هنا"))}</div><div class="svcs">${svc}</div></div>
-    <div class="row" style="gap:18px"><div><div class="label">${esc(L("Indicative value", "القيمة التقديرية"))}</div><div class="value">${money(p.low)} – ${money(p.high).replace(/^\w+ /, "")}</div></div>
-      ${isDemand(p) ? `<div><div class="label">${esc(L("Expected (weighted)", "المتوقع (مرجّح)"))}</div><div class="value" style="color:var(--brass)">${money(expectedOf(p))} <small class="num" style="color:var(--ink-3)">${likeOf(p)}%</small></div></div>` : ""}</div>
     <section class="pocs"><h3>${esc(L("Points of contact", "جهات الاتصال"))}</h3>
       ${named ? `<div class="label">${esc(L("Named in the news", "وردت أسماؤهم في الأخبار"))}</div><ul class="poclist">${named}</ul>` : ""}
       <div class="label">${esc(L("Roles we should reach", "أدوار ينبغي الوصول إليها"))}</div><ul class="poclist">${roles}</ul>
