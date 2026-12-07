@@ -248,6 +248,15 @@ const SOURCES = [
   ['rss', 'Fintech News Middle East', 'https://www.fintechnews.ae/feed/', 'en', 'business_news', 3, false, true, false, 'Fintech launches, licences, funding. Verified 2026-12-07.'],
   ['rss', 'TahawulTech — Gulf technology news', 'https://www.tahawultech.com/feed/', 'en', 'business_news', 3, false, true, false, 'Gulf enterprise IT: banks, telcos, government digital and AI deployments. Robots allow /feed/. Verified 2026-12-07.'],
   ['rss', 'Healthcare MEA', 'https://www.healthcaremea.com/feed', 'en', 'business_news', 3, false, true, false, 'Healthcare providers, insurers and health authorities in the region. Verified 2026-12-07.'],
+  // Industry coverage (added 2026-12-07): robots.txt permits the feed path; headline + excerpt only.
+  ['rss', "Harper's Bazaar Arabia", 'https://www.harpersbazaararabia.com/rss', 'en', 'business_news', 2, false, true, false, 'Verified 2026-12-07: 30 items, robots.txt permits. Luxury brand openings and launches in the region.'],
+  ['rss', 'The Fintech Times', 'https://thefintechtimes.com/feed/', 'en', 'business_news', 3, false, true, false, 'Verified 2026-12-07: robots.txt permits. Global fintech; Middle East items kept by country rules.'],
+  ['rss', 'Entrepreneur Middle East', 'https://www.entrepreneur.com/en-ae/feed', 'en', 'startup', 3, false, true, false, 'Verified 2026-12-07: robots.txt permits. Regional company and startup news.'],
+  ['rss', 'TechCrunch — MENA', 'https://techcrunch.com/tag/mena/feed/', 'en', 'startup', 4, false, true, false, 'Verified 2026-12-07 with MeridianBot UA: 20 items, robots.txt permits. MENA funding, fintech and startups.'],
+  ['rss', 'Omnia Health Insights (Arab Health)', 'https://insights.omnia-health.com/rss.xml', 'en', 'business_news', 3, false, true, false, 'Verified 2026-12-07 with MeridianBot UA: robots.txt permits. Regional healthcare industry news.'],
+  ['rss', 'Fintech Global', 'https://fintech.global/feed/', 'en', 'business_news', 2, false, true, false, 'Verified 2026-12-07 with MeridianBot UA: robots.txt permits. Global; Middle East items kept by country rules.'],
+  ['rss', 'Luxury Daily', 'https://www.luxurydaily.com/feed/', 'en', 'business_news', 2, false, true, false, 'Verified 2026-12-07 with MeridianBot UA: robots.txt permits. Global luxury; Middle East items kept by country rules.'],
+  ['rss', 'WWD', 'https://wwd.com/feed/', 'en', 'business_news', 2, false, true, false, 'Verified 2026-12-07 with MeridianBot UA: robots.txt permits. Global fashion and luxury retail; Middle East items kept by country rules.'],
   // Official — feed endpoints found but returned no items from this probe; verify from UAE VM.
   ['rss', 'WAM — Emirates News Agency (EN)', 'https://www.wam.ae/en/rss', 'en', 'government', 5, true, false, false, 'Endpoint returned 200 but no <item> elements in probe. Verify feed URL & terms, then enable.'],
   ['rss', 'Dubai Media Office (EN)', 'https://www.mediaoffice.ae/en/rss', 'en', 'government', 5, true, false, false, 'Endpoint returned 200 but no items in probe. Verify.'],

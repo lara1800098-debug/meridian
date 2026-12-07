@@ -41,7 +41,7 @@ export const RULES: Rule[] = [
   { type: 'sponsor_left', en: [R('\\b(steps? down|resign(s|ed)?|departs?|leaves?|replaced)\\b.{0,40}\\b(CEO|COO|CXO|CDO|chief|director|head)\\b')], ar: [/(استقالة|يستقيل|تنحي|مغادرة).{0,30}(الرئيس|المدير)/], weight: 0.9 },
 ];
 
-const SECTOR_RULES: [Sector, RegExp][] = [
+export const SECTOR_RULES: [Sector, RegExp][] = [
   ['government', /\b(ministry|government|federal|authority|municipality|police|RTA|emirate of|DEWA|ADGM|DIFC authority)\b|وزارة|حكومة|هيئة|دائرة|بلدية|شرطة|اتحادي/i],
   ['bfsi', /\b(bank|banking|insurance|insurer|takaful|lender|credit card)\b|بنك|مصرف|تأمين|تكافل/i],
   ['fintech', /\b(fintech|payments?|wallet|BNPL|neobank|digital bank|crypto|VARA)\b|تقنية مالية|مدفوعات|محفظة/i],

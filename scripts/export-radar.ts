@@ -11,6 +11,7 @@ const AR_TEXT = /[؀-ۿ]/;
 import { COUNTRIES, DELIVERY_COUNTRIES } from '../src/lib/taxonomy';
 import { buyerCheck, AR_ALIASES } from '../src/lib/engine/clean';
 import { briefFacts, counterpartOf } from '../src/lib/engine/brief';
+import { industryOf } from '../src/lib/engine/industry';
 import { demandEvidence } from '../src/lib/engine/evidence';
 import { SERVICE_OFFERS, SERVICE_VALUE, type ServiceCat } from '../src/lib/engine/tenders';
 
@@ -280,6 +281,9 @@ Object.assign(meta, { untranslated, plays: playsOut.length, logos: logosOut.leng
 
 // Account-specific facts for the brief, copied word for word from the articles (main story first, then related news).
 for (const p of playsOut as any[]) Object.assign(p, briefFacts(p.org ?? null, p.title, p.sources ?? []));
+// Industry: the account's own name and the headline outrank side mentions in the article body.
+for (const p of playsOut as any[]) if (!String(p.id).startsWith('T')) Object.assign(p, industryOf({ org: p.org, title: p.title, sector: p.sector }));
+for (const l of logosOut as any[]) Object.assign(l, industryOf({ org: l.name, title: l.updates?.[0]?.title, sector: l.sector }));
 const w = (f: string, d: unknown) => writeFileSync(path.join(outDir, f), JSON.stringify(d));
 w('plays.json', playsOut); w('logos.json', logosOut); w('trends.json', trends); w('meta.json', meta);
 console.log(`✔ exported to ${outDir}: ${playsOut.length} plays, ${logosOut.length} logos (${meta.qualifying} qualify), ${trends.length} trends, ${articles} articles from ${sources} sources`);

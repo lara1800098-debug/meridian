@@ -162,6 +162,28 @@ html[data-theme="light"] .scope h1{color:#fff}
 .empty{padding:40px 20px;text-align:center;color:var(--ink-3)}
 
 /* MARKETS / OPPS / EXPECTED */
+.indgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:18px}
+.indcard{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:16px;text-align:start;border-top:3px solid hsl(var(--h) 55% 45%);cursor:pointer}
+.indcard:hover,.indcard.on{box-shadow:0 0 0 2px hsl(var(--h) 55% 45%) inset}
+.indcard.feat{background:linear-gradient(160deg,hsl(var(--h) 60% 50% / .10),var(--panel) 60%)}
+.indcard>b{font-size:17px}
+.indic{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;background:hsl(var(--h) 50% 40%);color:#fff;font-size:17px}
+.indn{display:flex;flex-direction:column;gap:2px;font-size:12.5px;color:var(--ink-2)}
+.indgrid.compact{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
+.indgrid.compact .indcard{padding:10px 12px;gap:4px}.indgrid.compact .indic,.indgrid.compact .indn{display:none}.indgrid.compact .indcard>b{font-size:14px}
+.indhero{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-top:18px;padding:18px 20px;border-radius:var(--r);background:linear-gradient(120deg,hsl(var(--h) 50% 30%),hsl(var(--h) 45% 20%));color:#fff}
+.indhero .btn:not(.primary){background:transparent;color:#fff;border-color:rgba(255,255,255,.55)}.indhero .btn.primary{background:#fff;color:#022B4B;border-color:#fff}
+.indhero h2{font-size:24px}.indhero p{margin:4px 0 0;opacity:.85;max-width:70ch}
+.indbook{padding:18px 20px;margin-top:18px}.indbook h2{font-size:18px;margin-bottom:12px}
+.ibg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}.ibg ul,.ibg ol{margin:6px 0 0;padding-inline-start:18px;font-size:13px;line-height:1.5}.ibg li{margin-bottom:4px}
+@media (max-width:1100px){.ibg{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (max-width:560px){.ibg{grid-template-columns:1fr}}
+.indcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:18px;margin-top:18px}@media (max-width:980px){.indcols{grid-template-columns:1fr}}
+.indh{font-size:16px;margin-bottom:8px}.indh .num{color:var(--ink-3);font-size:13px}
+.acgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.acct{padding:12px;display:flex;flex-direction:column;gap:8px}.acct p{margin:0;line-height:1.45}.acct p a{color:inherit}.acct .o{color:var(--ink-3)}
+.pill.lux{background:rgba(176,137,62,.16);color:#9a7428;border:1px solid rgba(176,137,62,.35)}
+.idot{display:inline-block;width:8px;height:8px;border-radius:50%;background:hsl(var(--h) 55% 45%);margin-inline-end:5px}
+.indtable{margin-top:18px;overflow-x:auto}.indtable table{width:100%;border-collapse:collapse;font-size:13.5px}.indtable th,.indtable td{padding:10px 14px;border-bottom:1px solid var(--line);text-align:start;white-space:nowrap}.indtable thead th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3)}
 .pagehead{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-end;justify-content:space-between;margin-top:18px}
 .pagehead h1{font-size:clamp(24px,3vw,32px);letter-spacing:-.02em}
 .pagehead p{margin:4px 0 0;color:var(--ink-3);max-width:72ch}
@@ -389,6 +411,7 @@ html[data-theme="light"] .scope h1{color:#fff}
     </div>
     <nav class="tabs" aria-label="Views">
       <a href="#markets" data-view="markets" data-i="nav_markets">Market</a>
+      <a href="#industries" data-view="industries">Industries</a>
       <a href="#opportunities" data-view="opportunities" data-i="nav_opps">Opportunities</a>
       <a href="#pipeline" data-view="pipeline" data-i="nav_pipeline">Pipeline</a>
     </nav>
@@ -503,7 +526,7 @@ const T = {
 /* ---------------- state ---------------- */
 const S = {
   lang: "en", olang: "en", cur: load("mer_cur2", "USD"), view: "radar",
-  plays: [], logos: [], trends: [], contacts: [], ocountry: "ALL", ocat: "ALL", osort: "urgency", oshow: "open", osel: null, oto: "r0", osearch: "", oev: "all", lq: load("mer_lq2", "q"), lc: "ALL", lsearch: "", lintl: false, offers: {}, playState: {}, deals: [], settings: {}, sel: null, filter: load("mer_filter", "open"),
+  plays: [], logos: [], trends: [], contacts: [], ocountry: "ALL", ocat: "ALL", oind: "ALL", ind: null, osort: "urgency", oshow: "open", osel: null, oto: "r0", osearch: "", oev: "all", lq: load("mer_lq2", "q"), lc: "ALL", lsearch: "", lintl: false, offers: {}, playState: {}, deals: [], settings: {}, sel: null, filter: load("mer_filter", "open"),
   db: null, user: null, me: null, profiles: {}, sample: null, downloads: null, live: false, outLang: null,
 };
 function load(k, d) { try { return localStorage.getItem(k) ?? d; } catch { return d; } }
@@ -623,6 +646,7 @@ function render() {
   else if (S.view === "logos") m.innerHTML = viewLogos();
   else if (S.view === "markets") m.innerHTML = viewMarkets();
   else if (S.view === "opportunities") m.innerHTML = viewOpps();
+  else if (S.view === "industries") m.innerHTML = viewIndustries();
   else if (S.view === "expected") m.innerHTML = viewExpected();
   else m.innerHTML = viewRadar();
   bind();
@@ -962,7 +986,7 @@ function oppList() {
   const q = (S.osearch || "").toLowerCase();
   return S.plays.filter((p) => (S.oshow === "all" ? playStatus(p) !== "dismissed" : isOpen(p))
     && (S.oev === "demand" ? isDemand(p) : S.oev === "trigger" ? !isDemand(p) : true)
-    && (S.ocountry === "ALL" || p.country === S.ocountry) && (S.ocat === "ALL" || catsOf(p).some((c) => c.k === S.ocat))
+    && (S.oind === "ALL" || indOf(p) === S.oind) && (S.ocountry === "ALL" || p.country === S.ocountry) && (S.ocat === "ALL" || catsOf(p).some((c) => c.k === S.ocat))
     && (!q || `${p.title} ${p.org || ""}`.toLowerCase().includes(q)))
     .sort((a, b) => S.osort === "urgency" || !S.osort ? byUrgency(a, b) : S.osort === "score" ? b.total - a.total : S.osort === "new" ? String(seenDate(b)).localeCompare(String(seenDate(a))) : S.osort === "value" ? mid(b) - mid(a) : b.total - a.total);
 }
@@ -986,6 +1010,10 @@ function playbook(p, cs) {
     ${look.length ? `<div class="label">Similar accounts — same sector and market, reuse this pitch</div><div class="looks">${look.map((l) => `<span class="look ${l.qualifies ? "q" : ""}" title="${esc(l.updates?.[0]?.title || "")}">${esc(l.name)}${l.qualifies ? " ✓" : ""}</span>`).join("")}</div>` : ""}
     <p class="small" style="color:var(--ink-3)">Ticks are saved in this browser.</p></section>`;
 }
+function indChips() {
+  return [{ k: "ALL", en: "All industries" }, ...IND].map((i) => { const n = i.k === "ALL" ? 0 : S.plays.filter((p) => isOpen(p) && i.is(p)).length; if (i.k !== "ALL" && !n && !i.featured) return "";
+    return `<button class="chipbtn" data-oind="${i.k}" aria-pressed="${S.oind === i.k}">${i.featured ? `<i class="idot" style="--h:${i.hue}"></i>` : ""}${esc(i.en)}${i.k !== "ALL" ? ` <span class="num" style="opacity:.6">${n}</span>` : ""}</button>`; }).join("");
+}
 function viewOpps() {
   const list = oppList();
   if (!S.osel || !list.some((p) => p.id === S.osel)) S.osel = list[0]?.id || null;
@@ -1004,7 +1032,7 @@ function viewOpps() {
   return `<div class="pagehead"><div><h1>${esc(L("Opportunities", "الفرص"))}</h1><p>${esc(L(`${list.length} accounts to work — each with the service to lead with, who to contact and a ready email.`, `${list.length} جهة للعمل عليها — لكل منها الخدمة المناسبة ومن نتواصل معه ومسودة بريد جاهزة.`))}</p></div>
       ${nD ? `<div class="seg evseg"><button data-oev="all" aria-pressed="${S.oev !== "demand"}">${esc(L("All accounts", "كل الجهات"))} <b class="num">${nD + nT}</b></button><button data-oev="demand" aria-pressed="${S.oev === "demand"}"><span class="evdot d"></span>${esc(L("Buying now", "يشترون الآن"))} <b class="num">${nD}</b></button></div>` : ""}</div></div>
     ${callList()}
-    <div class="fbar">${cc}</div><div class="fbar">${kc}<input type="search" id="osearch" placeholder="${esc(L("Search company or news", "ابحث عن جهة أو خبر"))}" value="${esc(S.osearch || "")}" aria-label="Search">
+    <div class="fbar">${cc}</div><div class="fbar">${indChips()}</div><div class="fbar">${kc}<input type="search" id="osearch" placeholder="${esc(L("Search company or news", "ابحث عن جهة أو خبر"))}" value="${esc(S.osearch || "")}" aria-label="Search">
       <select id="osort" aria-label="Sort"><option value="urgency" ${!["score", "new", "value"].includes(S.osort) ? "selected" : ""}>Sort: urgency</option><option value="score" ${S.osort === "score" ? "selected" : ""}>Sort: score</option><option value="new" ${S.osort === "new" ? "selected" : ""}>${esc(L("Sort: newest", "ترتيب: الأحدث"))}</option><option value="value" ${S.osort === "value" ? "selected" : ""}>${esc(L("Sort: value", "ترتيب: القيمة"))}</option></select></div>
     <div class="olayout"><div class="panel olist">${rows || empty}</div>
       <section class="panel" aria-live="polite">${list.length ? oppDetail(S.plays.find((p) => p.id === S.osel)) : `<div class="empty">—</div>`}</section></div>`;
@@ -1580,6 +1608,89 @@ async function addLogoDeal(id) {
   toast("✓ " + t("inPipe")); render();
 }
 
+/* ---------------- INDUSTRIES ---------------- */
+// Each industry: how accounts are matched, and a playbook. Regulators and market programmes are public, well-known bodies; no figures are invented.
+const IND = [
+  { k: "healthcare", en: "Healthcare", hue: 350, featured: true, icon: "✚", is: (x) => x.sector === "healthcare",
+    sub: "Hospitals, clinic groups, insurers' care networks, pharmacy and diagnostics.",
+    pains: ["Appointment, referral and results calls spike as new hospitals and clinics open", "Insurance pre-approvals and claims queries slow patients down and frustrate doctors", "Patients expect Arabic and English service across phone, WhatsApp and app", "Medical tourism and international patients need concierge-style coordination", "Revenue-cycle back office (coding, claims, denials) is hard to staff"],
+    sell: ["managed_cc", "ix_hello", "back_office", "collections", "cx_health_check", "digital_experience"],
+    buyers: ["Chief Patient Experience Officer", "Chief Operating Officer", "Director of Revenue Cycle", "Head of Contact Centre / Patient Access", "Chief Digital Officer"],
+    hooks: ["UAE: Department of Health – Abu Dhabi, Dubai Health Authority, Emirates Health Services; health-information exchanges Malaffi and NABIDH", "KSA: Ministry of Health and the Health Sector Transformation Program under Vision 2030; Council of Health Insurance", "Egypt: Universal Health Insurance rollout by governorate (UHIA); Egyptian Drug Authority", "Jordan: Ministry of Health; Jordan Food & Drug Administration"],
+    ask: ["How many patient calls and messages a month, and what share are booking or approval questions?", "What happens to a call when the clinic is full or closed?", "How long does an insurance pre-approval take today, and who chases it?", "Which new facilities open in the next 12 months?"] },
+  { k: "fintech", en: "Fintech", hue: 140, featured: true, icon: "◈", is: (x) => x.sector === "fintech",
+    sub: "Payments, wallets, buy-now-pay-later, digital banks, lending and wealth apps.",
+    pains: ["Onboarding and KYC queues grow faster than the compliance team", "Disputes, chargebacks and failed payments drive most support contacts", "Collections for BNPL and lending must be firm, fair and compliant", "Fraud and account-takeover reports need 24/7 trained Arabic/English agents", "Licences come with complaint-handling and reporting rules from day one"],
+    sell: ["managed_cc", "collections", "trust_safety", "back_office", "ix_hello", "b2b_b2c_sales"],
+    buyers: ["Chief Operating Officer", "Head of Customer Experience", "Head of Collections / Credit Ops", "Head of Compliance & KYC Operations", "Co-founder (scale-ups)"],
+    hooks: ["UAE: Central Bank of the UAE (incl. its open-finance framework), DFSA in DIFC, FSRA in ADGM, VARA for virtual assets", "KSA: Saudi Central Bank (SAMA) licensing and sandbox, Capital Market Authority; Fintech Saudi", "Egypt: Central Bank of Egypt (InstaPay, digital banking licences); Financial Regulatory Authority for non-bank finance", "Jordan: Central Bank of Jordan; JoPACC"],
+    ask: ["How many new customers do you onboard a month, and how long does KYC take?", "What are your top three contact reasons, and how many are disputes or failed payments?", "How do you run collections today: in-house, agency or both?", "What does your licence require for complaint handling and reporting?"] },
+  { k: "luxury", en: "Luxury retail", hue: 30, featured: true, icon: "◆", is: (x) => x.sector === "retail",
+    sub: "Luxury houses, jewellers and watchmakers, department stores, premium e-commerce — and the wider retail groups that run them.",
+    pains: ["High-value clients expect concierge service in Arabic, English and their own language", "Clienteling and remote selling must work across WhatsApp, phone and e-commerce", "Ramadan, Eid, White Friday and shopping festivals multiply contacts for a few weeks", "Order, delivery, returns and VAT-refund questions land on store teams", "New boutiques and flagships open before local service teams are hired"],
+    sell: ["ecom_cx", "b2b_b2c_sales", "managed_cc", "ix_hero", "training_quality", "cx_strategy"],
+    buyers: ["Chief Customer / Client Officer", "Director of Clienteling & CRM", "Head of E-commerce", "Regional Retail Operations Director", "VP Customer Service"],
+    hooks: ["Peaks: Ramadan and Eid, White Friday, Dubai Shopping Festival, Riyadh Season", "UAE: consumer-protection law (Ministry of Economy); VAT tourist-refund scheme", "KSA: Ministry of Commerce e-commerce rules; growing tourism under Vision 2030", "Egypt and Jordan: consumer protection agencies; growing premium malls"],
+    ask: ["How do your top clients reach you today, and who answers out of hours?", "Which languages do your visiting clients need?", "What happened to contact volumes in your last peak season?", "How do store teams and e-commerce share one client view?"] },
+  { k: "bfsi", en: "Banking & insurance", hue: 160, is: (x) => x.sector === "bfsi" },
+  { k: "government", en: "Government", hue: 200, is: (x) => x.sector === "government" },
+  { k: "travel", en: "Travel & hospitality", hue: 190, is: (x) => ["travel", "logistics"].includes(x.sector) },
+  { k: "tech", en: "Telecom & technology", hue: 260, is: (x) => ["telecom", "technology", "media"].includes(x.sector) },
+  { k: "real_estate", en: "Real estate", hue: 20, is: (x) => x.sector === "real_estate" },
+  { k: "other", en: "Other industries", hue: 210, is: (x) => !["healthcare", "fintech", "retail", "bfsi", "government", "travel", "logistics", "telecom", "technology", "media", "real_estate"].includes(x.sector) },
+];
+const INDK = Object.fromEntries(IND.map((i) => [i.k, i]));
+const indOf = (x) => IND.find((i) => i.is(x))?.k || "other";
+const recent = (d, days) => d && Date.now() - new Date(d).getTime() < days * 864e5;
+function indStats(i) {
+  const opps = S.plays.filter((p) => isOpen(p) && i.is(p)).sort(byUrgency);
+  const logos = S.logos.filter((l) => i.is(l)).sort((a, b) => (b.segment === "luxury") - (a.segment === "luxury") || b.qualifies - a.qualifies || String(b.updates?.[0]?.date || "").localeCompare(String(a.updates?.[0]?.date || "")));
+  const moving = logos.filter((l) => recent(l.updates?.[0]?.date, 60));
+  const mk = {}; for (const x of [...opps, ...logos]) mk[x.country] = (mk[x.country] || 0) + 1;
+  return { opps, logos, moving, buying: opps.filter(isDemand).length, now: opps.filter((p) => urgency(p) === 0).length, value: opps.reduce((a, p) => a + mid(p), 0), mk };
+}
+function viewIndustries() {
+  const cur = INDK[S.ind] || null;
+  const cards = IND.map((i) => { const s = indStats(i); if (!i.featured && !s.opps.length && !s.logos.length) return "";
+    return `<button class="panel indcard ${i.featured ? "feat" : ""} ${cur?.k === i.k ? "on" : ""}" data-ind="${i.k}" style="--h:${i.hue}">
+      <span class="indic" aria-hidden="true">${i.icon || esc(i.en[0])}</span><b>${esc(i.en)}</b>
+      <span class="indn"><span><b class="num">${s.opps.length}</b> open opportunities</span><span><b class="num">${s.moving.length}</b> accounts in motion</span></span>
+      ${s.now ? `<span class="pill bad">${s.now} act today</span>` : s.buying ? `<span class="pill bad">${s.buying} buying now</span>` : ""}</button>`; }).join("");
+  const head = `<div class="pagehead"><div><h1>Industries</h1><p>Opportunities and account news grouped by industry, with a playbook for each: the pains to open with, what to sell, who buys it, and the market rules and moments that create demand.</p></div></div>`;
+  if (!cur) return head + `<div class="indgrid">${cards}</div>${indOverview()}`;
+  const s = indStats(cur), i = cur;
+  const kpi = (l, v, sub = "") => `<div class="panel kpi"><div class="label">${esc(l)}</div><div class="v">${v}</div><div class="s">${sub}</div></div>`;
+  const mkSplit = MARKETS.filter((c) => s.mk[c]).map((c) => `${MK[c][0]} ${s.mk[c]}`).join(" · ") || "—";
+  const opps = s.opps.slice(0, 12).map((p) => `<button class="orow" data-goind="${esc(p.id)}"><span class="sc ${p.tier}">${p.total}</span><span style="min-width:0"><b dir="auto">${esc(p.org || p.title)}</b>${p.segment === "luxury" ? ` <span class="pill lux">Luxury</span>` : ""} <span class="pill ${URG[urgency(p)][1]}">${URG[urgency(p)][0]}</span><span class="t2" dir="auto">${esc(p.title)}</span><span class="dots"><span>${esc(MK[p.country]?.[0] || p.country)} · ${money(mid(p))}${p.deadline ? ` · ⏳ ${esc(fmtDate(p.deadline))}` : ""}</span></span></span></button>`).join("");
+  const accts = s.logos.slice(0, 18).map((l) => { const u = l.updates?.[0] || {}, url = safeUrl(u.url);
+    return `<article class="panel acct"><div class="logo-top"><div class="mono" style="background:hsl(${i.hue} 45% 38%)" aria-hidden="true">${esc(initials(l.name))}</div><div style="min-width:0;flex:1"><b dir="auto">${esc(l.name)}</b><small>${esc(L(...(COUNTRY[l.country] || [l.country])))}${u.date ? " · " + esc(fmtDate(u.date)) : ""}</small></div>${l.segment === "luxury" ? `<span class="pill lux">Luxury</span>` : ""}${l.qualifies ? `<span class="pill leader">Qualifies</span>` : ""}</div>
+      <p class="small" dir="auto">${url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(u.title || "")}</a>` : esc(u.title || "")} <span class="o">${esc((u.outlet || "").split(" —")[0])}</span></p>
+      ${l.playIds?.length && S.plays.some((p) => p.id === l.playIds[0]) ? `<button class="btn sm" data-goind="${esc(l.playIds[0])}">Open opportunity →</button>` : ""}</article>`; }).join("");
+  const book = i.pains ? `<section class="panel indbook"><h2>${esc(i.en)} playbook</h2>
+      <div class="ibg"><div><div class="label">Pains to open with</div><ul>${i.pains.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+      <div><div class="label">What to sell</div><div class="sell">${i.sell.map((k) => S.offers[k]).filter(Boolean).map((o) => `<span>${esc(o.en)}</span>`).join("")}</div>
+        <div class="label" style="margin-top:12px">Who buys</div><ul>${i.buyers.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+      <div><div class="label">Regulators &amp; market moments</div><ul>${i.hooks.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+      <div><div class="label">Discovery questions</div><ol>${i.ask.map((x) => `<li>${esc(x)}</li>`).join("")}</ol></div></div></section>`
+    : SECTOR_PAIN[i.k] ? `<section class="panel indbook"><h2>Why they buy</h2><p>${esc(SECTOR_PAIN[i.k][0])}</p></section>` : "";
+  const themes = S.trends.filter((tr) => tr.logos.some((n) => s.logos.some((l) => l.name === n))).slice(0, 4)
+    .map((tr) => `<span class="look">${esc(tr.en)} · ${tr.count}</span>`).join("");
+  return `${head}<div class="indgrid compact">${cards}</div>
+    <div class="indhero" style="--h:${i.hue}"><div><h2>${esc(i.en)}</h2><p>${esc(i.sub || "")}</p></div>
+      <div class="row"><button class="btn primary" data-indopps="${i.k}">See all ${s.opps.length} in Opportunities →</button><button class="btn" data-ind="">All industries</button></div></div>
+    <div class="kpis">${kpi("Open opportunities", s.opps.length)}${kpi("Act today", s.now, "deadline, follow-up or fresh signal")}${kpi("Buying now", s.buying, "tenders and stated demand")}${kpi("Accounts in motion", s.moving.length, "news in the last 60 days")}${kpi("Pipeline value", money(s.value), "mid-point estimates")}${kpi("Markets", Object.keys(s.mk).length, esc(mkSplit))}</div>
+    ${book}
+    <div class="indcols"><section><h3 class="indh">Open opportunities <span class="num">${s.opps.length}</span></h3><div class="panel olist">${opps || `<div class="empty">No open opportunities in this industry right now. New sources are read every morning.</div>`}</div></section>
+      <section><h3 class="indh">Accounts in motion <span class="num">${s.logos.length}</span></h3><div class="acgrid">${accts || `<div class="panel empty">No account news yet.</div>`}</div>${themes ? `<div class="label" style="margin-top:14px">Related themes</div><div class="looks">${themes}</div>` : ""}</section></div>
+    <p class="foot">Industries are set from the account's name first, then the headline, then the article. Luxury is marked from known luxury houses and luxury retail wording. Regulators and market moments are public context for discovery, not claims about any account.</p>`;
+}
+/** Landing view: a compact table of every industry. */
+function indOverview() {
+  const rows = IND.map((i) => ({ i, s: indStats(i) })).filter((r) => r.i.featured || r.s.opps.length || r.s.logos.length);
+  return `<section class="panel indtable"><table><thead><tr><th scope="col">Industry</th><th scope="col">Open</th><th scope="col">Act today</th><th scope="col">Buying now</th><th scope="col">In motion (60d)</th><th scope="col">Pipeline</th><th scope="col">Top account</th></tr></thead><tbody>
+    ${rows.map(({ i, s }) => `<tr><th scope="row"><button class="linkbtn" data-ind="${i.k}">${esc(i.en)}</button></th><td class="num">${s.opps.length}</td><td class="num">${s.now}</td><td class="num">${s.buying}</td><td class="num">${s.moving.length}</td><td class="num">${money(s.value)}</td><td dir="auto">${esc(s.opps[0]?.org || s.logos[0]?.name || "—")}</td></tr>`).join("")}</tbody></table></section>`;
+}
+
 /* ---------------- PIPELINE ---------------- */
 function viewPipeline() {
   const f = forecast();
@@ -1793,6 +1904,10 @@ function bind() {
   m.querySelectorAll("[data-opendeal2]").forEach((b) => (b.onclick = () => { location.hash = "pipeline"; setTimeout(() => openDeal(b.dataset.opendeal2), 50); }));
   m.querySelectorAll("[data-gocountry]").forEach((b) => (b.onclick = () => { S.ocountry = b.dataset.gocountry; S.ocat = b.dataset.gocat || "ALL"; if (b.dataset.goopp) S.osel = b.dataset.goopp; if (b.dataset.goev) S.oev = b.dataset.goev; S.oshow = "open"; location.hash = "opportunities"; render(); }));
   m.querySelectorAll("[data-ocountry]").forEach((b) => (b.onclick = () => { S.ocountry = b.dataset.ocountry; render(); }));
+  m.querySelectorAll("[data-ind]").forEach((b) => (b.onclick = () => { S.ind = b.dataset.ind || null; render(); scrollTo(0, 0); }));
+  m.querySelectorAll("[data-indopps]").forEach((b) => (b.onclick = () => { S.oind = b.dataset.indopps; S.ocountry = "ALL"; S.ocat = "ALL"; S.oshow = "open"; S.osel = null; location.hash = "opportunities"; }));
+  m.querySelectorAll("[data-goind]").forEach((b) => (b.onclick = () => { const p = S.plays.find((x) => x.id === b.dataset.goind); S.oind = "ALL"; S.ocountry = "ALL"; S.ocat = "ALL"; S.osearch = ""; S.oev = "all"; S.oshow = p && isOpen(p) ? "open" : "all"; S.osel = b.dataset.goind; location.hash = "opportunities"; }));
+  m.querySelectorAll("[data-oind]").forEach((b) => (b.onclick = () => { S.oind = b.dataset.oind; S.osel = null; render(); }));
   m.querySelectorAll("[data-ocat]").forEach((b) => (b.onclick = () => { S.ocat = b.dataset.ocat; render(); }));
   m.querySelectorAll("[data-oev]").forEach((b) => (b.onclick = () => { S.oev = b.dataset.oev; S.osel = null; render(); }));
   m.querySelectorAll("[data-oshow]").forEach((b) => (b.onclick = () => { S.oshow = b.dataset.oshow; render(); }));
@@ -1903,7 +2018,7 @@ addEventListener("keydown", (e) => {
   else if (k === "a" && playStatus(S.plays.find((p) => p.id === S.sel) || {}) === "new") act("accept");
   else if (k === "s") act("snooze"); else if (k === "c") copyOut();
 });
-function route() { const h = location.hash.slice(1); S.view = h === "expected" ? "pipeline" : ["markets", "opportunities", "pipeline", "logos", "radar", "brief", "sizer"].includes(h) ? h : "markets"; document.querySelectorAll(".more").forEach((d) => d.removeAttribute("open")); closeLayer(); render(); scrollTo(0, 0); }
+function route() { const h = location.hash.slice(1); S.view = h === "expected" ? "pipeline" : ["markets", "industries", "opportunities", "pipeline", "logos", "radar", "brief", "sizer"].includes(h) ? h : "markets"; document.querySelectorAll(".more").forEach((d) => d.removeAttribute("open")); closeLayer(); render(); scrollTo(0, 0); }
 addEventListener("hashchange", route);
 { const lb = $("#langBtn"); if (lb) lb.remove(); }
 
