@@ -215,6 +215,10 @@ html[data-theme="light"] .scope h1{color:#fff}
 .wayi.warm{border-color:var(--good);background:rgba(83,192,138,.08)}.wayi.named{border-color:rgba(29,111,123,.4)}
 .pill.way{font-size:10.5px;padding:0 7px}.pill.way.warm{background:rgba(83,192,138,.16);color:var(--good)}.pill.way.named{background:var(--sea-soft);color:var(--sea)}
 .navkey{font-weight:600}
+.wcard.bridge{border-top-color:var(--good)}.wcard.map{border-top-color:var(--brass)}
+.relmap{display:grid;gap:6px;margin:4px 0}.relrow{display:flex;flex-direction:column;gap:3px}.relrow .label{font-size:10px}
+.relchips{display:flex;flex-wrap:wrap;gap:4px}.rchip{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:2px 9px;background:var(--panel)}.rchip a{color:inherit;text-decoration:none}.rchip a:hover{text-decoration:underline}
+.rchip.foot{border-color:var(--good);background:rgba(83,192,138,.12)}.rchip.named{border-color:rgba(29,111,123,.45)}.rchip.vend{border-style:dashed}.rchip.ev{background:var(--brass-soft);border-color:transparent}.rchip small{color:var(--ink-3)}
 .wgroup{margin-top:22px}.wgroup h2{font-size:18px}.wgroup h2 .num{color:var(--ink-3);font-size:14px}.wgroup>p{margin:2px 0 10px;color:var(--ink-3)}
 .wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}@media (max-width:420px){.wgrid{grid-template-columns:1fr}}
 .wcard{padding:14px;display:flex;flex-direction:column;gap:8px;border-top:3px solid var(--line)}.wcard.warm{border-top-color:var(--good)}.wcard.mutual{border-top-color:var(--warn)}.wcard.named{border-top-color:var(--sea)}.wcard.none{border-top-color:var(--bad)}
@@ -569,7 +573,7 @@ const T = {
 /* ---------------- state ---------------- */
 const S = {
   lang: "en", olang: "en", cur: load("mer_cur2", "USD"), view: "radar",
-  plays: [], logos: [], trends: [], contacts: [], ocountry: "ALL", ocat: "ALL", oind: "ALL", oway: false, ind: null, luxury: [], osort: "urgency", oshow: "open", osel: null, oto: "r0", osearch: "", oev: "all", lq: load("mer_lq2", "q"), lc: "ALL", lsearch: "", lintl: false, offers: {}, playState: {}, deals: [], settings: {}, sel: null, filter: load("mer_filter", "open"),
+  plays: [], logos: [], trends: [], contacts: [], ocountry: "ALL", ocat: "ALL", oind: "ALL", oway: false, rel: {}, ind: null, luxury: [], osort: "urgency", oshow: "open", osel: null, oto: "r0", osearch: "", oev: "all", lq: load("mer_lq2", "q"), lc: "ALL", lsearch: "", lintl: false, offers: {}, playState: {}, deals: [], settings: {}, sel: null, filter: load("mer_filter", "open"),
   db: null, user: null, me: null, profiles: {}, sample: null, downloads: null, live: false, outLang: null,
 };
 function load(k, d) { try { return localStorage.getItem(k) ?? d; } catch { return d; } }
@@ -1028,8 +1032,8 @@ const contactsFor = (p) => S.contacts.filter((c) => c.org && p.org && c.org.toLo
 
 /** A way in: someone we can actually reach — our own contact, a logged intro, or a decision-maker named in the news. */
 function wayIn(p) {
-  const r = bestRoute(p); if (r.tier === 3) return null;
-  return { k: r.k === "named" ? "named" : "warm", short: r.k === "warm" ? "Warm" : r.k === "mutual" ? "Mutual" : "Named contact", label: `${r.who}${r.title ? ", " + r.title : ""}` };
+  const r = bestRoute(p); if (r.tier >= 3) return null;
+  return { k: r.k === "named" ? "named" : "warm", short: r.k === "warm" ? "Warm" : r.k === "mutual" ? "Mutual" : r.k === "bridge" ? "Bridge" : "Named contact", label: `${r.who}${r.title ? ", " + r.title : ""}` };
 }
 function wayBanner(list) {
   const w = list.filter((p) => wayIn(p));
@@ -1416,12 +1420,15 @@ function accessModel(p, rcpt) {
   committee.sort((a, b) => order.indexOf(a.k) - order.indexOf(b.k));
   // Access score: how warm the way in is today, and what would warm it up.
   const best = paths.reduce((m, x) => Math.max(m, { meeting: 4, intro: 3, asked: 1 }[x.st] || 0), 0);
+  const relm = relMap(p.org);
   const parts = [
     [oursPts, oursPts, ours.map((c) => `${c.name} (${REL[c.rel][0].toLowerCase()})`).join(", "), "Add anyone your team knows at " + org + " (Way in tab or Points of contact)"],
     [best >= 3, best === 4 ? 40 : 30, best === 4 ? "Meeting booked" : "Intro made", "Log a warm route in the tracker below"],
     [best === 1, 10, "Colleagues asked", "Post the internal ask (Connections tab)"],
     [!!deal, 15, "Already in our pipeline", null],
     [people.length, 10, `${people.length} decision-maker${people.length > 1 ? "s" : ""} named in the news`, "Find the champion's name (Where to find them)"],
+    [relm.warm.length, 20, relm.warm[0] ? `Bridge: ${relm.warm[0].org} — ${relm.warm[0].foot.text}` : "", `Add a contact at one of their partners${relm.bridges[0] ? " (e.g. " + relm.bridges[0].org + ")" : ""} to unlock a bridge`],
+    [relm.n, 10, `${relm.n} public relationships (partners, executives, vendors, events)`, null],
     [peersInPipe.length, 10, `${peersInPipe.length} ${ind?.en || ""} peer${peersInPipe.length > 1 ? "s" : ""} in our pipeline to reference`, null],
   ];
   const score = Math.min(100, parts.reduce((a, [ok, n]) => a + (ok ? n : 0), 0));
@@ -1436,7 +1443,7 @@ function accessModel(p, rcpt) {
     toRam != null && toRam > -30 && toRam < 75 ? [toRam > 0 ? `Ramadan starts around ${fmtDate(ram)} (≈${toRam} days)` : "Ramadan is on now", toRam > 0 ? "Book first meetings before it; during Ramadan keep meetings short and in the morning." : "Keep meetings short and in the morning; good time for warm, low-pressure notes.", "warn"] : null,
     WORKWEEK[p.country] ? [`${MK[p.country][0]} work week: ${WORKWEEK[p.country]}`, "Send messages early in their week, mid-morning local time.", ""] : null,
   ].filter(Boolean);
-  return { org, ik, ind, cs, kind, gov, tender, people, ours, r, mind, committee, score, temp, parts, timing, paths, peersInPipe, deal };
+  return { org, ik, ind, cs, kind, gov, tender, people, ours, r, mind, committee, score, temp, parts, timing, paths, peersInPipe, deal, relm };
 }
 
 const FIRST_FEEL = { mna: "customer service during the integration — waiting times and repeat calls", expansion: "service levels at the new sites and channels", regional_hq: "serving customers in the new market from day one", funding: "support queues as the customer base grows", leader_appointed: "the review of how customer operations are run", gov_cx_programme: "the front line — waiting times and unresolved requests", service_ratings: "the front line — waiting times and unresolved requests", complaints: "escalations and repeat complaints", new_licence: "onboarding and complaints handling at launch", new_entity: "standing up service before permanent teams exist", regulation: "how customer contacts are handled and recorded", seasonal_peak: "abandoned calls and slow replies at the peak", default: "customer service — waiting times and repeat contacts" };
@@ -1463,6 +1470,11 @@ function accessSteps(p, m) {
     S2.push([0, "You", "Contact only the person named in the tender — no side contact with evaluators", "Formal"]);
     S2.push([2, "Bid lead", "Line up 2 references in the same industry and market", "Internal"]);
   }
+  if (m.relm.warm[0]) S2.push([0, "You", `Ask our contact at ${m.relm.warm[0].org} (${m.relm.warm[0].foot.text}) for an intro to ${nm(ch)}`, "Bridge"]);
+  else if (m.relm.bridges[0]) S2.push([1, "You", `Find who we know at ${m.relm.bridges.slice(0, 3).map((b) => b.org).join(", ")} — they work with ${m.org}`, "Bridge"]);
+  if (m.relm.execs[0]) S2.push([1, "You", `Check mutual connections with ${m.relm.execs[0].name} (${m.relm.execs[0].org}), seen alongside ${m.org}`, "Bridge"]);
+  if (m.relm.vendors[0]) S2.push([2, "Alliances", `Ask whether we co-sell with ${m.relm.vendors.map((v) => v.name).slice(0, 2).join(" or ")} at ${m.org}`, "Partner"]);
+  if (m.relm.events[0]) S2.push([3, "You", `Check ${m.relm.events[0].name} speakers and exhibitors for ${m.org}; book a meeting there`, "Event"]);
   S2.push([0, "You", "Post the internal ask in the team chat (Connections tab)", "Internal"]);
   S2.push([0, "You", ch.who ? `Check mutual LinkedIn connections with ${nm(ch)} and ${nm(ec)}` : `Find the ${ch.role} at ${m.org} on LinkedIn; check mutual connections with them and ${nm(ec)}`, "LinkedIn"]);
   if (m.gov && !m.tender) S2.push([1, "MET leader", `Formal letter to the office of ${nm(ec)} requesting 30 minutes, referencing their published programme`, "Letter"]);
@@ -1513,6 +1525,7 @@ function accessBrief(p, rcpt) {
   const conn = `<div class="conn">
       <div><div class="label">Our people at ${esc(m.org)}</div>${m.ours.length ? `<ul>${m.ours.map((o) => `<li><b>${esc(o.name)}</b> ${esc(o.title)}${o.note ? ` — <i>${esc(o.note)}</i>` : ""}</li>`).join("")}</ul>` : `<p class="small">None logged yet. Add them under Points of contact — they count toward the access score.</p>`}
         ${sameNote.length ? `<p class="small">Team contacts whose notes mention ${esc(m.org)}: ${sameNote.map((c) => `<b>${esc(c.name)}</b>`).join(", ")}</p>` : ""}</div>
+      <div style="grid-column:1/-1"><div class="label">Public relationship map — rebuilt every morning from the news</div>${relHtml(m.org, false)}</div>
       <div><div class="label">Ex-${esc(m.org)} people at Concentrix</div><p class="small">Former employees know who decides and how.</p><a class="btn sm" href="${esc(li(`Concentrix ${m.org}`))}" target="_blank" rel="noopener noreferrer">Search LinkedIn ↗</a></div>
       <div><div class="label">References in our pipeline</div>${m.peersInPipe.length ? `<div class="looks">${m.peersInPipe.slice(0, 5).map((d) => `<span class="look q">${esc(d.org)}</span>`).join("")}</div><p class="small">Same industry — ask the deal owner for context.</p>` : `<p class="small">No ${esc(m.ind?.en || "")} peers in the pipeline yet. Name a Concentrix client only with the account owner's OK.</p>`}</div>
       <div><div class="label">Partner route</div><p class="small">If ${esc(m.org)} is rolling out ${esc(PARTNER[m.ik] || PARTNER.other)}, the vendor's account team often needs a delivery partner — ask our alliances team who covers the account.</p></div>
@@ -1967,6 +1980,34 @@ function indOverview() {
     ${rows.map(({ i, s }) => `<tr><th scope="row"><button class="linkbtn" data-ind="${i.k}">${esc(i.en)}</button></th><td class="num">${s.opps.length}</td><td class="num">${s.now}</td><td class="num">${s.buying}</td><td class="num">${s.moving.length}</td><td class="num">${money(s.value)}</td><td dir="auto">${esc(s.opps[0]?.org || s.logos[0]?.name || "—")}</td></tr>`).join("")}</tbody></table></section>`;
 }
 
+/* ---------------- RELATIONSHIP MAP: public relationships around each account, rebuilt every morning ---------------- */
+const lc = (s) => String(s || "").toLowerCase();
+/** Our footholds: organisations where we have a contact or an open deal. */
+function footholdAt(org) {
+  const c = S.contacts.find((x) => lc(x.org) === lc(org)), d = dealFor(org);
+  return c ? { kind: "contact", text: `we know ${c.name}${c.title ? " (" + c.title + ")" : ""}` } : d ? { kind: "deal", text: "in our pipeline" } : null;
+}
+/** Everything public we know around an account, scored. */
+function relMap(org) {
+  const r = (S.rel || {})[org];
+  if (!r) return { bridges: [], vendors: [], events: [], execs: [], warm: [], n: 0 };
+  const bridges = r.bridges.map((b) => ({ ...b, foot: footholdAt(b.org), named: S.plays.find((p) => lc(p.org) === lc(b.org) && (p.people || []).length) }))
+    .sort((a, b) => !!b.foot - !!a.foot || !!b.named - !!a.named);
+  return { bridges, vendors: r.vendors, events: r.events, execs: r.execs, warm: bridges.filter((b) => b.foot), n: r.bridges.length + r.vendors.length + r.events.length + r.execs.length };
+}
+const refLink = (ref, text) => { const u = safeUrl(ref?.url); return u ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer" title="${esc(ref.title)} — ${esc(ref.outlet || "")}${ref.date ? ", " + esc(fmtDate(ref.date)) : ""}">${esc(text)}</a>` : esc(text); };
+function relHtml(org, compact) {
+  const m = relMap(org); if (!m.n) return compact ? "" : `<p class="small" style="color:var(--ink-3)">No public relationships found yet in the last 12 months of news. The map is rebuilt every morning.</p>`;
+  const k = compact ? 4 : 12;
+  const row = (label, items) => items.length ? `<div class="relrow"><span class="label">${label}</span><span class="relchips">${items.join("")}</span></div>` : "";
+  return `<div class="relmap">
+    ${row("Works with", m.bridges.slice(0, k).map((b) => `<span class="rchip ${b.foot ? "foot" : b.named ? "named" : ""}">${refLink(b.ref, b.org)}${b.foot ? ` <b>· ${esc(b.foot.text)}</b>` : b.named ? ` <small>· name known</small>` : ""}</span>`))}
+    ${row("Executives seen with them", m.execs.slice(0, k).map((x) => `<span class="rchip named">${refLink(x.ref, x.name)} <small>· ${esc(x.title || "")}${x.org ? ", " + esc(x.org) : ""}</small></span>`))}
+    ${row("Technology partners", m.vendors.slice(0, k).map((v) => `<span class="rchip vend">${refLink(v.ref, v.name)}</span>`))}
+    ${row("Shows up at", m.events.slice(0, k).map((e) => `<span class="rchip ev">${refLink(e.ref, e.name)}</span>`))}
+  </div>`;
+}
+
 /* ---------------- WAY IN: who can get us into each account ---------------- */
 const REL = { personal: ["We know them", 3], mutual: ["Mutual connection can introduce", 2], identified: ["Identified, not yet met", 1] };
 const relOf = (c) => (REL[c.rel] ? c.rel : "personal"); // contacts added before relationships existed were people we know
@@ -1990,20 +2031,28 @@ function bestRoute(p) {
   if (intro) return { tier: 0, k: "warm", who: intro.via, title: "", how: "Intro made — follow up within 48 hours while it is warm.", rcpt: {} };
   const mut = ours.find((c) => c.rel === "mutual");
   if (mut) return { tier: 1, k: "mutual", who: mut.name, title: mut.title, how: `${mut.note ? mut.note + " can" : "A mutual connection can"} introduce you. Send them the forwardable intro today.`, rcpt: mut, to: "c" + mut.id };
+  const rm = relMap(p.org), wb = rm.warm[0];
   const idd = ours.find((c) => c.rel === "identified");
-  const top = named.sort((a, b) => ({ director: 0, csuite: 1, manager: 2, board: 3, unknown: 4 })[a.lvl] - ({ director: 0, csuite: 1, manager: 2, board: 3, unknown: 4 })[b.lvl])[0];
+  const top0 = named.sort((a, b) => ({ director: 0, csuite: 1, manager: 2, board: 3, unknown: 4 })[a.lvl] - ({ director: 0, csuite: 1, manager: 2, board: 3, unknown: 4 })[b.lvl])[0];
+  const top = top0;
   const person = idd ? { ...idd, ...readTitle(idd.title), to: "c" + idd.id } : top;
+  if (wb) return { tier: 1, k: "bridge", who: wb.org, title: wb.foot.text, how: `${p.org} works with ${wb.org} (public news) and ${wb.foot.text === "in our pipeline" ? `${wb.org} is in our pipeline` : wb.foot.text + " there"}. Ask for an intro to ${person ? person.name : "the " + champRole}.`, rcpt: person || { title: champRole }, to: person?.to, ref: wb.ref };
   if (person) {
     const how = person.lvl === "board" ? `Don't cold-pitch a ${person.title}. Find the ${champRole} first; ask your MET leader for a peer note to ${person.name}.`
       : person.lvl === "csuite" ? `Peer note from your MET leader + a 3-line LinkedIn message on their news. Find the ${champRole} in parallel.`
       : `Reach directly: LinkedIn note today, call with 3 findings in 5 days.`;
     return { tier: 2, k: "named", who: person.name, title: person.title, how, rcpt: person, to: person.to };
   }
-  return { tier: 3, k: "none", who: champRole, title: "", how: `No name yet. Find the ${champRole} on LinkedIn, post the internal ask, and check event speaker lists.`, rcpt: { title: champRole }, find: li(`${champRole.split(" / ")[0]} ${p.org || ""}`) };
+  if (rm.n) {
+    const b = rm.bridges.find((x) => x.named) || rm.bridges[0], x = rm.execs[0], v = rm.vendors[0], e = rm.events[0];
+    const how = [b && `Works with ${b.org}${b.named ? " (we have a name there)" : ""} — anyone we know there can introduce us.`, x && `${x.name} (${x.title}${x.org ? ", " + x.org : ""}) appears alongside them.`, v && `Technology partner: ${v.name} — ask our alliances team about co-selling.`, e && `Shows up at ${e.name} — book a meeting there.`].filter(Boolean).slice(0, 2).join(" ");
+    return { tier: 3, k: "map", who: b?.org || x?.name || v?.name || e?.name, title: b ? "partner in the news" : x ? "executive seen with them" : v ? "technology partner" : "event", how: how + ` Then find the ${champRole}.`, rcpt: { title: champRole }, find: li(`${champRole.split(" / ")[0]} ${p.org || ""}`) };
+  }
+  return { tier: 4, k: "none", who: champRole, title: "", how: `No name yet. Find the ${champRole} on LinkedIn, post the internal ask, and check event speaker lists.`, rcpt: { title: champRole }, find: li(`${champRole.split(" / ")[0]} ${p.org || ""}`) };
 }
 function viewWayIn() {
   const open = S.plays.filter(isOpen).map((p) => ({ p, r: bestRoute(p), m: null })).sort((a, b) => a.r.tier - b.r.tier || byUrgency(a.p, b.p));
-  const n = [0, 1, 2, 3].map((t) => open.filter((x) => x.r.tier === t).length);
+  const n = [0, 1, 2, 3, 4].map((t) => open.filter((x) => x.r.tier === t).length);
   const card = ({ p, r }) => {
     const m = accessModel(p, r.rcpt), tx = accessTexts(p, m), ik = indOf(p), u = urgency(p);
     return `<article class="panel wcard ${r.k}"><div class="wtop"><div style="min-width:0;flex:1"><b dir="auto">${esc(p.org || p.title)}</b><small>${esc(INDK[ik]?.en || "")} · ${esc(MK[p.country]?.[0] || p.country)} · ${money(mid(p))}</small></div>
@@ -2011,6 +2060,7 @@ function viewWayIn() {
       <p class="wnews" dir="auto">${esc(shortNews(p))}</p>
       <div class="wwho"><span class="label">${r.k === "none" ? "Find" : "Way in"}</span><b dir="auto">${esc(r.who)}</b>${r.title ? `<small dir="auto">${esc(r.title)}</small>` : ""}</div>
       <p class="whow">${esc(r.how)}</p>
+      ${relHtml(p.org, true)}
       <div class="wact"><button class="btn sm primary" data-wopen="${esc(p.id)}" data-wto="${esc(r.to || "")}">Open plan →</button>
         ${r.find ? `<a class="btn sm" href="${esc(r.find)}" target="_blank" rel="noopener noreferrer">Find on LinkedIn ↗</a>` : `<button class="btn sm" data-copytext="${esc(tx.li)}">Copy LinkedIn note</button>`}
         <button class="btn sm" data-copytext="${esc(r.tier >= 2 ? tx.ask : tx.peer)}">${r.tier >= 2 ? "Copy internal ask" : "Copy intro"}</button></div>
@@ -2025,12 +2075,13 @@ function viewWayIn() {
   const openOrgs = new Set(S.plays.filter(isOpen).map((p) => (p.org || "").toLowerCase()));
   const netHtml = Object.entries(net).sort((a, b) => openOrgs.has(b[0].toLowerCase()) - openOrgs.has(a[0].toLowerCase())).map(([org, cs]) => `<li><b dir="auto">${esc(org)}</b>${openOrgs.has(org.toLowerCase()) ? ` <span class="pill good">Open opportunity</span>` : ""}<span>${cs.map((c) => `${esc(c.name)}${c.title ? ` · ${esc(c.title)}` : ""} <i>(${esc(REL[relOf(c)][0])})</i>`).join("; ")}</span></li>`).join("");
   const kp = (l, v, sub, tone) => `<div class="panel kpi"><div class="label">${esc(l)}</div><div class="v" style="${tone ? `color:var(--${tone})` : ""}">${v}</div><div class="s">${sub}</div></div>`;
-  return `<div class="pagehead"><div><h1>🔑 Way in</h1><p>Every open opportunity ranked by how well we can reach the buyer — our own contacts first, then mutual connections, then decision-makers named in the news, then accounts where we still need a name. Add anyone you know and the ranking updates for the whole team.</p></div></div>
-    <div class="kpis">${kp("Warm — we know someone", n[0], "our contact, intro or meeting", "good")}${kp("Mutual connection", n[1], "someone can introduce us", "")}${kp("Named in the news", n[2], "decision-maker identified", "")}${kp("No name yet", n[3], "find the champion", "bad")}${kp("Team network", S.contacts.length, `people across ${Object.keys(net).length} organisations`, "")}${kp("Open opportunities", open.length, "all markets", "")}</div>
+  return `<div class="pagehead"><div><h1>🔑 Way in</h1><p>Every open opportunity ranked by how well we can reach the buyer. Meridian rebuilds a public relationship map for each account every morning from the news — who they work with, executives they appear with, technology partners and events — and links it to the people and accounts we already know.</p></div></div>
+    <div class="kpis">${kp("Warm — we know someone", n[0], "our contact, intro or meeting", "good")}${kp("Bridge or intro", n[1], "someone we know works with them", "")}${kp("Named in the news", n[2], "decision-maker identified", "")}${kp("Public relationships", n[3], "partners, executives, vendors, events", "")}${kp("No signal yet", n[4], "find the champion", "bad")}${kp("Team network", S.contacts.length, `people across ${Object.keys(net).length} organisations`, "")}</div>
     ${group(0, "Warm — call this week", "We already know someone here. Use it before anyone else gets in.")}
-    ${group(1, "Mutual connection — ask for the intro", "Someone we know can introduce us. Send them the forwardable intro.")}
+    ${group(1, "Bridge — ask for the intro", "Someone we know (a contact, or an account in our pipeline) works with them, or a mutual connection can introduce us.")}
     ${group(2, "Named decision-maker — work the plan", "We have a name from the news. Follow the route below; the full 3-week plan is one click away.")}
-    ${group(3, "No name yet — find the champion", "Do these in 10 minutes each: find the person, then add them here.")}
+    ${group(3, "Public relationships — go through their network", "No name yet, but the news shows who they work with, which executives they appear with, their technology partners and the events they attend. Add a contact at any of those to unlock a bridge.")}
+    ${group(4, "No signal yet — find the champion", "Do these in 10 minutes each: find the person, then add them here.")}
     <section class="panel wnet"><h2>Our network</h2><p class="small">Everyone the team has added, by organisation. Accounts with an open opportunity come first.</p>${netHtml ? `<ul>${netHtml}</ul>` : `<p class="small" style="color:var(--ink-3)">No one yet. Use "+ Add a person" on any account above.</p>`}</section>`;
 }
 
@@ -2383,10 +2434,10 @@ addEventListener("hashchange", route);
 async function boot() {
   try { S.playState = JSON.parse(load("mer_playstate", "{}")); S.contacts = JSON.parse(load("mer_contacts", "[]")); S.deals = JSON.parse(load("mer_deals", "[]")); S.settings = JSON.parse(load("mer_settings", "{}")); } catch {}
   route();
-  const [plays, offers, meta, logos, trends, luxury] = await Promise.all(["plays", "offers", "meta", "logos", "trends", "luxury"].map((f) => fetch(f + ".json").then((r) => r.json()).catch(() => (f === "meta" || f === "offers" ? {} : []))));
+  const [plays, offers, meta, logos, trends, luxury, rel] = await Promise.all(["plays", "offers", "meta", "logos", "trends", "luxury", "relations"].map((f) => fetch(f + ".json").then((r) => r.json()).catch(() => (["meta", "offers", "relations"].includes(f) ? {} : []))));
   // "New since your last visit": remember the previous visit in this browser, then mark this one.
   S.lastVisit = Number(load("mer_lastvisit", "0")) || null; keep("mer_lastvisit", String(Date.now()));
-  S.plays = plays; S.offers = offers; S.meta = meta; S.logos = logos; S.trends = trends; S.luxury = Array.isArray(luxury) ? luxury : []; render();
+  S.plays = plays; S.offers = offers; S.meta = meta; S.logos = logos; S.trends = trends; S.luxury = Array.isArray(luxury) ? luxury : []; S.rel = rel && !Array.isArray(rel) ? rel : {}; render();
   if (!window.claude?.use) return;
   const [db, user, sample, downloads] = await Promise.all(["db", "user", "sample", "downloads"].map((n) => window.claude.use(n).catch(() => null)));
   S.sample = sample; S.downloads = downloads; S.user = user;

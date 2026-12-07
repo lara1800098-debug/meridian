@@ -13,6 +13,7 @@ import { buyerCheck, AR_ALIASES } from '../src/lib/engine/clean';
 import { briefFacts, counterpartOf } from '../src/lib/engine/brief';
 import { industryOf } from '../src/lib/engine/industry';
 import { luxuryMatch } from '../src/lib/engine/luxury';
+import { buildRelations } from '../src/lib/engine/relations';
 import { demandEvidence } from '../src/lib/engine/evidence';
 import { SERVICE_OFFERS, SERVICE_VALUE, type ServiceCat } from '../src/lib/engine/tenders';
 
@@ -301,6 +302,18 @@ const luxuryOut = [...luxury.values()].map((e) => ({ ...e, updates: e.updates.so
   .sort((a, b) => String(b.updates[0]?.date).localeCompare(String(a.updates[0]?.date)));
 const w = (f: string, d: unknown) => writeFileSync(path.join(outDir, f), JSON.stringify(d));
 w('luxury.json', luxuryOut);
+// Public relationship map: who each target account appears with in the news (partners, vendors, events, executives).
+const orgRows = await sql`SELECT name_en, coalesce(aliases, '{}') AS aliases, is_competitor FROM organisations WHERE NOT is_demo`;
+const aliasOf = new Map((orgRows as any[]).map((o) => [String(o.name_en).toLowerCase(), (o.aliases as string[]).filter((a) => !AR_TEXT.test(a))]));
+const tNames = [...new Set([...(playsOut as any[]).map((p) => p.org), ...(logosOut as any[]).map((l) => l.name), ...luxuryOut.map((l) => l.name)].filter(Boolean))] as string[];
+const relTargets = tNames.map((n) => ({ name: n, aliases: aliasOf.get(n.toLowerCase()) ?? [] }));
+const relOthers = (orgRows as any[]).filter((o) => !o.is_competitor && !tNames.some((n) => n.toLowerCase() === String(o.name_en).toLowerCase())).map((o) => ({ name: o.name_en, aliases: aliasOf.get(String(o.name_en).toLowerCase()) ?? [] }));
+const execRows = await sql`SELECT pe.name, coalesce(pe.title, '') AS title, o.name_en AS org FROM people pe JOIN organisations o ON o.id = pe.org_id WHERE NOT pe.is_demo`;
+const artRows = await sql`SELECT coalesce(sn.title_translated, sn.title) AS title, concat_ws(' ', coalesce(sn.excerpt_translated, sn.excerpt), left(sn.body, 4000)) AS text, sn.url, sn.published_at, coalesce(src.name, '') AS outlet
+  FROM snapshots sn LEFT JOIN sources src ON src.id = sn.source_id WHERE NOT sn.is_demo AND coalesce(sn.published_at, sn.fetched_at) > now() - interval '365 days'`;
+const arts = (artRows as any[]).filter((a) => !AR_TEXT.test(a.title)).map((a) => ({ title: a.title, text: a.text || '', url: a.url, date: a.published_at ? new Date(a.published_at).toISOString().slice(0, 10) : null, outlet: a.outlet }));
+const relations = buildRelations(relTargets, relOthers, (execRows as any[]).map((e) => ({ name: e.name, title: e.title, org: e.org })), arts, 6, extractOrgs, new Set([...(orgRows as any[]).map((o) => String(o.name_en).toLowerCase()), ...(playsOut as any[]).map((p) => String(p.org || '').toLowerCase()), ...luxuryOut.map((l) => l.name.toLowerCase())]));
+w('relations.json', relations);
 w('plays.json', playsOut); w('logos.json', logosOut); w('trends.json', trends); w('meta.json', meta);
-console.log(`✔ exported to ${outDir}: ${playsOut.length} plays, ${logosOut.length} logos (${meta.qualifying} qualify), ${trends.length} trends, ${luxuryOut.length} UAE luxury accounts, ${articles} articles from ${sources} sources`);
+console.log(`✔ exported to ${outDir}: ${playsOut.length} plays, ${logosOut.length} logos (${meta.qualifying} qualify), ${trends.length} trends, ${luxuryOut.length} UAE luxury accounts, ${Object.keys(relations).length} relationship maps, ${articles} articles from ${sources} sources`);
 await sql.end();
