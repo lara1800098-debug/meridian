@@ -214,6 +214,18 @@ html[data-theme="light"] .scope h1{color:#fff}
 .wayi{display:flex;flex-direction:column;align-items:flex-start;text-align:start;gap:2px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-size:12.5px}.wayi span{color:var(--ink-3)}
 .wayi.warm{border-color:var(--good);background:rgba(83,192,138,.08)}.wayi.named{border-color:rgba(29,111,123,.4)}
 .pill.way{font-size:10.5px;padding:0 7px}.pill.way.warm{background:rgba(83,192,138,.16);color:var(--good)}.pill.way.named{background:var(--sea-soft);color:var(--sea)}
+.navkey{font-weight:600}
+.wgroup{margin-top:22px}.wgroup h2{font-size:18px}.wgroup h2 .num{color:var(--ink-3);font-size:14px}.wgroup>p{margin:2px 0 10px;color:var(--ink-3)}
+.wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}@media (max-width:420px){.wgrid{grid-template-columns:1fr}}
+.wcard{padding:14px;display:flex;flex-direction:column;gap:8px;border-top:3px solid var(--line)}.wcard.warm{border-top-color:var(--good)}.wcard.mutual{border-top-color:var(--warn)}.wcard.named{border-top-color:var(--sea)}.wcard.none{border-top-color:var(--bad)}
+.wtop{display:flex;gap:8px;align-items:flex-start}.wtop small{display:block;color:var(--ink-3);font-size:12px}
+.accscore.sm{min-width:0;padding:2px 8px;font-size:12px}.accscore.sm b{font-size:12px}
+.wnews{margin:0;font-size:12.5px;color:var(--ink-3);line-height:1.4}
+.wwho{display:flex;flex-direction:column;padding:8px 10px;border-radius:8px;background:var(--sea-soft)}.wwho small{color:var(--ink-2)}
+.whow{margin:0;font-size:13px;line-height:1.5}
+.wact{display:flex;flex-wrap:wrap;gap:6px}.wact a.btn{text-decoration:none;color:inherit}
+.wadd summary{cursor:pointer;font-size:12.5px;color:var(--sea)}.waddf{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}.waddf input,.waddf select{min-width:0}.waddf input[name=note]{grid-column:1/-1}
+.wnet{margin-top:22px;padding:16px}.wnet ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}.wnet li{display:flex;flex-wrap:wrap;gap:6px;align-items:baseline;font-size:13px;border-bottom:1px solid var(--line);padding-bottom:6px}.wnet li span:last-child{color:var(--ink-2)}
 .pagehead{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-end;justify-content:space-between;margin-top:18px}
 .pagehead h1{font-size:clamp(24px,3vw,32px);letter-spacing:-.02em}
 .pagehead p{margin:4px 0 0;color:var(--ink-3);max-width:72ch}
@@ -442,6 +454,7 @@ html[data-theme="light"] .scope h1{color:#fff}
     <nav class="tabs" aria-label="Views">
       <a href="#markets" data-view="markets" data-i="nav_markets">Market</a>
       <a href="#industries" data-view="industries">Industries</a>
+      <a href="#wayin" data-view="wayin" class="navkey">🔑 Way in</a>
       <a href="#opportunities" data-view="opportunities" data-i="nav_opps">Opportunities</a>
       <a href="#pipeline" data-view="pipeline" data-i="nav_pipeline">Pipeline</a>
     </nav>
@@ -677,6 +690,7 @@ function render() {
   else if (S.view === "markets") m.innerHTML = viewMarkets();
   else if (S.view === "opportunities") m.innerHTML = viewOpps();
   else if (S.view === "industries") m.innerHTML = viewIndustries();
+  else if (S.view === "wayin") m.innerHTML = viewWayIn();
   else if (S.view === "expected") m.innerHTML = viewExpected();
   else m.innerHTML = viewRadar();
   bind();
@@ -1014,18 +1028,14 @@ const contactsFor = (p) => S.contacts.filter((c) => c.org && p.org && c.org.toLo
 
 /** A way in: someone we can actually reach — our own contact, a logged intro, or a decision-maker named in the news. */
 function wayIn(p) {
-  const ours = contactsFor(p), paths = (S.playState[p.id] || {}).paths || [];
-  const intro = paths.find((x) => ["intro", "meeting"].includes(x.st));
-  if (ours.length) return { k: "warm", short: "Our contact", label: `Our contact: ${ours[0].name}${ours.length > 1 ? ` +${ours.length - 1}` : ""}` };
-  if (intro) return { k: "warm", short: intro.st === "meeting" ? "Meeting booked" : "Intro made", label: `${intro.st === "meeting" ? "Meeting booked" : "Intro made"}: ${intro.via}` };
-  if ((p.people || []).length) { const x = p.people[0]; return { k: "named", short: "Named contact", label: `${x.name}${x.title ? ", " + x.title : ""}` }; }
-  return null;
+  const r = bestRoute(p); if (r.tier === 3) return null;
+  return { k: r.k === "named" ? "named" : "warm", short: r.k === "warm" ? "Warm" : r.k === "mutual" ? "Mutual" : "Named contact", label: `${r.who}${r.title ? ", " + r.title : ""}` };
 }
 function wayBanner(list) {
   const w = list.filter((p) => wayIn(p));
   if (!w.length) return "";
   return `<section class="panel waybar"><div class="wayh"><span class="key">🔑</span><div><b>${w.length} of ${list.length} opportunities have a way in</b><span class="small">A decision-maker named in the news, one of our contacts, or an intro already made. Start here.</span></div>
-      <button class="chipbtn" data-oway="1" aria-pressed="${!!S.oway}">${S.oway ? "Show all" : "Only these"}</button></div>
+      <button class="chipbtn" data-oway="1" aria-pressed="${!!S.oway}">${S.oway ? "Show all" : "Only these"}</button><a class="btn sm primary" href="#wayin">Open Way in →</a></div>
     <div class="wayl">${w.slice(0, 12).map((p) => { const x = wayIn(p); return `<button class="wayi ${x.k}" data-osel="${esc(p.id)}"><b dir="auto">${esc(p.org || p.title)}</b><span dir="auto">${esc(x.label)}</span></button>`; }).join("")}</div></section>`;
 }
 function oppList() {
@@ -1382,7 +1392,8 @@ function accessModel(p, rcpt) {
   const org = p.org || "the organisation", ik = indOf(p), ind = INDK[ik], cs = catsOf(p), kind = orgKind(p);
   const gov = p.sector === "government", tender = isTender(p);
   const people = (p.people || []).map((x, i) => ({ ...x, ...readTitle(x.title), to: "n" + i }));
-  const ours = contactsFor(p).map((c) => ({ name: c.name, title: c.title || "", note: c.note, ...readTitle(c.title), to: "c" + c.id, ours: true }));
+  const ours = contactsFor(p).map((c) => ({ name: c.name, title: c.title || "", note: c.note, rel: relOf(c), ...readTitle(c.title), to: "c" + c.id, ours: true }));
+  const oursPts = Math.min(40, ours.reduce((a, c) => a + ({ personal: 30, mutual: 20, identified: 5 })[c.rel], 0));
   const r = { ...rcpt, ...readTitle(rcpt.title || "") };
   const mind = TRIG_MIND[p.type] || ["Growing without adding fixed cost.", "the next quarter"];
   const paths = (S.playState[p.id] || {}).paths || [];
@@ -1406,7 +1417,7 @@ function accessModel(p, rcpt) {
   // Access score: how warm the way in is today, and what would warm it up.
   const best = paths.reduce((m, x) => Math.max(m, { meeting: 4, intro: 3, asked: 1 }[x.st] || 0), 0);
   const parts = [
-    [ours.length, 30, `${ours.length} contact${ours.length > 1 ? "s" : ""} of ours at ${org}`, "Add anyone your team knows at " + org + " under Points of contact"],
+    [oursPts, oursPts, ours.map((c) => `${c.name} (${REL[c.rel][0].toLowerCase()})`).join(", "), "Add anyone your team knows at " + org + " (Way in tab or Points of contact)"],
     [best >= 3, best === 4 ? 40 : 30, best === 4 ? "Meeting booked" : "Intro made", "Log a warm route in the tracker below"],
     [best === 1, 10, "Colleagues asked", "Post the internal ask (Connections tab)"],
     [!!deal, 15, "Already in our pipeline", null],
@@ -1567,7 +1578,7 @@ function oppDetail(p) {
       <details class="addc"><summary class="btn sm">+ ${esc(L("Add a contact", "إضافة جهة اتصال"))}</summary>
         <form id="cform" class="grid2" style="margin-top:8px"><label class="field"><span class="label">${esc(L("Name", "الاسم"))}</span><input id="cName" required></label><label class="field"><span class="label">${esc(L("Title", "المسمى"))}</span><input id="cTitle"></label>
         <label class="field"><span class="label">${esc(L("Business email", "بريد العمل"))}</span><input id="cEmail" type="email"></label><label class="field"><span class="label">${esc(L("Business phone", "هاتف العمل"))}</span><input id="cPhone" inputmode="tel"></label>
-        <label class="field" style="grid-column:1/-1"><span class="label">${esc(L("How we know them", "كيف نعرفهم"))}</span><input id="cNote" placeholder="${esc(L("e.g. met at GITEX; former colleague of Omar", "مثال: التقينا في جيتكس"))}"></label>
+        <label class="field" style="grid-column:1/-1"><span class="label">${esc(L("How we know them", "كيف نعرفهم"))}</span><input id="cNote" placeholder="${esc(L("e.g. met at GITEX; former colleague of Omar", "مثال: التقينا في جيتكس"))}"></label><label class="field"><span class="label">Relationship</span><select id="cRel"><option value="personal">We know them</option><option value="mutual">Mutual connection can introduce</option><option value="identified">Identified, not yet met</option></select></label>
         <div><button class="btn primary">${esc(L("Save contact", "حفظ"))}</button></div></form>
         <p class="small" style="color:var(--ink-3)">${esc(L("Business contact details only. Visible to everyone with access to this page.", "بيانات اتصال العمل فقط. يراها كل من لديه صلاحية الصفحة."))}</p></details></section>
     <section class="outreach"><div class="row" style="justify-content:space-between"><h3>${esc(L("Email draft", "مسودة البريد"))}</h3>
@@ -1726,7 +1737,7 @@ async function oppAct(a) {
   else if (a === "dismiss") await savePlayState(p.id, { status: "dismissed", reason: "not_relevant", by: S.me?.id || null, at: new Date().toISOString() });
 }
 async function saveContact(org) {
-  const c = { org, name: $("#cName").value.trim(), title: $("#cTitle").value.trim(), email: $("#cEmail").value.trim(), phone: $("#cPhone").value.trim(), note: $("#cNote").value.trim(), by: S.me?.id || null, at: new Date().toISOString() };
+  const c = { org, name: $("#cName").value.trim(), title: $("#cTitle").value.trim(), email: $("#cEmail").value.trim(), phone: $("#cPhone").value.trim(), note: $("#cNote").value.trim(), rel: $("#cRel")?.value || "personal", by: S.me?.id || null, at: new Date().toISOString() };
   if (!c.name) return;
   if (S.db) { try { await S.db.collection("contacts").add(c); } catch (e) { toast(e.message || "Save failed"); } }
   else { c.id = "local-" + Math.random().toString(36).slice(2, 8); S.contacts.push(c); keep("mer_contacts", JSON.stringify(S.contacts)); render(); }
@@ -1956,6 +1967,73 @@ function indOverview() {
     ${rows.map(({ i, s }) => `<tr><th scope="row"><button class="linkbtn" data-ind="${i.k}">${esc(i.en)}</button></th><td class="num">${s.opps.length}</td><td class="num">${s.now}</td><td class="num">${s.buying}</td><td class="num">${s.moving.length}</td><td class="num">${money(s.value)}</td><td dir="auto">${esc(s.opps[0]?.org || s.logos[0]?.name || "—")}</td></tr>`).join("")}</tbody></table></section>`;
 }
 
+/* ---------------- WAY IN: who can get us into each account ---------------- */
+const REL = { personal: ["We know them", 3], mutual: ["Mutual connection can introduce", 2], identified: ["Identified, not yet met", 1] };
+const relOf = (c) => (REL[c.rel] ? c.rel : "personal"); // contacts added before relationships existed were people we know
+async function addContactObj(c) {
+  c = { ...c, by: S.me?.id || null, at: new Date().toISOString() };
+  if (!c.name) return;
+  if (S.db) { try { await S.db.collection("contacts").add(c); } catch (e) { toast(e.message || "Save failed"); } }
+  else { c.id = "local-" + Math.random().toString(36).slice(2, 8); S.contacts.push(c); keep("mer_contacts", JSON.stringify(S.contacts)); render(); }
+  toast("Saved — the access score is updated");
+}
+/** Best route into one account, strongest first. */
+function bestRoute(p) {
+  const ours = contactsFor(p).map((c) => ({ ...c, rel: relOf(c) })).sort((a, b) => REL[b.rel][1] - REL[a.rel][1]);
+  const paths = (S.playState[p.id] || {}).paths || [];
+  const meet = paths.find((x) => x.st === "meeting"), intro = paths.find((x) => x.st === "intro");
+  const named = (p.people || []).map((x, i) => ({ ...x, ...readTitle(x.title), to: "n" + i }));
+  const ik = indOf(p), champRole = CHAMPION[ik] || CHAMPION.other;
+  if (meet) return { tier: 0, k: "warm", who: meet.via, title: "", how: "Meeting booked — prepare the findings and a pilot proposal.", rcpt: {} };
+  const pers = ours.find((c) => c.rel === "personal");
+  if (pers) return { tier: 0, k: "warm", who: pers.name, title: pers.title, how: `We know ${pers.name}${pers.note ? ` (${pers.note})` : ""}. Ask for 20 minutes this week — or for the right person in customer operations.`, rcpt: pers, to: "c" + pers.id };
+  if (intro) return { tier: 0, k: "warm", who: intro.via, title: "", how: "Intro made — follow up within 48 hours while it is warm.", rcpt: {} };
+  const mut = ours.find((c) => c.rel === "mutual");
+  if (mut) return { tier: 1, k: "mutual", who: mut.name, title: mut.title, how: `${mut.note ? mut.note + " can" : "A mutual connection can"} introduce you. Send them the forwardable intro today.`, rcpt: mut, to: "c" + mut.id };
+  const idd = ours.find((c) => c.rel === "identified");
+  const top = named.sort((a, b) => ({ director: 0, csuite: 1, manager: 2, board: 3, unknown: 4 })[a.lvl] - ({ director: 0, csuite: 1, manager: 2, board: 3, unknown: 4 })[b.lvl])[0];
+  const person = idd ? { ...idd, ...readTitle(idd.title), to: "c" + idd.id } : top;
+  if (person) {
+    const how = person.lvl === "board" ? `Don't cold-pitch a ${person.title}. Find the ${champRole} first; ask your MET leader for a peer note to ${person.name}.`
+      : person.lvl === "csuite" ? `Peer note from your MET leader + a 3-line LinkedIn message on their news. Find the ${champRole} in parallel.`
+      : `Reach directly: LinkedIn note today, call with 3 findings in 5 days.`;
+    return { tier: 2, k: "named", who: person.name, title: person.title, how, rcpt: person, to: person.to };
+  }
+  return { tier: 3, k: "none", who: champRole, title: "", how: `No name yet. Find the ${champRole} on LinkedIn, post the internal ask, and check event speaker lists.`, rcpt: { title: champRole }, find: li(`${champRole.split(" / ")[0]} ${p.org || ""}`) };
+}
+function viewWayIn() {
+  const open = S.plays.filter(isOpen).map((p) => ({ p, r: bestRoute(p), m: null })).sort((a, b) => a.r.tier - b.r.tier || byUrgency(a.p, b.p));
+  const n = [0, 1, 2, 3].map((t) => open.filter((x) => x.r.tier === t).length);
+  const card = ({ p, r }) => {
+    const m = accessModel(p, r.rcpt), tx = accessTexts(p, m), ik = indOf(p), u = urgency(p);
+    return `<article class="panel wcard ${r.k}"><div class="wtop"><div style="min-width:0;flex:1"><b dir="auto">${esc(p.org || p.title)}</b><small>${esc(INDK[ik]?.en || "")} · ${esc(MK[p.country]?.[0] || p.country)} · ${money(mid(p))}</small></div>
+        <span class="pill ${URG[u][1]}">${URG[u][0]}</span><span class="accscore sm ${m.temp[1]}" title="Access score ${m.score}/100"><b>${m.temp[0]}</b></span></div>
+      <p class="wnews" dir="auto">${esc(shortNews(p))}</p>
+      <div class="wwho"><span class="label">${r.k === "none" ? "Find" : "Way in"}</span><b dir="auto">${esc(r.who)}</b>${r.title ? `<small dir="auto">${esc(r.title)}</small>` : ""}</div>
+      <p class="whow">${esc(r.how)}</p>
+      <div class="wact"><button class="btn sm primary" data-wopen="${esc(p.id)}" data-wto="${esc(r.to || "")}">Open plan →</button>
+        ${r.find ? `<a class="btn sm" href="${esc(r.find)}" target="_blank" rel="noopener noreferrer">Find on LinkedIn ↗</a>` : `<button class="btn sm" data-copytext="${esc(tx.li)}">Copy LinkedIn note</button>`}
+        <button class="btn sm" data-copytext="${esc(r.tier >= 2 ? tx.ask : tx.peer)}">${r.tier >= 2 ? "Copy internal ask" : "Copy intro"}</button></div>
+      <details class="wadd"><summary>+ Add a person you know or found</summary>
+        <form class="waddf" data-waddorg="${esc(p.org || p.title)}"><input name="name" required maxlength="80" placeholder="Name"><input name="title" maxlength="80" placeholder="Title">
+          <select name="rel" aria-label="Relationship"><option value="personal">We know them</option><option value="mutual">Mutual connection can introduce</option><option value="identified">Identified, not yet met</option></select>
+          <input name="note" maxlength="140" placeholder="How (e.g. ex-colleague of Omar; met at GITEX)"><button class="btn sm primary">Save</button></form>
+        <p class="small" style="color:var(--ink-3);margin:4px 0 0">Business details only. Shared with the team.</p></details></article>`;
+  };
+  const group = (t, h, sub) => { const xs = open.filter((x) => x.r.tier === t); return xs.length ? `<section class="wgroup"><h2>${h} <span class="num">${xs.length}</span></h2><p class="small">${sub}</p><div class="wgrid">${xs.map(card).join("")}</div></section>` : ""; };
+  const net = {}; for (const c of S.contacts) (net[c.org] ||= []).push(c);
+  const openOrgs = new Set(S.plays.filter(isOpen).map((p) => (p.org || "").toLowerCase()));
+  const netHtml = Object.entries(net).sort((a, b) => openOrgs.has(b[0].toLowerCase()) - openOrgs.has(a[0].toLowerCase())).map(([org, cs]) => `<li><b dir="auto">${esc(org)}</b>${openOrgs.has(org.toLowerCase()) ? ` <span class="pill good">Open opportunity</span>` : ""}<span>${cs.map((c) => `${esc(c.name)}${c.title ? ` · ${esc(c.title)}` : ""} <i>(${esc(REL[relOf(c)][0])})</i>`).join("; ")}</span></li>`).join("");
+  const kp = (l, v, sub, tone) => `<div class="panel kpi"><div class="label">${esc(l)}</div><div class="v" style="${tone ? `color:var(--${tone})` : ""}">${v}</div><div class="s">${sub}</div></div>`;
+  return `<div class="pagehead"><div><h1>🔑 Way in</h1><p>Every open opportunity ranked by how well we can reach the buyer — our own contacts first, then mutual connections, then decision-makers named in the news, then accounts where we still need a name. Add anyone you know and the ranking updates for the whole team.</p></div></div>
+    <div class="kpis">${kp("Warm — we know someone", n[0], "our contact, intro or meeting", "good")}${kp("Mutual connection", n[1], "someone can introduce us", "")}${kp("Named in the news", n[2], "decision-maker identified", "")}${kp("No name yet", n[3], "find the champion", "bad")}${kp("Team network", S.contacts.length, `people across ${Object.keys(net).length} organisations`, "")}${kp("Open opportunities", open.length, "all markets", "")}</div>
+    ${group(0, "Warm — call this week", "We already know someone here. Use it before anyone else gets in.")}
+    ${group(1, "Mutual connection — ask for the intro", "Someone we know can introduce us. Send them the forwardable intro.")}
+    ${group(2, "Named decision-maker — work the plan", "We have a name from the news. Follow the route below; the full 3-week plan is one click away.")}
+    ${group(3, "No name yet — find the champion", "Do these in 10 minutes each: find the person, then add them here.")}
+    <section class="panel wnet"><h2>Our network</h2><p class="small">Everyone the team has added, by organisation. Accounts with an open opportunity come first.</p>${netHtml ? `<ul>${netHtml}</ul>` : `<p class="small" style="color:var(--ink-3)">No one yet. Use "+ Add a person" on any account above.</p>`}</section>`;
+}
+
 /* ---------------- PIPELINE ---------------- */
 function viewPipeline() {
   const f = forecast();
@@ -2176,6 +2254,8 @@ function bind() {
     await addDeal({ title: `${n} — ${INDK[indOf(l)]?.en || "new logo"}`, org: n, valueUsd: 0, stage: "identified", source: "meridian", playId: null, event: (l.updates?.[0]?.title || "").slice(0, 200), nextStep: "First outreach", nextDate: addDays(3), closeDate: addDays(120), history0: "Added from Industries: " + (l.updates?.[0]?.title || n).slice(0, 120) });
     toast("✓ Added to pipeline"); render(); }));
   m.querySelectorAll("[data-oway]").forEach((b) => (b.onclick = () => { S.oway = !S.oway; S.osel = null; render(); }));
+  m.querySelectorAll("[data-wopen]").forEach((b) => (b.onclick = () => { const p = S.plays.find((x) => x.id === b.dataset.wopen); S.oind = "ALL"; S.ocountry = "ALL"; S.ocat = "ALL"; S.osearch = ""; S.oev = "all"; S.oway = false; S.oshow = p && isOpen(p) ? "open" : "all"; S.osel = b.dataset.wopen; S.atab = "plan"; if (b.dataset.wto) S.oto = b.dataset.wto; location.hash = "opportunities"; setTimeout(() => $(".access")?.scrollIntoView({ behavior: "smooth", block: "start" }), 250); }));
+  m.querySelectorAll("[data-waddorg]").forEach((f) => (f.onsubmit = (e) => { e.preventDefault(); const d = Object.fromEntries(new FormData(f)); addContactObj({ org: f.dataset.waddorg, name: String(d.name).trim(), title: String(d.title || "").trim(), rel: d.rel, note: String(d.note || "").trim(), email: "", phone: "" }); }));
   m.querySelectorAll("[data-oind]").forEach((b) => (b.onclick = () => { S.oind = b.dataset.oind; S.osel = null; render(); }));
   m.querySelectorAll("[data-ocat]").forEach((b) => (b.onclick = () => { S.ocat = b.dataset.ocat; render(); }));
   m.querySelectorAll("[data-oev]").forEach((b) => (b.onclick = () => { S.oev = b.dataset.oev; S.osel = null; render(); }));
@@ -2295,7 +2375,7 @@ addEventListener("keydown", (e) => {
   else if (k === "a" && playStatus(S.plays.find((p) => p.id === S.sel) || {}) === "new") act("accept");
   else if (k === "s") act("snooze"); else if (k === "c") copyOut();
 });
-function route() { const h = location.hash.slice(1); S.view = h === "expected" ? "pipeline" : ["markets", "industries", "opportunities", "pipeline", "logos", "radar", "brief", "sizer"].includes(h) ? h : "markets"; document.querySelectorAll(".more").forEach((d) => d.removeAttribute("open")); closeLayer(); render(); scrollTo(0, 0); }
+function route() { const h = location.hash.slice(1); S.view = h === "expected" ? "pipeline" : ["markets", "industries", "wayin", "opportunities", "pipeline", "logos", "radar", "brief", "sizer"].includes(h) ? h : "markets"; document.querySelectorAll(".more").forEach((d) => d.removeAttribute("open")); closeLayer(); render(); scrollTo(0, 0); }
 addEventListener("hashchange", route);
 { const lb = $("#langBtn"); if (lb) lb.remove(); }
 
