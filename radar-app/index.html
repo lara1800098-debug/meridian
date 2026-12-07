@@ -1,5 +1,6 @@
 <title>Meridian Radar</title>
 <link rel="artifact-thumbnail" href="thumb.png">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20128%20128%22%3E%3Crect%20width%3D%22128%22%20height%3D%22128%22%20rx%3D%2228%22%20fill%3D%22%23022B4B%22/%3E%3Ccircle%20cx%3D%2258%22%20cy%3D%2270%22%20r%3D%2240%22%20fill%3D%22none%22%20stroke%3D%22%2325E2CC%22%20stroke-opacity%3D%22.3%22%20stroke-width%3D%225%22/%3E%3Cpath%20d%3D%22M18%2070H98%22%20stroke%3D%22%2325E2CC%22%20stroke-opacity%3D%22.3%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22/%3E%3Cellipse%20cx%3D%2258%22%20cy%3D%2270%22%20rx%3D%2217%22%20ry%3D%2240%22%20fill%3D%22none%22%20stroke%3D%22%2325E2CC%22%20stroke-width%3D%228%22/%3E%3Cpath%20d%3D%22M86.3%2029.7A13%2013%200%200%201%2099.3%2042.7%22%20fill%3D%22none%22%20stroke%3D%22%2325E2CC%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M86.3%2019.7A23%2023%200%200%201%20109.3%2042.7%22%20fill%3D%22none%22%20stroke%3D%22%2325E2CC%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%20stroke-opacity%3D%22.5%22/%3E%3Ccircle%20cx%3D%2286.3%22%20cy%3D%2241.7%22%20r%3D%2210.5%22%20fill%3D%22%23022B4B%22/%3E%3Ccircle%20cx%3D%2286.3%22%20cy%3D%2241.7%22%20r%3D%227.5%22%20fill%3D%22%2325E2CC%22/%3E%3C/svg%3E">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -355,6 +356,12 @@ html[data-theme="light"] .scope h1{color:#fff}
 .evbanner.d{background:color-mix(in srgb,var(--good) 10%,transparent);border-color:color-mix(in srgb,var(--good) 35%,var(--line))}
 .evbanner.t{background:var(--panel-2)}
 .abrief{display:flex;flex-direction:column;gap:12px}
+.bar .mark svg.brandmark{border-radius:8px;flex:none}
+.offtabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.offtabs button{font:600 12.5px var(--f-body);border:1px solid var(--line);background:var(--paper,transparent);color:var(--ink-2);border-radius:999px;padding:5px 12px;cursor:pointer}.offtabs button[aria-pressed="true"]{background:var(--cc);border-color:var(--cc);color:#fff}
+.offhead{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;margin:0 0 4px}.offhead b{color:var(--cc);font-size:13px;text-transform:uppercase;letter-spacing:.05em}.offhead span{font-size:13px;color:var(--ink-3)}
+.offplay{display:grid;grid-template-columns:1.2fr 1fr;gap:12px 20px;margin-top:10px;padding:12px 14px;border-radius:10px;background:rgba(127,127,127,.08)}.offplay ul{margin:4px 0 0;padding-inline-start:18px;font-size:14px}.offplay li{margin:3px 0}.offplay p{font-size:13.5px;margin:2px 0 8px}
+.kpis{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.kpis span{font-size:12.5px;border-radius:6px;padding:2px 8px;background:var(--brass-soft,rgba(240,164,71,.15))}
+@media (max-width:700px){.offplay{grid-template-columns:1fr}}
 .ab{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:color-mix(in srgb,var(--panel-2) 35%,var(--panel))}
 .ab h3{font-size:15.5px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}.ab h3 small{font:400 12px var(--f-body);color:var(--ink-3)}
 .abn{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--panel);font:600 12px var(--f-mono)}
@@ -377,8 +384,8 @@ html[data-theme="light"] .scope h1{color:#fff}
 <header class="bar" role="banner">
   <div class="wrap">
     <div class="mark">
-      <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13" fill="none" stroke="currentColor" stroke-width="1.6"/><ellipse cx="15" cy="15" rx="5.5" ry="13" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".55"/><path d="M15 2v26" stroke="var(--brass)" stroke-width="2"/></svg>
-      <div><b>Meridian</b><small data-i="tagline">MET Revenue Intelligence · UAE pilot</small></div>
+      <svg class="brandmark" width="34" height="34" viewBox="0 0 128 128" role="img" aria-label="Meridian logo"><rect width="128" height="128" rx="28" fill="#022B4B"/><circle cx="58" cy="70" r="40" fill="none" stroke="#25E2CC" stroke-opacity=".3" stroke-width="5"/><path d="M18 70H98" stroke="#25E2CC" stroke-opacity=".3" stroke-width="5" stroke-linecap="round"/><ellipse cx="58" cy="70" rx="17" ry="40" fill="none" stroke="#25E2CC" stroke-width="8"/><path d="M86.3 29.7A13 13 0 0 1 99.3 42.7" fill="none" stroke="#25E2CC" stroke-width="5" stroke-linecap="round"/><path d="M86.3 19.7A23 23 0 0 1 109.3 42.7" fill="none" stroke="#25E2CC" stroke-width="5" stroke-linecap="round" stroke-opacity=".5"/><circle cx="86.3" cy="41.7" r="10.5" fill="#022B4B"/><circle cx="86.3" cy="41.7" r="7.5" fill="#25E2CC"/></svg>
+      <div><b>Meridian</b><small data-i="tagline">Revenue intelligence · Concentrix MET</small></div>
     </div>
     <nav class="tabs" aria-label="Views">
       <a href="#markets" data-view="markets" data-i="nav_markets">Market</a>
@@ -439,7 +446,7 @@ const T = {
     c_delivery: "We deliver there", c_signal: "Buying signal", c_offer: "Offer fit", sell: "What we can sell", updates: "Latest updates", more: (n) => `${n} more`,
     openPlay: "Open play", addPipe: "Add to pipeline", inPipe: "In pipeline", trends_h: "Market trends that fit our offers", trends_sub: "Themes in this sweep, mapped to Concentrix offers we can deliver and sell.",
     t_count: (c, d) => `${c} signals · ${d} in countries we deliver`, t_sell: "Sell", t_who: "Logos", noLogos: "No logos match. Clear the search or show everything.", intlOnly: "International only",
-    tagline: "MET Revenue Intelligence · UAE pilot", nav_radar: "Radar", nav_pipeline: "Pipeline", nav_brief: "Monday Brief", nav_sizer: "Sizer",
+    tagline: "Revenue intelligence · Concentrix MET", nav_radar: "Radar", nav_pipeline: "Pipeline", nav_brief: "Monday Brief", nav_sizer: "Sizer",
     radar_h: "Buying signals on the scope", radar_meta: (a, s, p, d) => `Swept ${a} articles from ${s} public sources on ${d} · ${p} plays`,
     leader: "Leader-grade", team: "Team-grade", handled: "Handled", closer: "Closer to the centre = stronger play",
     f_all: "All", f_open: "Open only", f_leader: "Leader-grade", f_ae: "UAE", f_gov: "Government", f_smb: "SMB",
@@ -963,7 +970,7 @@ function oppList() {
 function callList() {
   const calls = S.plays.filter(isOpen).sort(byUrgency).slice(0, 8);
   if (!calls.length) return "";
-  return `<section class="panel calllist"><div class="clhead"><h3>Today's call list</h3><span class="small">Most urgent first: closing bids, overdue follow-ups and fresh buying signals. Work it top to bottom; tick each touch in the account's sequence.</span></div>
+  return `<section class="panel calllist"><div class="clhead"><h3>Today's call list</h3><span class="small">Most urgent first: closing bids, overdue follow-ups and fresh buying signals. Work it top to bottom; tick each touch in the account's sequence.</span><button class="btn sm" id="dlCalls">Download call list (CSV)</button></div>
     <ol>${calls.map((p) => { const nt = nextTouch(p); return `<li><span class="pill ${URG[urgency(p)][1]}">${URG[urgency(p)][0]}</span> <button class="linkbtn" data-osel="${esc(p.id)}"><b>${esc(p.org || p.title)}</b></button>${isNew(p) ? ` <span class="pill good">New</span>` : ""}${isDemand(p) ? ` <span class="pill bad">Buying now</span>` : ""}<span class="clnext ${nt.late ? "late" : ""}">${esc(nextAction(p))}</span></li>`; }).join("")}</ol></section>`;
 }
 /** Sequence, objections and similar accounts for one opportunity. */
@@ -1086,6 +1093,87 @@ const ASK = {
   ops: ["Which back-office, finance or support processes take the most people today?", "What would you move to a partner first, and what must stay in-house?", "Are there data, location or language requirements a partner must meet?", "ما العمليات المساندة أو المالية أو الدعم التي تستهلك أكبر عدد من الموظفين اليوم؟", "ما الذي ستنقلونه إلى شريك أولاً، وما الذي يجب أن يبقى داخلياً؟", "هل توجد متطلبات للبيانات أو الموقع أو اللغة يجب أن يلتزم بها الشريك؟"],
   consult: ["What does a great customer experience look like for you in two years?", "Which measures does your leadership track today?", "What is the biggest obstacle between today and that goal?", "كيف تبدو تجربة العملاء المثالية لديكم بعد عامين؟", "ما المؤشرات التي تتابعها القيادة اليوم؟", "ما أكبر عائق بين الوضع الحالي وهذا الهدف؟"],
 };
+// Business problem by OFFERING and kind of news. growth / change / pressure / tender. [problem, cost if unsolved]
+const TGROUP = { expansion: "growth", funding: "growth", regional_hq: "growth", cross_border: "growth", new_entity: "growth", new_licence: "growth", seasonal_peak: "growth", hiring_cs: "growth",
+  mna: "change", leader_appointed: "change", cc_transformation: "change", outsourcing: "change",
+  complaints: "pressure", service_ratings: "pressure", regulation: "pressure", gov_cx_programme: "pressure",
+  tender: "tender", tender_award: "tender", tender_renewal: "tender" };
+const OFFER_PROBLEM = {
+  cs: {
+    growth: ["{org}'s growth will reach its customer service first: more calls, chats and emails from new customers and locations, in Arabic and English — usually before new staff are hired and trained.", "Long queues, abandoned contacts and lost sales in exactly the weeks the growth is meant to pay off."],
+    change: ["{org} is changing how it is run. While teams, systems or partners change, customers still expect the right answer on the first contact — and service teams are distracted while attrition rises.", "Service dips during the change, and customers leave before it is finished."],
+    pressure: ["{org}'s service is being judged in public — by customers, ratings or the regulator. It needs more trained capacity and better first-contact resolution quickly, without a long hiring cycle.", "Complaints and low scores stick, and repairing reputation costs more than fixing service."],
+    tender: ["{org} needs a provider that can take over a defined scope, meet the service levels from day one and prove local delivery.", "A weak transition plan loses the bid — or loses service quality after go-live."],
+  },
+  auto: {
+    growth: ["Contacts at {org} will grow faster than headcount. Most of the extra volume is simple and repetitive — status, bookings, balances, documents — and is faster and cheaper handled by AI, with people kept for complex cases.", "Every new customer adds cost at the same rate, and waiting times grow with the business."],
+    change: ["{org} is redesigning its operation — the right moment to put AI agents in front of customers and AI assist on advisor desktops, instead of rebuilding yesterday's process.", "The new model inherits the old cost base, and the AI opportunity waits for the next budget cycle."],
+    pressure: ["{org} has to show faster, smarter service. AI can answer the most common questions around the clock and give advisors instant answers — but only when it is trained on real conversations and hands over to people well.", "A chatbot that frustrates customers makes the scores worse, not better."],
+    tender: ["{org}'s scope includes digital or AI-enabled service. It needs one partner to build, run and improve the AI and the people behind it as a single service.", "AI and human service bought separately rarely meet the service levels together."],
+  },
+  app: {
+    growth: ["New customers will judge {org} by its app and website first. Wherever the digital journey breaks — sign-up, payment, booking, tracking — they call instead, or leave.", "Digital drop-outs turn into calls and lost conversions as the customer base grows."],
+    change: ["{org}'s change is the moment to fix the digital journeys customers use most, and to move simple requests out of the contact centre for good.", "Old journeys are carried into the new organisation — along with their call volume."],
+    pressure: ["Customers are telling {org} what does not work. Many complaints start with a digital journey that fails and sends them to a phone line.", "Ratings stay low while the root cause sits in the app."],
+    tender: ["{org} is buying digital or app development. The value is in designing it around real customer journeys and the service team behind them.", "A new app that pushes the same questions back to the call centre."],
+  },
+  ops: {
+    growth: ["Growth at {org} multiplies the work customers never see: onboarding and KYC checks, claims, orders, billing and data entry. Kept manual and in-house, it slows everything down.", "Onboarding backlogs and errors delay revenue and frustrate new customers."],
+    change: ["{org} is redrawing what it does in-house. Back-office processes are the easiest to move to a partner with clear service levels — and to automate on the way.", "Duplicate processes and teams after the change keep costs high."],
+    pressure: ["Slow or wrong back-office work is often the hidden cause of {org}'s complaints: late refunds, stuck applications, billing errors.", "The front line keeps apologising for problems that sit in the back office."],
+    tender: ["{org} wants an operator for defined processes, with measurable quality and turnaround.", "Without a proven transition and quality model, the work slips during hand-over."],
+  },
+  consult: {
+    growth: ["{org} is scaling fast and needs a clear customer-experience model — channels, service levels, what to build, buy or outsource — before cost and complexity grow with it.", "Decisions made in a hurry lock in costs and partners for years."],
+    change: ["A merger, a new leader or a new operating model means {org} must decide what customer experience it wants and how to run it. An outside, evidence-based view speeds that up.", "Months of internal debate while customers and staff wait."],
+    pressure: ["{org} needs to know exactly why its service results are where they are, and which fixes will move them fastest.", "Money spent on fixes that do not move the score."],
+    tender: ["{org} is buying advice or a programme. It needs a partner that has run the operations it is designing, not only drawn them.", "A strategy that cannot be delivered on the floor."],
+  },
+};
+// How we win and grow the account, by offering.
+const OFFER_PLAY = {
+  cs: { how: ["Bilingual Arabic and English advisors from Concentrix delivery sites in the region", "Capacity that scales up for launches and peaks, and back down after", "Hiring, training, quality and reporting run by us against agreed service levels"],
+    kpis: ["Waiting time", "First-contact resolution", "Customer satisfaction", "Cost per contact"],
+    entry: "Pilot one queue, channel or language, measured against today's service levels.", expand: "Add channels, hours, markets, overflow and after-hours work." },
+  auto: { how: ["iX Hello: AI agents on chat, messaging and voice for the most common questions", "iX Hero: real-time answers, transcripts and summaries on the advisor desktop", "Our people behind the AI for hand-over, tuning and quality"],
+    kpis: ["Contacts resolved by AI", "Handling time", "After-call work", "Customer satisfaction"],
+    entry: "A pilot on the three most repetitive questions, measured for 90 days.", expand: "More journeys, voice, and agent assist for the whole team." },
+  app: { how: ["A review of where customers drop out of the app or website", "Design and build of the fixes, tested with real users", "Digital journeys linked to the service team behind them"],
+    kpis: ["Digital completion rate", "App-store rating", "Calls avoided", "Conversion"],
+    entry: "A short review of the three journeys that cause the most calls or drop-outs.", expand: "Build the fixes, then run and keep improving the digital channel." },
+  ops: { how: ["Back-office processing: onboarding and KYC, claims, orders, billing, data", "Automation of repetitive steps as we take them over", "Delivery from in-country sites in the UAE, KSA, Egypt and Jordan, with agreed turnaround and quality"],
+    kpis: ["Turnaround time", "Accuracy", "Backlog", "Cost per transaction"],
+    entry: "Take over one well-defined process with clear service levels.", expand: "Add processes and automate them as volumes grow." },
+  consult: { how: ["A CX health check against regional peers", "A costed roadmap: what to build, buy, automate or outsource", "Training and quality frameworks that make the change stick"],
+    kpis: ["Customer-experience scores", "Cost to serve", "Speed of decisions"],
+    entry: "A fixed-scope, four-week CX health check that ends in a costed plan.", expand: "Run the programme, then the operations it designs." },
+};
+const pickCat = (cs) => (S.ocatEmail && cs.some((c) => c.k === S.ocatEmail) ? S.ocatEmail : cs[0].k);
+/** Plain-text account plan for the selected offering, to paste into CRM, Teams or an email to a manager. */
+function accountPlanText(p, cs, kind) {
+  const k = pickCat(cs), org = p.org || "This organisation", g = TGROUP[p.type] || "growth";
+  const pr = (OFFER_PROBLEM[k] || OFFER_PROBLEM.cs)[g], pl = OFFER_PLAY[k], ok0 = cs.find((c) => c.k === k)?.offer, o = S.offers[k === "cs" && ok0 === "ecom_cx" && !["retail", "logistics", "travel"].includes(p.sector) ? "managed_cc" : ok0] || S.offers[CAT[k].def] || {};
+  const f = (x) => x.replaceAll("{org}", org);
+  const roles = [...new Set(cs.flatMap((c) => ROLES[c.k][kind]))].slice(0, 3);
+  const src = (p.sources || [])[0];
+  return [`ACCOUNT PLAN — ${org} (${(MK[p.country] || [p.country])[0]})`, ``,
+    `Trigger: ${p.title} (${fmtDate(seenDate(p))})${src?.url ? `\nSource: ${src.url}` : ""}`,
+    `Offering: ${CAT[k].en} — ${o.en || ""}`,
+    `Indicative first-year value: ${money(p.low)} – ${money(p.high).replace(/^\w+ /, "")}`, ``,
+    `Business problem: ${f(pr[0])}`, `If not solved: ${pr[1]}`, ``,
+    `How we solve it:`, ...pl.how.map((x) => `- ${x}`),
+    `Measures we move: ${pl.kpis.join(", ")}`, ``,
+    `Way in: ${pl.entry}`, `Grow the account: ${pl.expand}`, ``,
+    `Who to contact: ${[(p.people || [])[0] ? `${p.people[0].name} (${p.people[0].title})` : null, ...roles].filter(Boolean).join("; ")}`,
+    `Ask in the first call:`, ...(ASK[k] || ASK.cs).slice(0, 3).map((q, i) => `${i + 1}. ${q}`), ``,
+    `Next action: ${nextAction(p)}`].join("\n");
+}
+function callListCsv() {
+  const rows = S.plays.filter(isOpen).sort(byUrgency).map((p) => { const k = catsOf(p)[0].k, g = TGROUP[p.type] || "growth";
+    return [URG[urgency(p)][0], p.org || "", (MK[p.country] || [p.country])[0], CAT[k].en, p.title, fmtDate(seenDate(p)), `${p.low}-${p.high}`, (p.people || [])[0]?.name || "", nextAction(p), (OFFER_PLAY[k] || {}).entry || "", (p.sources || [])[0]?.url || ""]; });
+  const head = ["Urgency", "Account", "Market", "Lead offering", "Trigger", "Date", "Value (USD, low-high)", "Named contact", "Next action", "Way in", "Source"];
+  return [head, ...rows].map((r) => r.map((x) => `"${String(x).replaceAll('"', '""')}"`).join(",")).join("\r\n");
+}
 function accountBrief(p, cs, kind) {
   const ar = S.lang === "ar", org = p.org || L("This organisation", "هذه الجهة");
   const src = (p.sources || [])[0], su = src && safeUrl(src.url);
@@ -1113,8 +1201,10 @@ function accountBrief(p, cs, kind) {
     ok(`${esc(L("Worth pursuing", "تستحق المتابعة"))}: <b class="num">${money(p.low)} – ${money(p.high).replace(/^\w+ /, "")}</b> ${esc(L("indicative first-year value", "قيمة تقديرية للسنة الأولى"))}`),
   ].join("");
   const score = `<details class="bscore"><summary>${esc(L(`Score ${p.total}/100 — how it was worked out`, `التقييم ${p.total}/100 — كيف احتُسب`))}</summary><ul>${gauge("fit", "Fit", "الملاءمة")}${gauge("intent", "Intent", "النية")}${gauge("timing", "Timing", "التوقيت")}${gauge("access", "Access", "الوصول")}</ul></details>`;
-  const pr = PROBLEM[p.type] || PROBLEM.expansion, sp = SECTOR_PAIN[p.sector];
-  const lead = cs[0], leadKey = lead.k === "cs" && p.sector === "retail" ? "ecom_cx" : CAT[lead.k].def, o = S.offers[leadKey] || {};
+  const sp = SECTOR_PAIN[p.sector];
+  const lead = cs.find((c) => c.k === pickCat(cs)) || cs[0], leadKey0 = lead.k === "cs" ? (["retail", "logistics", "travel"].includes(p.sector) ? "ecom_cx" : lead.offer === "ecom_cx" ? "managed_cc" : lead.offer || "managed_cc") : lead.offer || CAT[lead.k].def, leadKey = S.offers[leadKey0] ? leadKey0 : CAT[lead.k].def, o = S.offers[leadKey] || {};
+  const opr = (OFFER_PROBLEM[lead.k] || OFFER_PROBLEM.cs)[TGROUP[p.type] || "growth"], opl = OFFER_PLAY[lead.k] || OFFER_PLAY.cs;
+  const tabs = cs.length > 1 ? `<div class="offtabs" role="group" aria-label="Offering">${cs.map((c) => `<button data-ocatemail="${c.k}" aria-pressed="${lead.k === c.k}" style="--cc:${CAT_COLOR[c.k]}">${esc(CAT[c.k].en)}</button>`).join("")}</div>` : "";
   const others = [...new Set([...(p.offers || []), ...cs.map((c) => c.offer)])].filter((k) => k !== leadKey && k !== "experience_visit").map((k) => S.offers[k]).filter(Boolean).slice(0, 3);
   const hook = HOOK[p.type], sub = (x) => x.replaceAll("{org}", org);
   const roles = [...new Set(cs.flatMap((c) => ROLES[c.k][kind]))].slice(0, 3).map((r) => ar ? ROLE_AR[r] || r : r);
@@ -1127,10 +1217,18 @@ function accountBrief(p, cs, kind) {
   return `<section class="abrief">
     <div class="ab"><h3><span class="abn">1</span>${esc(L("Why they qualify", "لماذا هي مؤهلة"))}</h3>
       <p class="ablead" dir="auto">${esc(fill(ar ? rsn[1] : rsn[0]))}</p>${facts}${figs}<ul class="abq">${qualifies}</ul>${score}</div>
-    <div class="ab"><h3><span class="abn">2</span>${esc(L("Their business problem", "مشكلتهم في العمل"))} <small>${esc(L("likely — confirm in the first call", "مرجّح — تأكد منه في أول اتصال"))}</small></h3>
-      <p>${esc(ar ? pr[1] : pr[0])}${sp ? " " + esc(ar ? sp[1] : sp[0]) : ""}</p>
+    <div class="ab"><h3><span class="abn">2</span>${esc(L("Their business problem", "مشكلتهم في العمل"))} <small>${esc(cs.length > 1 ? "for each offering — pick one" : "likely — confirm in the first call")}</small></h3>
+      ${tabs}
+      <div class="offhead" style="--cc:${CAT_COLOR[lead.k]}"><b>${esc(CAT[lead.k].en)}</b><span>${esc(o.en || "")}</span></div>
+      <p class="ablead">${esc(fill(opr[0]))}</p>${sp ? `<p class="small" style="color:var(--ink-2)">${esc(ar ? sp[1] : sp[0])}</p>` : ""}
       <div class="label">${esc(L(`What this puts on ${org}'s teams`, `ما يضعه ذلك على فرق ${org}`))}</div><ul class="abimp">${(IMPACT[p.type] || IMPACT.expansion).map((x) => `<li>${esc(ar ? x[1] : x[0])}</li>`).join("")}</ul>
-      <p class="abcost"><b>${esc(L("If it is not solved:", "إن لم تُحل:"))}</b> ${esc(ar ? pr[3] : pr[2])}</p></div>
+      <p class="abcost"><b>${esc(L("If it is not solved:", "إن لم تُحل:"))}</b> ${esc(opr[1])}</p>
+      <div class="offplay">
+        <div><div class="label">How Concentrix solves it</div><ul>${opl.how.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+        <div><div class="label">Measures we move</div><div class="kpis">${opl.kpis.map((x) => `<span>${esc(x)}</span>`).join("")}</div>
+          <div class="label" style="margin-top:10px">Way in</div><p>${esc(opl.entry)}</p>
+          <div class="label">Grow the account</div><p>${esc(opl.expand)}</p></div>
+      </div></div>
     <div class="ab"><h3><span class="abn">3</span>${esc(L("What to contact them with", "بماذا نتواصل معهم"))}</h3>
       <dl class="abd">
         <dt>${esc(L("Lead with", "ابدأ بـ"))}</dt><dd><b>${esc(L(o.en || CAT[lead.k].en, o.ar || CAT[lead.k].ar))}</b> — ${esc(L(o.pitch_en || "", o.pitch_ar || ""))}${others.length ? `<br><span class="small" style="color:var(--ink-3)">${esc(L("Also relevant:", "ذات صلة أيضاً:"))} ${others.map((x) => esc(L(x.en, x.ar))).join(" · ")}</span>` : ""}</dd>
@@ -1138,6 +1236,7 @@ function accountBrief(p, cs, kind) {
         ${hook ? `<dt>${esc(L("Opening line", "جملة الافتتاح"))}</dt><dd>“${esc(L(`I saw the news: ${p.title.replace(/[.!]$/, "")}. `, `اطلعتُ على خبر: ${p.title}. `))}${esc(ar ? sub(hook[3]) : sub(hook[2]))}”</dd>` : ""}
         <dt>${esc(L("Ask in the call", "اسأل في الاتصال"))}</dt><dd><ol>${asks.map((q) => `<li>${esc(q)}</li>`).join("")}</ol></dd>
         <dt>${esc(L("Next step", "الخطوة التالية"))}</dt><dd><b>${esc(next)}</b></dd>
+        <dt>Account plan</dt><dd><button class="btn sm" id="copyPlan">Copy account plan</button> <span class="small" style="color:var(--ink-3)">Paste it into your CRM, Teams or an email to your manager.</span></dd>
         ${risks ? `<dt>${esc(L("Watch out for", "انتبه إلى"))}</dt><dd><ul>${risks}</ul></dd>` : ""}
       </dl></div>
   </section>`;
@@ -1293,6 +1392,8 @@ That is where Concentrix can help:
 • ${d[1]}
 
 We deliver from the UAE, Saudi Arabia, Egypt, Jordan and Türkiye, in Arabic and English, combining AI with experienced teams.
+
+A simple way to start: ${(OFFER_PLAY[cat] || OFFER_PLAY.cs).entry.replace(/^./, (c) => c.toLowerCase())}
 
 Would a 20-minute call next week be useful? If easier, I can send a one-page outline first.
 
@@ -1705,6 +1806,8 @@ function bind() {
   const so = $("#osort"); if (so) so.onchange = () => { S.osort = so.value; render(); };
   m.querySelectorAll("[data-to]").forEach((b) => (b.onclick = () => { S.oto = b.dataset.to; render(); $("#oText")?.scrollIntoView({ behavior: "smooth", block: "center" }); }));
   m.querySelectorAll("[data-ocatemail]").forEach((b) => (b.onclick = () => { S.ocatEmail = b.dataset.ocatemail; render(); }));
+  const cpb = $("#copyPlan"); if (cpb) cpb.onclick = async () => { const p = S.plays.find((x) => x.id === S.osel); if (!p) return; const txt = accountPlanText(p, catsOf(p), orgKind(p)); try { await navigator.clipboard.writeText(txt); cpb.textContent = "Copied ✓"; } catch { const ta = document.createElement("textarea"); ta.value = txt; document.body.append(ta); ta.select(); document.execCommand("copy"); ta.remove(); cpb.textContent = "Copied ✓"; } setTimeout(() => (cpb.textContent = "Copy account plan"), 1800); };
+  const dl = $("#dlCalls"); if (dl) dl.onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + callListCsv()], { type: "text/csv;charset=utf-8" })); a.download = `meridian-call-list-${new Date().toISOString().slice(0, 10)}.csv`; document.body.append(a); a.click(); a.remove(); };
   m.querySelectorAll("[data-olang]").forEach((b) => (b.onclick = () => { S.olang = b.dataset.olang; S.outLang = b.dataset.olang; render(); }));
   m.querySelectorAll("[data-oact]").forEach((b) => (b.onclick = () => oppAct(b.dataset.oact)));
   m.querySelectorAll("[data-delcontact]").forEach((b) => { let armed = false; b.onclick = () => { if (!armed) { armed = true; b.textContent = L("Delete?", "حذف؟"); return; } delContact(b.dataset.delcontact); }; });
