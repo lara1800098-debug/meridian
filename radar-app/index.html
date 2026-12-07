@@ -1886,7 +1886,7 @@ const indOf = (x) => IND.find((i) => i.is(x))?.k || "other";
 const recent = (d, days) => d && Date.now() - new Date(d).getTime() < days * 864e5;
 function indStats(i) {
   const opps = S.plays.filter((p) => isOpen(p) && i.is(p)).sort(byUrgency);
-  const logos = [...S.logos.filter((l) => i.is(l)), ...S.luxury.filter((l) => i.is(l) && !S.logos.some((x) => x.name === l.name))].sort((a, b) => (b.segment === "luxury") - (a.segment === "luxury") || b.qualifies - a.qualifies || String(b.updates?.[0]?.date || "").localeCompare(String(a.updates?.[0]?.date || "")));
+  const logos = [...S.logos.filter((l) => i.is(l)), ...S.luxury.filter((l) => i.is(l) && !S.logos.some((x) => x.name.toLowerCase().startsWith(l.name.toLowerCase())))].sort((a, b) => (b.segment === "luxury") - (a.segment === "luxury") || b.qualifies - a.qualifies || String(b.updates?.[0]?.date || "").localeCompare(String(a.updates?.[0]?.date || "")));
   const moving = logos.filter((l) => recent(l.updates?.[0]?.date, 60));
   const mk = {}; for (const x of [...opps, ...logos]) mk[x.country] = (mk[x.country] || 0) + 1;
   return { opps, logos, moving, buying: opps.filter(isDemand).length, now: opps.filter((p) => urgency(p) === 0).length, value: opps.reduce((a, p) => a + mid(p), 0), mk };
