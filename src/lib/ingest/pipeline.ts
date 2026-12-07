@@ -5,6 +5,7 @@
 import { sql } from '@/db';
 import { classify, headlineSubject, isArabic, type Extraction } from '../engine/classify';
 import { contentHash, fingerprint, SAME_STORY } from '../engine/dedup';
+import { pickBuyer } from '../engine/clean';
 import { scoreSignal } from '../engine/score';
 import { buildPlay, type Offer, type RateCard } from '../engine/play';
 import { getSettings } from '../settings';
@@ -35,7 +36,12 @@ export async function ingestItem(item: RawItem): Promise<{ status: 'duplicate_sn
             ${lang}, ${hash}, ${publishedAt}, ${item.origin}, ${item.addedBy ?? null}, ${item.isDemo ?? false})
     ON CONFLICT (content_hash) DO NOTHING RETURNING id`;
   if (!snap) return { status: 'duplicate_snapshot' };
+  return processSnapshot(snap.id, item, text, lang, publishedAt);
+}
 
+/** Classify a stored snapshot into a signal. Also used by the daily rescan, so a rule improvement reaches articles already collected. */
+export async function processSnapshot(snapId: string, item: RawItem, text: string, lang: string, publishedAt: Date | null): Promise<{ status: 'not_signal' | 'merged' | 'new'; signalId?: string; playId?: string | null }> {
+  const snap = { id: snapId };
   // Translation: Arabic → English (and English → Arabic on demand from the UI)
   if (lang === 'ar' && aiAvailable()) {
     const tr = await aiTranslate(snap.id, item.title, item.excerpt, 'English');
@@ -80,7 +86,8 @@ export async function ingestItem(item: RawItem): Promise<{ status: 'duplicate_sn
   if (ex.country === 'XX' && item.sourceId) { const [src] = await sql`SELECT country FROM sources WHERE id = ${item.sourceId}`; if (src && known) ex.country = src.country; }
   // Order: a known organisation named verbatim → the headline's subject (the "logo") → other extracted names.
   const subject = headlineSubject(item.title);
-  const orgId = known?.id ?? (subject ? await resolveOrg(subject, orgAr, ex) : ex.orgNames.length ? await resolveOrg(ex.orgNames[0], orgAr, ex) : null);
+  const buyer = pickBuyer(item.title, subject, ex.orgNames) ?? subject ?? ex.orgNames[0] ?? null;
+  const orgId = known?.id ?? (buyer ? await resolveOrg(buyer, orgAr, ex) : null);
   if (orgId) {
     // Known organisation profile beats text heuristics for sector / type / country.
     const [o] = await sql`SELECT sector, org_type, country FROM organisations WHERE id = ${orgId}`;

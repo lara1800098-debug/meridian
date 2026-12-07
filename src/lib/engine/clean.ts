@@ -15,7 +15,7 @@ const ADVERTORIAL = /\b(?:a hub for|offers? seamless|why (?:an?|the) .+ is a sma
 const NON_CX_CONTRACT = /\b(?:construct|build(?:ing)?|villas?|towers?|roads?|bridges?|infrastructure|civil works|EPC|pipeline|drilling|dredging|substation|metro line)\b/i;
 const CX_WORDS = /customer|contact cent|call cent|service|experience|\bCX\b|digital|app|platform|support|خدمة|المتعاملين|مركز اتصال/i;
 // Not a business story: conflict, crime, courts, accidents, protocol visits. Never a sales lead, whoever is named.
-const NOT_BUYER_ORG = /\b(?:houthis?|hamas|hezbollah|isis|daesh|taliban|al-?qaeda|militia|rebels?|court|courts|prosecution|public prosecutor|police|army|armed forces)\b|الحوثي|حماس|حزب الله|محكمة|النيابة|الشرطة/i;
+const NOT_BUYER_ORG = /\b(?:houthis?|hamas|hezbollah|isis|daesh|taliban|al-?qaeda|militia|rebels?|court|courts|prosecution|security council|united nations|public prosecutor|police|army|armed forces)\b|الحوثي|حماس|حزب الله|محكمة|مجلس الأمن|الأمم المتحدة|النيابة|الشرطة/i;
 const NOT_BUSINESS = /\b(?:attacks?|attacked|kill(?:s|ed|ing)?|dies|died|dead|death|injur(?:ed|ies)|missile|drone strike|explosion|court (?:orders|rules|ruling|sentences)|sentenced|jailed|arrested|convicted|lawsuit|sues|fraud|scam|smuggl\w*|crash|fire breaks|earthquake|flood|weather|rain|condolences?|mourns|tours? .{0,40}pavilion|visits? .{0,40}(?:pavilion|stand|booth))\b|هجوم|مقتل|وفاة|حادث|محكمة|حكم بال|القبض|يعزي|تعزية/i;
 // Not an organisation: people and their titles, events and festivals, stray headline words.
 const PERSON_OR_EVENT = /\b(?:minister|ministers|ambassador|secretary|president|ceo|chairman|candidate|official|officials|residents|pilgrims|workers?|festival|celebration|eid|national day|week|summit|expo|exhibition|forum|conference|awards?|season|cup|championship|marathon|gitex)\b|مرشح|وزير|سفير|مهرجان|احتفال|معرض|منتدى|مؤتمر/i;
@@ -70,4 +70,25 @@ export const AR_ALIASES: Record<string, string> = {
   'وكالة الأنباء الأردنية': 'Jordan News Agency (Petra)', 'وزارة النقل': 'Ministry of Transport (Jordan)', 'وزارة العدل': 'Ministry of Justice (Jordan)',
   'مستشفى الأمير حمزة': 'Prince Hamzah Hospital', 'دائرة المشتريات الحكومية': 'Government Procurement Department (Jordan)', 'وزارة الداخلية': 'Ministry of Interior (Jordan)',
   'وزارة التربية والتعليم': 'Ministry of Education (Jordan)', 'شركة الكهرباء الوطنية': 'National Electric Power Company (Jordan)', 'هيئة تنظيم النقل البري': 'Land Transport Regulatory Commission (Jordan)', 'إم 42': 'M42', 'مبادلة': 'Mubadala', 'أدنوك': 'ADNOC', 'الدار': 'Aldar', 'إعمار': 'Emaar', 'نخيل': 'Nakheel',
+  'مستشفى هيلث بوينت': 'Healthpoint', 'هيلث بوينت': 'Healthpoint',
+  'دائرة الصحة – أبوظبي': 'Department of Health – Abu Dhabi', 'دائرة الصحة - أبوظبي': 'Department of Health – Abu Dhabi',
 };
+
+// Public service brands that headlines name without a company word. Shown exactly as written in the news.
+const SERVICE_BRANDS = /\b(TAMM|GDRFA|Saudia|Nusuk|Absher|Tawakkalna|Sehhaty|ICP|Etihad Rail|Dubai Taxi|Salik|Parkin|Riyadh Air|flynas|flyadeal|flydubai|Air Arabia|Noon|Talabat|Careem|Tabby|Tamara|Jahez|HungerStation|Ninja|Keeta)\b/;
+
+/**
+ * The buyer an item is about. Tries, in order: the headline's subject; a known Arabic name (mapped to its English name);
+ * a public service brand named in the headline; the other organisations named in the text. Each candidate must pass the
+ * buyer gate, so places, people, events and funds are never chosen. Null when the news names no buyer.
+ */
+export function pickBuyer(title: string, subject: string | null, names: string[] = []): string | null {
+  const ok = (c: string | null | undefined) => !!c && !/^(Arabia|Saudi Arabia)$/i.test(c.trim()) && !/\n/.test(c) && !/-(led|based|backed)\b/i.test(c) && buyerCheck({ org: c, title: '', type: 'news', offers: ['x'] }).clean;
+  if (ok(subject)) return subject!.trim();
+  for (const [ar, en] of Object.entries(AR_ALIASES)) if (ar.length >= 4 && title.includes(ar)) return en;
+  const brand = SERVICE_BRANDS.exec(title)?.[1];
+  if (brand) return brand;
+  for (const n of names) { const c = n.trim().replace(/[،,]$/, ''); if (ok(c) && c !== subject && title.includes(c)) return c; }
+  return null;
+}
+

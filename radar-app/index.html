@@ -350,7 +350,7 @@ html[data-theme="light"] .scope h1{color:#fff}
 .ab h3{font-size:15.5px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}.ab h3 small{font:400 12px var(--f-body);color:var(--ink-3)}
 .abn{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--panel);font:600 12px var(--f-mono)}
 .abq{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:13.5px}.abq li.ok::before{content:"✓";color:var(--good);font-weight:700;margin-inline-end:8px}
-.ab p{margin:0 0 6px;font-size:14px;line-height:1.55}.abcost{color:var(--bad)}.abcost b{color:var(--bad)}
+.ab p{margin:0 0 6px;font-size:14px;line-height:1.55}.ablead{font-weight:600;margin:4px 0 8px}.abfacts ul{margin:4px 0 8px;padding-inline-start:18px}.abfacts li{margin:4px 0;font-style:italic}.abfigs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 8px}.abfigs b{background:rgba(127,127,127,.14);border-radius:6px;padding:2px 8px;font-size:13px}.abimp{margin:4px 0 8px;padding-inline-start:18px;font-size:14px}.abcost{color:var(--bad)}.abcost b{color:var(--bad)}
 .bscore{margin-top:8px;font-size:12.5px;color:var(--ink-2)}.bscore summary{cursor:pointer;color:var(--sea)}.bscore ul{margin:6px 0 0;padding-inline-start:18px}
 .abd{display:grid;grid-template-columns:130px minmax(0,1fr);gap:8px 14px;margin:0;font-size:13.5px}.abd dt{color:var(--ink-3);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.05em;padding-top:2px}html[lang="ar"] .abd dt{letter-spacing:0}.abd dd{margin:0}.abd ol,.abd ul{margin:0;padding-inline-start:18px}
 @media (max-width:560px){.abd{grid-template-columns:1fr}.abd dt{padding-top:6px}}
@@ -921,6 +921,47 @@ const PROBLEM = {
   tender_award: ["A contract in our area was just awarded. Delivery, follow-on phases and support around it are still open.", "رُسي للتو عقد في مجالنا، وما زالت مراحل التنفيذ والمراحل اللاحقة والدعم المرتبط به مفتوحة.", "Follow-on work goes to whoever is already in the room.", "الأعمال اللاحقة تذهب لمن هو حاضر بالفعل."],
   tender_renewal: ["Their current contract will come up for renewal. Requirements for the next one are being shaped now.", "سيحين موعد تجديد عقدهم الحالي، ومتطلبات العقد القادم تتشكل الآن.", "The next tender is written around the incumbent.", "تُكتب المناقصة القادمة على مقاس المزود الحالي."],
 };
+// One-line reason this account qualifies. {org} = account, {cp} = other party, {sc} = " (figure from the news)".
+const REASON = {
+  mna: ["{org} is taking on {cp}{sc}. Bringing two sets of customers, systems and service teams together is work we do every day.", "تستحوذ {org} على {cp}{sc}. ودمج قاعدتي عملاء وأنظمة وفرق خدمة هو عملنا اليومي."],
+  expansion: ["{org} is growing{sc}. Growth brings more customer contacts and admin work before its teams catch up.", "تتوسع {org}{sc}. والنمو يجلب مزيداً من تواصل العملاء والأعمال الإدارية قبل أن تلحق بها فرقها."],
+  funding: ["{org} has new money to grow fast{sc}. Customer support and operations are usually the first bottleneck.", "حصلت {org} على تمويل جديد للنمو السريع{sc}، وعادةً ما يكون دعم العملاء والعمليات أول عائق."],
+  gov_cx_programme: ["{org} has committed publicly to better, faster or AI-enabled services — results we help deliver.", "التزمت {org} علناً بخدمات أفضل وأسرع أو مدعومة بالذكاء الاصطناعي، وهي نتائج نساعد على تحقيقها."],
+  complaints: ["{org}'s service is under public scrutiny. Extra trained capacity and quick fixes protect its customers and ratings.", "خدمة {org} تحت المتابعة العلنية، والطاقة المدربة الإضافية والحلول السريعة تحمي عملاءها وتقييماتها."],
+  regional_hq: ["{org} is setting up where it has no customer team yet — it needs local, bilingual service from day one.", "تؤسس {org} حضوراً حيث لا فريق لديها لخدمة العملاء بعد، وتحتاج خدمة محلية باللغتين من اليوم الأول."],
+  cross_border: ["{org} is entering a new market without local customer-facing teams.", "تدخل {org} سوقاً جديداً دون فرق محلية لخدمة العملاء."],
+  new_entity: ["{org} is starting a new organisation that needs customer service and operations from day one.", "تؤسس {org} جهة جديدة تحتاج إلى خدمة عملاء وعمليات من اليوم الأول."],
+  new_licence: ["{org} must launch a regulated service with support and complaints handling ready on day one.", "على {org} إطلاق خدمة خاضعة للتنظيم مع جاهزية الدعم ومعالجة الشكاوى من اليوم الأول."],
+  leader_appointed: ["{org} has a new leader who will review customer operations and partners in the first 100 days.", "لدى {org} قائد جديد سيراجع عمليات العملاء والشركاء خلال أول 100 يوم."],
+  regulation: ["New rules change how {org} must serve and record customers, on a deadline.", "متطلبات جديدة تغيّر طريقة خدمة {org} لعملائها وتوثيقها، بموعد نهائي."],
+  seasonal_peak: ["{org} faces a demand peak that is too short to hire for.", "تواجه {org} ذروة طلب أقصر من أن يُوظَّف لها."],
+  hiring_cs: ["{org} is hiring customer-service staff now — capacity we can provide faster.", "توظف {org} موظفي خدمة عملاء الآن، وهي طاقة يمكننا توفيرها أسرع."],
+  outsourcing: ["{org} has said it will outsource work we deliver.", "أعلنت {org} أنها ستسند أعمالاً نقدمها إلى جهة خارجية."],
+  cc_transformation: ["{org} is changing how it serves customers — our core business.", "تغيّر {org} طريقة خدمة عملائها، وهذا جوهر عملنا."],
+  service_ratings: ["{org}'s service is being measured and published.", "تُقاس خدمات {org} وتُنشر نتائجها."],
+  tender: ["{org} has published a tender for services we deliver.", "طرحت {org} مناقصة لخدمات نقدمها."],
+  tender_award: ["{org} has just awarded a contract in our area; follow-on work is still open.", "رست لدى {org} للتو عقود في مجالنا، وما زالت الأعمال اللاحقة مفتوحة."],
+  tender_renewal: ["{org}'s contract for services we deliver will come up for renewal.", "سيحين موعد تجديد عقد {org} لخدمات نقدمها."],
+};
+// What lands on their teams (likely), by event.
+const IMPACT = {
+  mna: [["Customer questions on accounts, cards, contracts and logins spike during the migration", "ارتفاع أسئلة العملاء عن الحسابات والبطاقات والعقود وتسجيل الدخول أثناء الانتقال"], ["Two service teams, scripts and systems to align — while staff attrition rises", "فريقا خدمة ونصوص وأنظمة يجب توحيدها، مع ارتفاع نسب الاستقالة"], ["Complaint rates watched by the board and the regulator", "معدلات الشكاوى تحت متابعة مجلس الإدارة والجهة الرقابية"]],
+  expansion: [["More calls, chats, bookings and orders from new customers and locations", "مزيد من المكالمات والمحادثات والحجوزات والطلبات من عملاء ومواقع جديدة"], ["Opening-day support needed before permanent hiring catches up", "حاجة إلى دعم من يوم الافتتاح قبل اكتمال التوظيف الدائم"], ["Arabic and English coverage at the same quality everywhere", "تغطية بالعربية والإنجليزية بالجودة نفسها في كل مكان"]],
+  regional_hq: [["Customer support and sales coverage where they have no team", "تغطية دعم العملاء والمبيعات حيث لا فريق لديهم"], ["Arabic-language service and local working hours", "خدمة باللغة العربية وساعات عمل محلية"], ["Local onboarding, payment and compliance questions", "أسئلة محلية عن التسجيل والدفع والامتثال"]],
+  funding: [["Support volume grows with every new customer", "حجم الدعم يزيد مع كل عميل جديد"], ["Onboarding, verification and back-office checks slow growth", "التسجيل والتحقق والعمليات المساندة تبطئ النمو"], ["Pressure to scale without adding fixed headcount", "ضغط للتوسع دون زيادة الموظفين الدائمين"]],
+  gov_cx_programme: [["A public commitment that must show in service results", "التزام علني يجب أن يظهر في نتائج الخدمة"], ["Contact centre and digital channels must handle more, faster", "مركز الاتصال والقنوات الرقمية مطالبة بالتعامل مع المزيد بسرعة أكبر"], ["Customer-happiness and star-rating targets", "أهداف سعادة المتعاملين وتقييم النجوم"]],
+  complaints: [["A backlog of customer contacts after any incident", "تراكم تواصل العملاء بعد أي حادثة"], ["Complaint handling and root-cause fixes", "معالجة الشكاوى وإصلاح الأسباب الجذرية"], ["Keeping trust and ratings high", "الحفاظ على الثقة والتقييمات"]],
+  new_entity: [["Customer service, onboarding and complaints set up from zero", "إنشاء خدمة العملاء والتسجيل والشكاوى من الصفر"], ["Processes and staffing before permanent teams exist", "إجراءات وطاقم عمل قبل وجود فرق دائمة"], ["Service levels expected from day one", "مستويات خدمة متوقعة من اليوم الأول"]],
+  leader_appointed: [["A review of customer operations, costs and partners", "مراجعة عمليات العملاء وتكاليفها والشركاء"], ["Quick wins expected in the first 100 days", "نتائج سريعة متوقعة في أول 100 يوم"], ["Openness to new partners and operating models", "انفتاح على شركاء ونماذج تشغيل جديدة"]],
+  regulation: [["Changes to how customer interactions are handled and recorded", "تغييرات في طريقة التعامل مع تفاعلات العملاء وتوثيقها"], ["Training and quality checks to comply", "تدريب وفحوص جودة للامتثال"], ["Localisation quotas for front-line roles", "نسب توطين لوظائف الخطوط الأمامية"]],
+  seasonal_peak: [["Short, sharp spikes in contacts and orders", "قفزات قصيرة وحادة في التواصل والطلبات"], ["Temporary staff to hire, train and release", "موظفون مؤقتون يجب توظيفهم وتدريبهم ثم الاستغناء عنهم"], ["Abandoned contacts in the best sales weeks", "تواصل متروك في أفضل أسابيع المبيعات"]],
+  hiring_cs: [["Customer-service seats to fill now", "مقاعد خدمة عملاء يجب شغلها الآن"], ["Training and attrition costs", "تكاليف التدريب والاستقالات"], ["Coverage across languages and hours", "تغطية اللغات وساعات العمل"]],
+  outsourcing: [["Scope, service levels and transition plan to define", "تحديد النطاق ومستويات الخدمة وخطة الانتقال"], ["Choosing a partner and delivery location", "اختيار الشريك وموقع التنفيذ"], ["Moving work without disrupting service", "نقل الأعمال دون تعطيل الخدمة"]],
+  cc_transformation: [["New channels or AI to run alongside today's service", "قنوات جديدة أو ذكاء اصطناعي بجانب الخدمة الحالية"], ["Agents to retrain and processes to redesign", "موظفون يجب إعادة تدريبهم وإجراءات يجب إعادة تصميمها"], ["Proof of lower cost and better results", "إثبات خفض التكلفة وتحسين النتائج"]],
+  service_ratings: [["Waiting times and first-contact resolution under scrutiny", "زمن الانتظار والحل من أول تواصل تحت المجهر"], ["Complaint handling", "معالجة الشكاوى"], ["The next rating cycle", "دورة التقييم القادمة"]],
+  tender: [["A defined scope with service levels and a deadline", "نطاق محدد بمستويات خدمة وموعد نهائي"], ["Proposal, pricing and proof of local delivery", "العرض والتسعير وإثبات التنفيذ المحلي"], ["A transition plan from the current provider", "خطة انتقال من المزود الحالي"]],
+};
+IMPACT.cross_border = IMPACT.regional_hq; IMPACT.new_licence = IMPACT.new_entity; IMPACT.tender_award = IMPACT.tender; IMPACT.tender_renewal = IMPACT.tender;
 const SECTOR_PAIN = {
   government: ["Government services are judged on customer happiness and published star ratings.", "تُقاس الخدمات الحكومية بسعادة المتعاملين وتقييمات النجوم المعلنة."],
   bfsi: ["Banks and insurers must serve customers fast and compliantly in Arabic and English, and complaints are tracked by the regulator.", "على البنوك وشركات التأمين خدمة العملاء بسرعة وامتثال بالعربية والإنجليزية، والشكاوى تتابعها الجهة الرقابية."],
@@ -950,7 +991,17 @@ function accountBrief(p, cs, kind) {
   const sc = p.scores || {};
   const gauge = (k, en, arL) => sc[k] ? `<li><b>${esc(L(en, arL))} ${sc[k].score}</b> — ${esc(ar ? sc[k].why?.ar || sc[k].why?.en : sc[k].why?.en || "")}</li>` : "";
   const ok = (txt) => `<li class="ok">${txt}</li>`;
+  const scl = (p.scale || [])[0], cp = p.counterpart || L("another business", "جهة أخرى");
+  const fill = (x) => x.replaceAll("{org}", org).replaceAll("{cp}", cp).replaceAll("{sc}", scl ? ` (${scl.replace(/\s*\(([^)]*)\)/, " / $1")})` : "");
+  const rsn = REASON[p.type] || REASON.expansion;
+  const qcite = (f) => { const u = safeUrl(f.url); return u ? ` <a class="cite" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc((f.outlet || "").split(" —")[0])}</a>` : ""; };
+  const facts = (p.facts || []).length ? `<div class="abfacts"><div class="label">${esc(L("What the news says", "ماذا يقول الخبر"))}</div><ul>${p.facts.map((f) => `<li dir="auto">“${esc(f.text)}”${qcite(f)}</li>`).join("")}</ul></div>` : "";
+  const figs = (p.scale || []).length ? `<div class="abfigs"><span class="label">${esc(L("Size in the news", "الحجم كما ورد"))}</span>${p.scale.map((x) => `<b class="num" dir="auto">${esc(x)}</b>`).join("")}</div>` : "";
+  const nOut = (p.outlets || []).length, nRel = (p.related || []).length;
+  const momentum = nOut > 1 || nRel ? ok(esc(L(`${nOut > 1 ? `Reported by ${nOut} outlets (${p.outlets.slice(0, 3).join(", ")})` : "Reported in the news"}${nRel ? ` — and ${nRel} more ${nRel === 1 ? "story" : "stories"} on ${org} in the last 60 days` : ""}.`, `${nOut > 1 ? `نشرته ${nOut} وسائل إعلام (${p.outlets.slice(0, 3).join("، ")})` : "ورد في الأخبار"}${nRel ? ` — و${nRel} أخبار أخرى عن ${org} خلال 60 يوماً` : ""}.`))) : "";
+  const ppl = (p.people || []).length ? ok(`${esc(L("Named in the news", "ورد اسمه في الأخبار"))}: ${p.people.slice(0, 2).map((x) => `<b dir="auto">${esc(x.name)}</b> (${esc(x.title)})`).join(", ")}`) : "";
   const qualifies = [
+    momentum, ppl,
     ok(`${esc(L("Named buyer", "جهة محددة"))}: <b dir="auto">${esc(org)}</b> · ${esc(sec)} · ${esc(ctry)}`),
     ok(esc(L(`We deliver in ${ctry}, so we can serve them locally.`, `نقدّم خدماتنا في ${ctry}، ويمكننا خدمتهم محلياً.`))),
     ok(`${esc(L("Fresh reason to talk", "سبب جديد للتواصل"))} (${esc(L(...(TYPES[p.type] || [p.type, p.type])))}, ${esc(fmtDate(seenDate(p)))}): <span dir="auto">“${esc(p.title)}”</span>${cite}`),
@@ -971,9 +1022,11 @@ function accountBrief(p, cs, kind) {
     : L("Send the email below, then call within 3 days. Goal: a 20-minute discovery call.", "أرسل البريد أدناه ثم اتصل خلال 3 أيام. الهدف: اتصال استكشافي مدته 20 دقيقة.");
   const risks = (p.risks || []).slice(0, 3).map((r) => `<li>${esc(ar ? r.ar || r.en : r.en)}</li>`).join("");
   return `<section class="abrief">
-    <div class="ab"><h3><span class="abn">1</span>${esc(L("Why they qualify", "لماذا هي مؤهلة"))}</h3><ul class="abq">${qualifies}</ul>${score}</div>
+    <div class="ab"><h3><span class="abn">1</span>${esc(L("Why they qualify", "لماذا هي مؤهلة"))}</h3>
+      <p class="ablead" dir="auto">${esc(fill(ar ? rsn[1] : rsn[0]))}</p>${facts}${figs}<ul class="abq">${qualifies}</ul>${score}</div>
     <div class="ab"><h3><span class="abn">2</span>${esc(L("Their business problem", "مشكلتهم في العمل"))} <small>${esc(L("likely — confirm in the first call", "مرجّح — تأكد منه في أول اتصال"))}</small></h3>
       <p>${esc(ar ? pr[1] : pr[0])}${sp ? " " + esc(ar ? sp[1] : sp[0]) : ""}</p>
+      <div class="label">${esc(L(`What this puts on ${org}'s teams`, `ما يضعه ذلك على فرق ${org}`))}</div><ul class="abimp">${(IMPACT[p.type] || IMPACT.expansion).map((x) => `<li>${esc(ar ? x[1] : x[0])}</li>`).join("")}</ul>
       <p class="abcost"><b>${esc(L("If it is not solved:", "إن لم تُحل:"))}</b> ${esc(ar ? pr[3] : pr[2])}</p></div>
     <div class="ab"><h3><span class="abn">3</span>${esc(L("What to contact them with", "بماذا نتواصل معهم"))}</h3>
       <dl class="abd">
