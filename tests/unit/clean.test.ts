@@ -39,3 +39,19 @@ describe('buyerCheck — clean sales logos only', () => {
     expect(amountUsd('secures new investment')).toBeNull();
   });
 });
+
+describe('buyerCheck — not an organisation', () => {
+  const ok = ['managed_cc'];
+  it('rejects people, events, stray words, advertorials, anniversaries and fund approvals', () => {
+    expect(buyerCheck({ org: 'Hajj Minister', title: 'Hajj Minister, Attorney General sign MoU', type: 'seasonal_peak', offers: ok }).clean).toBe(false);
+    expect(buyerCheck({ org: 'Dubai Shopping Festival 2026', title: 'Dubai Shopping Festival 2026 to light up skyline', type: 'seasonal_peak', offers: ok }).clean).toBe(false);
+    expect(buyerCheck({ org: 'Everything', title: 'Everything you need to know about the launch', type: 'expansion', offers: ok }).clean).toBe(false);
+    expect(buyerCheck({ org: 'Enabling', title: 'Enabling the AI-native nation', type: 'gov_cx_programme', offers: ok, url: 'https://www.thenationalnews.com/advertorial/2026/12/06/x/' }).clean).toBe(false);
+    expect(buyerCheck({ org: 'Adnoc', title: 'Adnoc marks 55 years of progress', type: 'expansion', offers: ok }).clean).toBe(false);
+    expect(buyerCheck({ org: 'FRA', title: 'FRA approves first charitable investment fund', type: 'expansion', offers: ok }).clean).toBe(false);
+  });
+  it('keeps real single-word companies', () => {
+    expect(buyerCheck({ org: 'Ziina', title: 'Ziina raises $52 million Series B', type: 'funding', offers: ok }).clean).toBe(true);
+    expect(buyerCheck({ org: 'Beko', title: 'Beko targets 50% growth in Egypt in 2027', type: 'expansion', offers: ok }).clean).toBe(true);
+  });
+});

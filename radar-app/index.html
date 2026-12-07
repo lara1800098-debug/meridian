@@ -335,6 +335,23 @@ html[data-theme="light"] .scope h1{color:#fff}
 .toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--panel);padding:10px 16px;border-radius:10px;z-index:60;font-size:13px;box-shadow:var(--shadow)}
 .foot{margin-top:28px;font-size:12px;color:var(--ink-3);text-align:center}
 .spin{display:inline-block;width:12px;height:12px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .8s linear infinite}
+
+/* demand vs trigger, weekly actions */
+.mbig3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.mbig3 .big2{font-size:clamp(20px,2.1vw,26px);white-space:nowrap}
+.evdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-inline-end:6px;vertical-align:middle;flex:none}
+.evdot.d{background:var(--good)} .evdot.t{background:var(--ink-3)}
+.evseg button{display:inline-flex;align-items:center;gap:4px}
+.evbanner{border-radius:10px;padding:10px 12px;font-size:13.5px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;border:1px solid var(--line)}
+.evbanner.d{background:color-mix(in srgb,var(--good) 10%,transparent);border-color:color-mix(in srgb,var(--good) 35%,var(--line))}
+.evbanner.t{background:var(--panel-2)}
+.promote{display:flex;gap:6px;flex-wrap:wrap;width:100%}
+.promote input{flex:1 1 220px;min-width:0;border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--panel)}
+.todo{padding:16px 18px;margin-top:16px}
+.todo h2{font-size:17px}
+.todo ol{margin:10px 0 0;padding-inline-start:20px;display:flex;flex-direction:column;gap:6px}
+.todo .linkbtn{text-align:start;display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center}
+.heat small{font-size:11px;opacity:.7}
 </style>
 
 <header class="bar" role="banner">
@@ -344,13 +361,10 @@ html[data-theme="light"] .scope h1{color:#fff}
       <div><b>Meridian</b><small data-i="tagline">MET Revenue Intelligence · UAE pilot</small></div>
     </div>
     <nav class="tabs" aria-label="Views">
-      <a href="#markets" data-view="markets" data-i="nav_markets">Markets</a>
+      <a href="#markets" data-view="markets" data-i="nav_markets">Market</a>
       <a href="#opportunities" data-view="opportunities" data-i="nav_opps">Opportunities</a>
-      <a href="#expected" data-view="expected" data-i="nav_expected">Expected pipeline</a>
-      <a href="#pipeline" data-view="pipeline" data-i="nav_pipeline">Deals</a>
+      <a href="#pipeline" data-view="pipeline" data-i="nav_pipeline">Pipeline</a>
     </nav>
-    <details class="more"><summary class="chipbtn" data-i="nav_more">More</summary><div class="morelist">
-      <a href="#logos" data-i="nav_logos">Logos</a><a href="#radar" data-i="nav_radar">Radar</a><a href="#brief" data-i="nav_brief">Monday Brief</a><a href="#sizer" data-i="nav_sizer">Sizer</a></div></details>
     <div class="tools">
       <span class="status" id="status"><span class="dot"></span><span id="statusText">Connecting…</span></span>
       <div class="seg" role="group" aria-label="Currency" id="curSeg"></div>
@@ -401,12 +415,12 @@ const LOSS = [["price", "Price", "السعر"], ["capability", "Capability", "ا
 
 const T = {
   en: {
-    nav_markets: "Markets", nav_opps: "Opportunities", nav_expected: "Expected pipeline", nav_more: "More", nav_logos: "Logos", logos_h: "Logos by sector", logos_meta: (n, q, a, d) => `${n} logos · ${q} qualify · from ${a} articles · updated ${d}`,
+    nav_markets: "Market", nav_opps: "Opportunities", nav_expected: "Expected pipeline", nav_more: "More", nav_logos: "Logos", logos_h: "Logos by sector", logos_meta: (n, q, a, d) => `${n} logos · ${q} qualify · from ${a} articles · updated ${d}`,
     l_q: "Qualifies", l_w: "Watching", l_all: "Everything", l_qonly: "Qualifying only", l_intl: "International · UAE presence", l_search: "Search logos",
     c_delivery: "We deliver there", c_signal: "Buying signal", c_offer: "Offer fit", sell: "What we can sell", updates: "Latest updates", more: (n) => `${n} more`,
     openPlay: "Open play", addPipe: "Add to pipeline", inPipe: "In pipeline", trends_h: "Market trends that fit our offers", trends_sub: "Themes in this sweep, mapped to Concentrix offers we can deliver and sell.",
     t_count: (c, d) => `${c} signals · ${d} in countries we deliver`, t_sell: "Sell", t_who: "Logos", noLogos: "No logos match. Clear the search or show everything.", intlOnly: "International only",
-    tagline: "MET Revenue Intelligence · UAE pilot", nav_radar: "Radar", nav_pipeline: "Deals", nav_brief: "Monday Brief", nav_sizer: "Sizer",
+    tagline: "MET Revenue Intelligence · UAE pilot", nav_radar: "Radar", nav_pipeline: "Pipeline", nav_brief: "Monday Brief", nav_sizer: "Sizer",
     radar_h: "Buying signals on the scope", radar_meta: (a, s, p, d) => `Swept ${a} articles from ${s} public sources on ${d} · ${p} plays`,
     leader: "Leader-grade", team: "Team-grade", handled: "Handled", closer: "Closer to the centre = stronger play",
     f_all: "All", f_open: "Open only", f_leader: "Leader-grade", f_ae: "UAE", f_gov: "Government", f_smb: "SMB",
@@ -430,12 +444,12 @@ const T = {
     lowConf: "Low confidence — single or weaker source", conf: { high: "High confidence", medium: "Medium confidence", low: "Low confidence" },
   },
   ar: {
-    nav_markets: "الأسواق", nav_opps: "الفرص", nav_expected: "خط المبيعات المتوقع", nav_more: "المزيد", nav_logos: "الجهات", logos_h: "الجهات حسب القطاع", logos_meta: (n, q, a, d) => `${n} جهة · ${q} مؤهلة · من ${a} خبراً · آخر تحديث ${d}`,
+    nav_markets: "السوق", nav_opps: "الفرص", nav_expected: "خط المبيعات المتوقع", nav_more: "المزيد", nav_logos: "الجهات", logos_h: "الجهات حسب القطاع", logos_meta: (n, q, a, d) => `${n} جهة · ${q} مؤهلة · من ${a} خبراً · آخر تحديث ${d}`,
     l_q: "مؤهلة", l_w: "قيد المتابعة", l_all: "الكل", l_qonly: "المؤهلة فقط", l_intl: "عالمية · حضور في الإمارات", l_search: "ابحث عن جهة",
     c_delivery: "نقدم خدماتنا هناك", c_signal: "مؤشر شراء", c_offer: "حل مناسب", sell: "ما يمكننا بيعه", updates: "آخر التحديثات", more: (n) => `${n} أخرى`,
     openPlay: "فتح الفرصة", addPipe: "إضافة إلى خط المبيعات", inPipe: "في خط المبيعات", trends_h: "اتجاهات السوق المناسبة لحلولنا", trends_sub: "موضوعات هذا المسح مرتبطة بحلول كونسنتريكس التي يمكننا تقديمها وبيعها.",
     t_count: (c, d) => `${c} مؤشراً · ${d} في دول نقدم فيها خدماتنا`, t_sell: "نبيع", t_who: "الجهات", noLogos: "لا توجد جهات مطابقة. امسح البحث أو اعرض الكل.", intlOnly: "العالمية فقط",
-    tagline: "ذكاء الإيرادات · تجربة الإمارات", nav_radar: "الرادار", nav_pipeline: "الصفقات", nav_brief: "موجز الأسبوع", nav_sizer: "الحاسبة",
+    tagline: "ذكاء الإيرادات · تجربة الإمارات", nav_radar: "الرادار", nav_pipeline: "خط المبيعات", nav_brief: "موجز الأسبوع", nav_sizer: "الحاسبة",
     radar_h: "مؤشرات الشراء على الرادار", radar_meta: (a, s, p, d) => `مسح ${a} خبراً من ${s} مصدراً عاماً في ${d} · ${p} فرصة`,
     leader: "مستوى القيادة", team: "مستوى الفريق", handled: "تمت معالجتها", closer: "كلما اقتربت من المركز كانت الفرصة أقوى",
     f_all: "الكل", f_open: "المفتوحة فقط", f_leader: "مستوى القيادة", f_ae: "الإمارات", f_gov: "الحكومة", f_smb: "الشركات الصغيرة",
@@ -463,7 +477,7 @@ const T = {
 /* ---------------- state ---------------- */
 const S = {
   lang: load("mer_lang", "en"), cur: load("mer_cur", "AED"), view: "radar",
-  plays: [], logos: [], trends: [], contacts: [], ocountry: "ALL", ocat: "ALL", osort: "score", oshow: "open", osel: null, oto: "r0", osearch: "", lq: load("mer_lq2", "q"), lc: "ALL", lsearch: "", lintl: false, offers: {}, playState: {}, deals: [], settings: {}, sel: null, filter: load("mer_filter", "open"),
+  plays: [], logos: [], trends: [], contacts: [], ocountry: "ALL", ocat: "ALL", osort: "score", oshow: "open", osel: null, oto: "r0", osearch: "", oev: "demand", lq: load("mer_lq2", "q"), lc: "ALL", lsearch: "", lintl: false, offers: {}, playState: {}, deals: [], settings: {}, sel: null, filter: load("mer_filter", "open"),
   db: null, user: null, me: null, profiles: {}, sample: null, downloads: null, live: false, outLang: null,
 };
 function load(k, d) { try { return localStorage.getItem(k) ?? d; } catch { return d; } }
@@ -572,7 +586,7 @@ function applyLang() {
 function render() {
   applyLang();
   const m = $("#main");
-  if (S.view === "pipeline") m.innerHTML = viewPipeline();
+  if (S.view === "pipeline") m.innerHTML = viewExpected() + viewPipeline();
   else if (S.view === "brief") m.innerHTML = viewBrief();
   else if (S.view === "sizer") m.innerHTML = viewSizer();
   else if (S.view === "logos") m.innerHTML = viewLogos();
@@ -714,6 +728,7 @@ const APP_WORDS = /\b(app|apps|application|platform|portal|digital services?|onl
 const DIGITAL_SECTORS = ["government", "bfsi", "fintech", "telecom", "retail", "travel", "healthcare", "utilities"];
 
 function catsOf(p) {
+  if (p.cats?.length) return p.cats.map((k) => ({ k, why: L("Tender scope", "نطاق المناقصة"), offer: (p.offers || []).find((o) => CAT[k].offers.includes(o)) || CAT[k].def }));
   const text = `${p.title} ${(p.sources || []).map((s) => s.excerpt || "").join(" ")}`;
   const out = [];
   for (const c of CATS) {
@@ -730,74 +745,84 @@ function catsOf(p) {
   return out;
 }
 const isOpen = (p) => ["new", "snoozed"].includes(playStatus(p));
+const isDemand = (p) => p.evidence === "demand" || !!S.playState[p.id]?.promoted;
+const isTender = (p) => /^tender/.test(p.type) && !!p.tenderRef;
+const dueOf = (p) => p.deadline || p.followUp || null;
 const mid = (p) => ((p.low || 0) + (p.high || 0)) / 2;
 const seenDate = (p) => p.seen || p.sources?.[0]?.date || null;
 
 /* conversion assumptions (per viewer) */
-function assumptions() { try { return { leader: 25, team: 12, watchlist: 5, ...JSON.parse(load("mer_assume", "{}")) }; } catch { return { leader: 25, team: 12, watchlist: 5 }; } }
-function expectedOf(p) { return mid(p) * (assumptions()[p.tier] ?? 10) / 100; }
+function assumptions() { const d = { demand: 20, promoted: 30 }; try { return { ...d, ...JSON.parse(load("mer_assume2", "{}")) }; } catch { return d; } }
+/* Only live demand carries pipeline value. Triggers are worth nothing until a rep confirms a need ("promoted"). */
+function likeOf(p) { const A = assumptions(); return !isDemand(p) ? 0 : S.playState[p.id]?.promoted && p.evidence !== "demand" ? A.promoted : A.demand; }
+function expectedOf(p) { return mid(p) * likeOf(p) / 100; }
 function expectedDeal(d) { const h = health(d).status; return (d.valueUsd || 0) * stageOf(d.stage).p / 100 * (h === "at_risk" ? 0.5 : h === "watch" ? 0.8 : 1); }
 function quarterOfDate(d) { const x = new Date(d); return `${x.getFullYear()}-Q${Math.floor(x.getMonth() / 3) + 1}`; }
-function oppCloseDate(p) { const s = seenDate(p); const d = s ? new Date(s) : new Date(); d.setDate(d.getDate() + 150); return d.toISOString().slice(0, 10); }
+function oppCloseDate(p) { if (p.deadline) { const d = new Date(p.deadline); d.setDate(d.getDate() + 60); return d.toISOString().slice(0, 10); } const s = seenDate(p); const d = s ? new Date(s) : new Date(); d.setDate(d.getDate() + 150); return d.toISOString().slice(0, 10); }
 const dealCountry = (d) => d.country || (S.plays.find((p) => p.id === d.playId)?.country) || "AE";
 const dealCats = (d) => { const p = S.plays.find((x) => x.id === d.playId); return p ? catsOf(p).map((c) => c.k) : (d.cats || ["cs"]); };
 
 /* ---------- MARKETS ---------- */
 function marketStats(c) {
-  const opps = S.plays.filter((p) => p.country === c && isOpen(p));
+  const open = S.plays.filter((p) => p.country === c && isOpen(p));
+  const demand = open.filter(isDemand), trig = open.filter((p) => !isDemand(p));
   const all = S.plays.filter((p) => p.country === c);
   const now = Date.now(), wk = 7 * 864e5;
   const last7 = all.filter((p) => seenDate(p) && now - new Date(seenDate(p)) < wk).length;
-  const prev7 = all.filter((p) => seenDate(p) && now - new Date(seenDate(p)) >= wk && now - new Date(seenDate(p)) < 2 * wk).length;
-  const cats = Object.fromEntries(CATS.map((k) => [k.k, opps.filter((p) => catsOf(p).some((x) => x.k === k.k)).length]));
+  const cats = Object.fromEntries(CATS.map((k) => [k.k, { d: demand.filter((p) => catsOf(p).some((x) => x.k === k.k)).length, t: trig.filter((p) => catsOf(p).some((x) => x.k === k.k)).length }]));
   const deals = S.deals.filter((d) => (d.status || "open") === "open" && dealCountry(d) === c);
   const days = Array.from({ length: 30 }, (_, i) => { const d0 = new Date(now - (29 - i) * 864e5).toISOString().slice(0, 10); return all.filter((p) => String(seenDate(p) || "").slice(0, 10) === d0).length; });
-  return {
-    c, opps, cats, deals, last7, prev7, days,
-    low: opps.reduce((a, p) => a + (p.low || 0), 0), high: opps.reduce((a, p) => a + (p.high || 0), 0),
-    expected: opps.reduce((a, p) => a + expectedOf(p), 0) + deals.reduce((a, d) => a + expectedDeal(d), 0),
-    logos: S.logos.filter((l) => l.country === c && l.qualifies).length,
-    leader: opps.filter((p) => p.tier === "leader").length,
-  };
+  return { c, open, demand, trig, cats, deals, last7, days,
+    expected: demand.reduce((a, p) => a + expectedOf(p), 0) + deals.reduce((a, d) => a + expectedDeal(d), 0),
+    dealValue: deals.reduce((a, d) => a + (d.valueUsd || 0), 0) };
 }
 function spark(days) {
   const max = Math.max(1, ...days), w = 4, gap = 2;
-  return `<svg viewBox="0 0 ${days.length * (w + gap)} 28" width="100%" height="28" preserveAspectRatio="none" role="img" aria-label="Opportunities per day, last 30 days">${days.map((v, i) => `<rect x="${i * (w + gap)}" y="${28 - Math.max(v ? 3 : 1, (v / max) * 26)}" width="${w}" height="${Math.max(v ? 3 : 1, (v / max) * 26)}" rx="1" fill="${v ? "var(--sea)" : "var(--line)"}"/>`).join("")}</svg>`;
+  return `<svg viewBox="0 0 ${days.length * (w + gap)} 28" width="100%" height="28" preserveAspectRatio="none" role="img" aria-label="Signals per day, last 30 days">${days.map((v, i) => `<rect x="${i * (w + gap)}" y="${28 - Math.max(v ? 3 : 1, (v / max) * 26)}" width="${w}" height="${Math.max(v ? 3 : 1, (v / max) * 26)}" rx="1" fill="${v ? "var(--sea)" : "var(--line)"}"/>`).join("")}</svg>`;
 }
-function screenNote(m) {
-  const s = m.screened || {}, out = (s.no_org || 0) + (s.generic_org || 0) + (s.investor || 0) + (s.too_small || 0) + (s.no_offer || 0) + (s.advertorial || 0) + (s.not_cx || 0) + (s.not_business || 0);
-  return out ? ` Only named buyers we can sell to are counted: ${out} news items without a buyer (market news, governments in general, investors, small funding rounds, promotional pieces, non-CX contracts, crime and conflict news) were left out and feed Trends instead.` : "";
+/* The few things a rep should do this week, in order: open tenders by deadline, confirmed needs, renewals coming up, best triggers. */
+function actionsThisWeek() {
+  const open = S.plays.filter((p) => isOpen(p) && MARKETS.includes(p.country));
+  const tenders = open.filter((p) => p.evidence === "demand" && p.deadline).sort((a, b) => a.deadline.localeCompare(b.deadline));
+  const demand = open.filter((p) => isDemand(p) && !p.deadline).sort((a, b) => b.total - a.total);
+  const renew = open.filter((p) => p.evidenceKind === "renewal" || p.evidenceKind === "tender_recent").sort((a, b) => String(a.followUp || "9").localeCompare(String(b.followUp || "9")));
+  const trig = open.filter((p) => !isDemand(p) && !isTender(p)).sort((a, b) => b.total - a.total);
+  const out = [];
+  for (const p of tenders) out.push({ p, tone: "bad", verb: L(`Bid: closes ${fmtDate(p.deadline)}`, `قدّم عرضاً: يغلق ${fmtDate(p.deadline)}`) });
+  for (const p of demand) out.push({ p, tone: "good", verb: L("Live demand — call this week", "طلب قائم — اتصل هذا الأسبوع") });
+  for (const p of renew.slice(0, 3)) out.push({ p, tone: "warn", verb: p.evidenceKind === "renewal" ? L(`Renewal ~${fmtDate(p.followUp)} — get in early`, `تجديد قرابة ${fmtDate(p.followUp)} — تواصل مبكراً`) : L("Just tendered — find out who won", "طُرحت مؤخراً — اعرف الفائز") });
+  for (const p of trig.slice(0, Math.max(0, 6 - out.length))) out.push({ p, tone: "mute", verb: L("Trigger — qualify the need", "مؤشر — تحقق من الحاجة") });
+  return out.slice(0, 8);
 }
 function viewMarkets() {
   const st = MARKETS.map(marketStats);
-  const maxCell = Math.max(1, ...st.flatMap((s) => Object.values(s.cats)));
   const maxExp = Math.max(1, ...st.map((s) => s.expected));
   const card = (s) => {
-    const trend = s.last7 - s.prev7, topCat = CATS.slice().sort((a, b) => s.cats[b.k] - s.cats[a.k])[0];
-    const top = s.opps.slice().sort((a, b) => b.total - a.total).slice(0, 3);
+    const top = [...s.demand.sort((a, b) => b.total - a.total), ...s.trig.sort((a, b) => b.total - a.total)].slice(0, 3);
     return `<article class="panel mcard">
-      <header><span class="mk">${esc(s.c)}</span><h2>${esc(L(...MK[s.c]))}</h2><span class="pill ${trend > 0 ? "good" : trend < 0 ? "bad" : "mute"}" title="${esc(L("New opportunities, last 7 days vs the 7 before", "الفرص الجديدة خلال آخر 7 أيام مقارنة بالأسبوع السابق"))}">${trend > 0 ? "▲" : trend < 0 ? "▼" : "■"} ${s.last7} ${esc(L("this week", "هذا الأسبوع"))}</span></header>
-      <div class="mbig"><div><div class="num big2">${s.opps.length}</div><div class="label">${esc(L("Open opportunities", "فرص مفتوحة"))}</div></div>
-        <div><div class="num big2" style="color:var(--brass)">${money(s.expected)}</div><div class="label">${esc(L("Expected pipeline", "خط المبيعات المتوقع"))}</div></div></div>
+      <header><span class="mk">${esc(s.c)}</span><h2>${esc(L(...MK[s.c]))}</h2><span class="pill mute" title="${esc(L("New items in the last 7 days", "عناصر جديدة خلال آخر 7 أيام"))}">${s.last7} ${esc(L("new this week", "جديد هذا الأسبوع"))}</span></header>
+      <div class="mbig3"><div><div class="num big2" style="color:${s.demand.length ? "var(--good)" : "var(--ink-3)"}">${s.demand.length}</div><div class="label">${esc(L("Live demand", "طلب قائم"))}</div></div>
+        <div><div class="num big2">${s.trig.length}</div><div class="label">${esc(L("Triggers to work", "مؤشرات للعمل"))}</div></div>
+        <div><div class="num big2" style="color:var(--brass)">${money(s.expected)}</div><div class="label">${esc(L("Expected pipeline", "المتوقع"))}</div></div></div>
       <div class="mbar" aria-hidden="true"><i style="width:${Math.round(s.expected / maxExp * 100)}%"></i></div>
-      <dl class="mfacts"><div><dt>${esc(L("Value range", "نطاق القيمة"))}</dt><dd class="num">${money(s.low)}–${money(s.high).replace(/^\w+ /, "")}</dd></div>
-        <div><dt>${esc(L("Qualifying logos", "جهات مؤهلة"))}</dt><dd class="num">${s.logos}</dd></div>
-        <div><dt>${esc(L("Leader-grade", "مستوى القيادة"))}</dt><dd class="num">${s.leader}</dd></div>
-        <div><dt>${esc(L("Deals in pipeline", "صفقات قائمة"))}</dt><dd class="num">${s.deals.length}</dd></div></dl>
-      <div><div class="label">${esc(L("Opportunities per day · last 30 days", "الفرص يومياً · آخر 30 يوماً"))}</div>${spark(s.days)}</div>
-      ${s.opps.length ? `<div><div class="label">${esc(L("Strongest demand", "أقوى طلب"))}: <span style="color:${CAT_COLOR[topCat.k]}">${esc(L(topCat.en, topCat.ar))}</span></div>
-        <ul class="mtop">${top.map((p) => `<li><button class="linkbtn" data-goopp="${esc(p.id)}" data-gocountry="${esc(s.c)}"><span class="num">${p.total}</span> <span dir="auto">${esc(p.org || p.title)}</span></button></li>`).join("")}</ul></div>` : `<p class="small" style="color:var(--ink-3)">${esc(L("No open opportunities in this sweep yet.", "لا توجد فرص مفتوحة في هذا المسح بعد."))}</p>`}
-      <button class="btn" data-gocountry="${esc(s.c)}">${esc(L("See opportunities →", "عرض الفرص ←"))}</button></article>`;
+      <div class="small" style="color:var(--ink-3)">${esc(L(`${s.deals.length} deals in progress · ${money(s.dealValue)}`, `${s.deals.length} صفقات قائمة · ${money(s.dealValue)}`))}</div>
+      <div><div class="label">${esc(L("Signals per day · last 30 days", "المؤشرات يومياً · آخر 30 يوماً"))}</div>${spark(s.days)}</div>
+      ${top.length ? `<ul class="mtop">${top.map((p) => `<li><button class="linkbtn" data-goopp="${esc(p.id)}" data-gocountry="${esc(s.c)}" data-goev="${isDemand(p) ? "demand" : "trigger"}"><span class="evdot ${isDemand(p) ? "d" : "t"}"></span><span dir="auto">${esc(p.org || p.title)}</span></button></li>`).join("")}</ul>` : `<p class="small" style="color:var(--ink-3)">${esc(L("Nothing qualifying in this market yet.", "لا شيء مؤهل في هذا السوق بعد."))}</p>`}
+      <button class="btn" data-gocountry="${esc(s.c)}">${esc(L("Open this market →", "افتح هذا السوق ←"))}</button></article>`;
   };
   const head = CATS.map((c) => `<th scope="col" style="color:${CAT_COLOR[c.k]}">${esc(L(c.en, c.ar))}</th>`).join("");
-  const rows = st.map((s) => `<tr><th scope="row">${esc(L(...MK[s.c]))}</th>${CATS.map((c) => { const v = s.cats[c.k]; return `<td><button class="heat" data-gocountry="${esc(s.c)}" data-gocat="${c.k}" style="--a:${(v / maxCell).toFixed(2)};--c:${CAT_COLOR[c.k]}" aria-label="${esc(`${L(...MK[s.c])} · ${L(c.en, c.ar)}: ${v}`)}">${v}</button></td>`; }).join("")}</tr>`).join("");
+  const maxCell = Math.max(1, ...st.flatMap((s) => Object.values(s.cats).map((v) => v.d * 3 + v.t)));
+  const rows = st.map((s) => `<tr><th scope="row">${esc(L(...MK[s.c]))}</th>${CATS.map((c) => { const v = s.cats[c.k]; return `<td><button class="heat" data-gocountry="${esc(s.c)}" data-gocat="${c.k}" style="--a:${((v.d * 3 + v.t) / maxCell).toFixed(2)};--c:${CAT_COLOR[c.k]}" aria-label="${esc(`${L(...MK[s.c])} · ${L(c.en, c.ar)}: ${v.d} demand, ${v.t} triggers`)}"><b>${v.d}</b><small>${v.t ? ` +${v.t}` : ""}</small></button></td>`; }).join("")}</tr>`).join("");
+  const acts = actionsThisWeek();
   const m = S.meta || {};
-  return `<div class="pagehead"><div><div class="label">Meridian · ${esc(fmtDate(m.date))}</div><h1>${esc(L("How our four markets are moving", "كيف تتحرك أسواقنا الأربعة"))}</h1>
-      <p>${esc(L(`Open opportunities from ${m.articles ?? "—"} public articles across ${m.sources ?? "—"} sources. Expected pipeline = opportunity value × likelihood, plus deals already in the pipeline.${screenNote(m)}`, `الفرص المفتوحة من ${m.articles ?? "—"} خبراً عاماً عبر ${m.sources ?? "—"} مصدراً. خط المبيعات المتوقع = قيمة الفرصة × الاحتمالية، إضافة إلى الصفقات القائمة.`))}</p></div></div>
+  return `<div class="pagehead"><div><div class="label">Meridian · ${esc(fmtDate(m.date))}</div><h1>${esc(L("Where we can win revenue", "أين يمكننا تحقيق الإيرادات"))}</h1>
+      <p>${esc(L(`Live demand = public evidence they are buying (open tender, customer-service hiring, a stated plan, a mandate). Triggers = reasons to reach out, with no pipeline value until you confirm a need. From ${m.articles ?? "—"} articles and ${m.tenders ?? 0} public tenders.`, `الطلب القائم = دليل علني على الشراء (مناقصة مفتوحة، توظيف في خدمة العملاء، خطة معلنة، إلزام تنظيمي). المؤشرات = أسباب للتواصل بلا قيمة في خط المبيعات حتى تتأكد الحاجة. من ${m.articles ?? "—"} خبراً و${m.tenders ?? 0} مناقصة عامة.`))}</p></div></div>
+    <section class="panel todo"><div class="row" style="justify-content:space-between"><h2>${esc(L("Do this week", "مهام هذا الأسبوع"))}</h2><a class="linkbtn" href="#opportunities">${esc(L("All opportunities →", "كل الفرص ←"))}</a></div>
+      ${acts.length ? `<ol>${acts.map((x) => `<li><button class="linkbtn" data-goopp="${esc(x.p.id)}" data-gocountry="${esc(x.p.country)}" data-goev="${isDemand(x.p) ? "demand" : "trigger"}"><span class="pill ${x.tone}">${esc(x.verb)}</span> <b dir="auto">${esc(x.p.org || x.p.title)}</b> <span class="small" style="color:var(--ink-3)">${esc(L(...MK[x.p.country]))}</span></button></li>`).join("")}</ol>` : `<p class="small">${esc(L("Nothing to action yet.", "لا مهام بعد."))}</p>`}</section>
     <div class="mgrid">${st.map(card).join("")}</div>
-    <section class="panel" style="padding:18px;margin-top:16px"><div class="row" style="justify-content:space-between"><h2 style="font-size:17px">${esc(L("Where the demand is — by service line", "أين يكمن الطلب — حسب خط الخدمة"))}</h2><span class="small" style="color:var(--ink-3)">${esc(L("Click a cell to open those opportunities", "اضغط على خانة لعرض الفرص"))}</span></div>
+    <section class="panel" style="padding:18px;margin-top:16px"><div class="row" style="justify-content:space-between"><h2 style="font-size:17px">${esc(L("Demand by service line", "الطلب حسب خط الخدمة"))}</h2><span class="small" style="color:var(--ink-3)">${esc(L("Bold = live demand · +n = triggers. Click to open.", "الرقم العريض = طلب قائم · +n = مؤشرات. اضغط للفتح."))}</span></div>
       <div style="overflow-x:auto"><table class="heatmap"><thead><tr><th></th>${head}</tr></thead><tbody>${rows}</tbody></table></div></section>
-    <p class="foot">${esc(L("Coverage note: most sources today are UAE-based; Egypt, KSA and Jordan have fewer feeds, so their counts are lower bounds. Add sources in Meridian Admin to deepen them.", "ملاحظة التغطية: معظم المصادر الحالية إماراتية، ومصادر مصر والسعودية والأردن أقل، لذا أرقامها حد أدنى. أضف مصادر من إدارة Meridian لتعميقها."))}</p>`;
+    <p class="foot">${esc(L("Sources: public news in English and Arabic, and the public tender list of Jordan's e-procurement portal. UAE, KSA and Egypt tender portals are not read (robots.txt, bot protection or unreachable); tenders there arrive through news.", "المصادر: أخبار عامة بالعربية والإنجليزية، وقائمة المناقصات العامة في بوابة المشتريات الإلكترونية الأردنية. لا تُقرأ بوابات المناقصات في الإمارات والسعودية ومصر (قيود robots أو حماية أو تعذر الوصول)؛ وتصل مناقصاتها عبر الأخبار."))}</p>`;
 }
 
 /* ---------- OPPORTUNITIES ---------- */
@@ -815,27 +840,32 @@ const contactsFor = (p) => S.contacts.filter((c) => c.org && p.org && c.org.toLo
 function oppList() {
   const q = (S.osearch || "").toLowerCase();
   return S.plays.filter((p) => (S.oshow === "all" ? playStatus(p) !== "dismissed" : isOpen(p))
+    && (S.oev === "trigger" ? !isDemand(p) : isDemand(p))
     && (S.ocountry === "ALL" || p.country === S.ocountry) && (S.ocat === "ALL" || catsOf(p).some((c) => c.k === S.ocat))
     && (!q || `${p.title} ${p.org || ""}`.toLowerCase().includes(q)))
-    .sort((a, b) => S.osort === "new" ? String(seenDate(b)).localeCompare(String(seenDate(a))) : S.osort === "value" ? mid(b) - mid(a) : b.total - a.total);
+    .sort((a, b) => (S.osort === "score" || !S.osort) && dueOf(a) !== dueOf(b) && (a.deadline || b.deadline) ? String(a.deadline || "9").localeCompare(String(b.deadline || "9")) : S.osort === "new" ? String(seenDate(b)).localeCompare(String(seenDate(a))) : S.osort === "value" ? mid(b) - mid(a) : b.total - a.total);
 }
 function viewOpps() {
   const list = oppList();
   if (!S.osel || !list.some((p) => p.id === S.osel)) S.osel = list[0]?.id || null;
-  const cc = ["ALL", ...MARKETS].map((c) => { const n = S.plays.filter((p) => isOpen(p) && (c === "ALL" || p.country === c)).length; return `<button class="chipbtn" data-ocountry="${c}" aria-pressed="${S.ocountry === c}">${esc(c === "ALL" ? L("All markets", "كل الأسواق") : L(...MK[c]))} <span class="num" style="opacity:.6">${n}</span></button>`; }).join("");
+  const cc = ["ALL", ...MARKETS].map((c) => { const n = S.plays.filter((p) => isOpen(p) && (S.oev === "trigger" ? !isDemand(p) : isDemand(p)) && (c === "ALL" || p.country === c)).length; return `<button class="chipbtn" data-ocountry="${c}" aria-pressed="${S.ocountry === c}">${esc(c === "ALL" ? L("All markets", "كل الأسواق") : L(...MK[c]))} <span class="num" style="opacity:.6">${n}</span></button>`; }).join("");
   const kc = [{ k: "ALL", en: "All services", ar: "كل الخدمات" }, ...CATS].map((c) => `<button class="chipbtn cat" data-ocat="${c.k}" aria-pressed="${S.ocat === c.k}" style="${c.k !== "ALL" ? `--cc:${CAT_COLOR[c.k]}` : ""}">${esc(L(c.en, c.ar))}</button>`).join("");
   const rows = list.map((p) => {
     const cs = catsOf(p), n = (p.people || []).length + contactsFor(p).length;
     return `<button class="orow ${S.osel === p.id ? "sel" : ""}" data-osel="${esc(p.id)}"><span class="sc ${p.tier}">${p.total}</span>
       <span style="min-width:0"><b dir="auto">${esc(p.org || p.title)}</b><span class="t2" dir="auto">${esc(p.title)}</span>
-      <span class="dots">${cs.map((c) => `<i style="background:${CAT_COLOR[c.k]}" title="${esc(L(CAT[c.k].en, CAT[c.k].ar))}"></i>`).join("")}<span>${esc(L(...(MK[p.country] || COUNTRY[p.country] || [p.country])))} · ${money(mid(p))}${n ? ` · 👤 ${n}` : ""}${playStatus(p) === "accepted" ? " · ✓" : ""}</span></span></span></button>`;
+      <span class="dots">${cs.map((c) => `<i style="background:${CAT_COLOR[c.k]}" title="${esc(L(CAT[c.k].en, CAT[c.k].ar))}"></i>`).join("")}<span>${esc(L(...(MK[p.country] || COUNTRY[p.country] || [p.country])))} · ${isDemand(p) ? money(mid(p)) : esc(L("no value yet", "بلا قيمة بعد"))}${p.deadline ? ` · ⏳ ${esc(fmtDate(p.deadline))}` : p.followUp ? ` · ↻ ${esc(fmtDate(p.followUp))}` : ""}${n ? ` · 👤 ${n}` : ""}${playStatus(p) === "accepted" ? " · ✓" : ""}</span></span></span></button>`;
   }).join("");
-  return `<div class="pagehead"><div><h1>${esc(L("Open opportunities", "الفرص المفتوحة"))}</h1><p>${esc(L(`${list.length} shown · filter by market and service line`, `${list.length} معروضة · صفِّ حسب السوق وخط الخدمة`))}</p></div>
-      <div class="seg"><button data-oshow="open" aria-pressed="${S.oshow !== "all"}">${esc(L("Open", "المفتوحة"))}</button><button data-oshow="all" aria-pressed="${S.oshow === "all"}">${esc(L("Incl. in pipeline", "مع القائمة"))}</button></div></div>
+  const nD = S.plays.filter((p) => isOpen(p) && isDemand(p)).length, nT = S.plays.filter((p) => isOpen(p) && !isDemand(p)).length;
+  const empty = S.oev === "demand" && !list.length
+    ? `<div class="empty"><p><b>${esc(L("No live demand matches right now.", "لا يوجد طلب قائم مطابق حالياً."))}</b></p><p>${esc(L("That is normal: real buying signals are rare. Work the triggers below — when a conversation confirms a need, mark it and it moves here with pipeline value.", "هذا طبيعي: مؤشرات الشراء الحقيقية نادرة. اعمل على المؤشرات — وعندما يؤكد حديثٌ الحاجة، علّمها لتنتقل إلى هنا بقيمة في خط المبيعات."))}</p><button class="btn primary" data-oev="trigger">${esc(L(`Work ${nT} account triggers →`, `اعمل على ${nT} مؤشراً ←`))}</button></div>`
+    : `<div class="empty">${esc(L("Nothing matches these filters.", "لا شيء مطابق."))}</div>`;
+  return `<div class="pagehead"><div><h1>${esc(L("Opportunities", "الفرص"))}</h1><p>${esc(S.oev === "trigger" ? L("Account triggers: reasons to reach out. No pipeline value until you confirm a need.", "مؤشرات الحساب: أسباب للتواصل. بلا قيمة حتى تتأكد الحاجة.") : L("Live demand: public evidence they are buying now. Counted in the pipeline.", "الطلب القائم: دليل علني على الشراء الآن. يُحتسب في خط المبيعات."))}</p></div>
+      <div class="seg evseg"><button data-oev="demand" aria-pressed="${S.oev !== "trigger"}"><span class="evdot d"></span>${esc(L("Live demand", "طلب قائم"))} <b class="num">${nD}</b></button><button data-oev="trigger" aria-pressed="${S.oev === "trigger"}"><span class="evdot t"></span>${esc(L("Account triggers", "مؤشرات الحساب"))} <b class="num">${nT}</b></button></div></div></div>
     <div class="fbar">${cc}</div><div class="fbar">${kc}<input type="search" id="osearch" placeholder="${esc(L("Search company or news", "ابحث عن جهة أو خبر"))}" value="${esc(S.osearch || "")}" aria-label="Search">
       <select id="osort" aria-label="Sort"><option value="score" ${S.osort !== "new" && S.osort !== "value" ? "selected" : ""}>${esc(L("Sort: score", "ترتيب: التقييم"))}</option><option value="new" ${S.osort === "new" ? "selected" : ""}>${esc(L("Sort: newest", "ترتيب: الأحدث"))}</option><option value="value" ${S.osort === "value" ? "selected" : ""}>${esc(L("Sort: value", "ترتيب: القيمة"))}</option></select></div>
-    <div class="olayout"><div class="panel olist">${rows || `<div class="empty">${esc(L("No opportunities match these filters.", "لا توجد فرص مطابقة."))}</div>`}</div>
-      <section class="panel" aria-live="polite">${oppDetail(S.plays.find((p) => p.id === S.osel))}</section></div>`;
+    <div class="olayout"><div class="panel olist">${rows || empty}</div>
+      <section class="panel" aria-live="polite">${list.length ? oppDetail(S.plays.find((p) => p.id === S.osel)) : `<div class="empty">—</div>`}</section></div>`;
 }
 function oppDetail(p) {
   if (!p) return `<div class="empty">—</div>`;
@@ -858,11 +888,14 @@ function oppDetail(p) {
   return `<article class="card">
     <div class="row"><span class="pill ${p.tier}">${esc(t(p.tier))} · ${p.total}</span><span class="pill mute">${esc(L(...(MK[p.country] || COUNTRY[p.country] || [p.country])))}</span><span class="pill mute">${esc(L(...(TYPES[p.type] || [p.type])))}</span><span class="pill mute">${esc(fmtDate(seenDate(p)))}</span></div>
     <div><div class="label">${esc(p.org || L("Organisation not named", "الجهة غير محددة"))}</div><h2 dir="auto">${esc(p.title)}</h2></div>
+    <div class="evbanner ${isDemand(p) ? "d" : "t"}"><b>${esc(isDemand(p) ? (p.evidence === "demand" ? L("Live demand", "طلب قائم") : L("Need confirmed by our team", "حاجة أكدها فريقنا")) : L("Account trigger", "مؤشر على الحساب"))}</b> — ${esc(S.playState[p.id]?.promoted && p.evidence !== "demand" ? (S.playState[p.id].promotedNote || L("A conversation confirmed a need.", "أكد حديثٌ وجود حاجة.")) : L(p.evidenceWhy?.en || "", p.evidenceWhy?.ar))}${p.deadline ? ` <span class="pill bad">⏳ ${esc(L("Bids close", "آخر موعد"))} ${esc(fmtDate(p.deadline))}</span>` : ""}${p.followUp ? ` <span class="pill warn">↻ ${esc(fmtDate(p.followUp))}</span>` : ""}
+      ${!isDemand(p) ? `<form class="promote" id="promoteForm"><input id="promoteNote" maxlength="160" placeholder="${esc(L("What did they confirm? e.g. 'COO wants 40 Arabic agents by Q2'", "ماذا أكدوا؟ مثال: 'يريد مدير العمليات 40 موظفاً بحلول الربع الثاني'"))}" aria-label="Confirmed need"><button class="btn primary sm">${esc(L("Need confirmed → Live demand", "تأكدت الحاجة ← طلب قائم"))}</button></form>` : S.playState[p.id]?.promoted && p.evidence !== "demand" ? `<button class="btn sm" data-oact="unpromote">${esc(L("Undo", "تراجع"))}</button>` : ""}</div>
     <ul class="why">${why}</ul>
     ${(p.related || []).length ? `<div><div class="label">${esc(L("More news on this logo", "أخبار أخرى عن هذه الجهة"))}</div><ul class="upd" style="margin-top:4px">${p.related.map((r) => { const u = safeUrl(r.url); return `<li><time>${esc(fmtDate(r.date).replace(/ \d{4}$/, ""))}</time><span dir="auto">${u ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(r.title)}</a>` : esc(r.title)}</span></li>`; }).join("")}</ul></div>` : ""}
     <div><div class="label">${esc(L("What we can sell here", "ما يمكننا بيعه هنا"))}</div><div class="svcs">${svc}</div></div>
     <div class="row" style="gap:18px"><div><div class="label">${esc(L("Indicative value", "القيمة التقديرية"))}</div><div class="value">${money(p.low)} – ${money(p.high).replace(/^\w+ /, "")}</div></div>
-      <div><div class="label">${esc(L("Expected (weighted)", "المتوقع (مرجّح)"))}</div><div class="value" style="color:var(--brass)">${money(expectedOf(p))}</div></div></div>
+      <div><div class="label">${esc(L("Expected (weighted)", "المتوقع (مرجّح)"))}</div><div class="value" style="color:var(--brass)">${isDemand(p) ? money(expectedOf(p)) + ` <small class="num" style="color:var(--ink-3)">${likeOf(p)}%</small>` : "—"}</div></div></div>
+    ${!isDemand(p) ? `<p class="small" style="margin:-6px 0 0;color:var(--ink-3)">${esc(L("Not counted in the pipeline until a need is confirmed.", "لا تُحتسب في خط المبيعات حتى تتأكد الحاجة."))}</p>` : ""}
     <section class="pocs"><h3>${esc(L("Points of contact", "جهات الاتصال"))}</h3>
       <div class="label">${esc(L("Named in the news", "وردت أسماؤهم في الأخبار"))}</div><ul class="poclist">${named || `<li class="small" style="color:var(--ink-3)">${esc(L("No one named in the source articles yet.", "لم تُذكر أسماء في المصادر بعد."))}</li>`}</ul>
       <div class="label">${esc(L("Roles we should reach", "أدوار ينبغي الوصول إليها"))}</div><ul class="poclist">${roles}</ul>
@@ -886,6 +919,38 @@ function emailTemplate(p, cat, r, lang) {
   const gov = p.sector === "government";
   const o = S.offers[catsOf(p).find((c) => c.k === cat)?.offer || CAT[cat].def] || {};
   const news = p.title;
+  if (isTender(p)) {
+    const ref = p.tenderRef, open = !!p.deadline, renew = p.evidenceKind === "renewal";
+    if (lang === "ar") {
+      const who = r.name || ROLE_AR[r.title] || r.title || "[الاسم]";
+      const body = open ? `اطلعنا على المناقصة رقم ${ref}: «${news}»، ونعتزم المشاركة فيها. نود التأكد من أننا فهمنا نطاق العمل وتوقعاتكم بدقة قبل الموعد النهائي (${fmtDate(p.deadline)})، وهل يتاح اجتماع توضيحي أو قناة للاستفسارات؟` : renew ? `لاحظنا أن «${news}» طُرحت سابقاً (المرجع ${ref}) ومن المتوقع أن يُعاد طرحها قريباً. يسعدنا أن نشارككم تجارب كونسنتريكس في خدمات مراكز الاتصال وتجربة المتعاملين قبل إعداد كراسة الشروط القادمة.` : `اطلعنا على المناقصة رقم ${ref}: «${news}». يسعدنا التعرف على أولوياتكم في المرحلة القادمة وما إذا كانت هناك أعمال مكملة يمكن لكونسنتريكس دعمها.`;
+      return `الموضوع: ${org} — ${open ? "المناقصة " + ref : o.ar || CAT[cat].ar}
+
+سعادة ${who} المحترم،
+تحية طيبة وبعد،
+
+${body}
+
+${o.pitch_ar || ""}
+
+وتفضلوا بقبول فائق الاحترام والتقدير،
+[اسمك]
+كونسنتريكس`;
+    }
+    const who = r.name || (r.title ? `[Name], ${r.title}` : "[Name]");
+    const body = open ? `We have reviewed tender ${ref} — “${news}” — and intend to bid. Before the ${fmtDate(p.deadline)} deadline we would like to confirm we have understood the scope and your expectations correctly. Is there a clarification meeting or a channel for questions?` : renew ? `We noted that “${news}” was tendered under reference ${ref} and is likely to be re-tendered soon. We would value a short conversation before the next terms of reference are written, to share what has worked for similar organisations.` : `We followed tender ${ref} — “${news}”. We would welcome a conversation about your priorities for the next phase and whether there is follow-on work Concentrix could support.`;
+    return `Subject: ${org} — ${open ? "Tender " + ref : o.en || CAT[cat].en}
+
+Dear ${who},
+
+${body}
+
+${o.pitch_en || ""}
+
+Kind regards,
+[Your name]
+Concentrix`;
+  }
   if (lang === "ar") {
     const who = r.name ? `${gov ? "سعادة " : ""}${r.name}` : `${gov ? "سعادة " : ""}${ROLE_AR[r.title] || r.title || "[الاسم]"}`;
     const angle = { cs: "رفع جاهزية خدمة المتعاملين وقدرتها على الاستيعاب مع الحفاظ على مستويات الخدمة", auto: "توظيف الذكاء الاصطناعي في خدمة المتعاملين بشكل مسؤول وسريع الأثر", app: "تطوير التطبيق والقنوات الرقمية بحيث تصبح الخدمة الذاتية أسهل وأسرع", consult: "وضع خارطة طريق واضحة لتجربة المتعاملين ومؤشرات قياس أثرها" }[cat];
@@ -903,7 +968,8 @@ async function oppAct(a) {
       event: p.title.slice(0, 200), nextStep: "First outreach (draft on the opportunity)", nextDate: addDays(3), closeDate: oppCloseDate(p), history0: "Created from opportunity: " + p.title.slice(0, 120) });
     await savePlayState(p.id, { status: "accepted", dealId: id, by: S.me?.id || null, at: new Date().toISOString() });
     toast("✓ " + L("Added to pipeline", "أضيفت إلى خط المبيعات"));
-  } else if (a === "snooze") await savePlayState(p.id, { status: "snoozed", by: S.me?.id || null, at: new Date().toISOString() });
+  } else if (a === "unpromote") await savePlayState(p.id, { promoted: false, promotedNote: null });
+  else if (a === "snooze") await savePlayState(p.id, { status: "snoozed", by: S.me?.id || null, at: new Date().toISOString() });
   else if (a === "dismiss") await savePlayState(p.id, { status: "dismissed", reason: "not_relevant", by: S.me?.id || null, at: new Date().toISOString() });
 }
 async function saveContact(org) {
@@ -935,7 +1001,7 @@ async function draftOpp(btn) {
 /* ---------- EXPECTED PIPELINE ---------- */
 function viewExpected() {
   const A = assumptions();
-  const opps = S.plays.filter(isOpen).map((p) => ({ kind: "opp", id: p.id, name: p.org || p.title, country: p.country, cats: catsOf(p).map((c) => c.k), value: mid(p), like: A[p.tier] ?? 10, exp: expectedOf(p), q: quarterOfDate(oppCloseDate(p)), status: t(p.tier) }));
+  const opps = S.plays.filter((p) => isOpen(p) && isDemand(p)).map((p) => ({ kind: "opp", id: p.id, ev: "demand", name: p.org || p.title, country: p.country, cats: catsOf(p).map((c) => c.k), value: mid(p), like: likeOf(p), exp: expectedOf(p), q: quarterOfDate(oppCloseDate(p)), status: p.deadline ? L("Open tender", "مناقصة مفتوحة") : L("Live demand", "طلب قائم") }));
   const deals = S.deals.filter((d) => (d.status || "open") === "open").map((d) => { const h = health(d).status, f = h === "at_risk" ? 0.5 : h === "watch" ? 0.8 : 1; return { kind: "deal", id: d.id, name: d.title, country: dealCountry(d), cats: dealCats(d), value: d.valueUsd || 0, like: Math.round(stageOf(d.stage).p * f), exp: expectedDeal(d), q: d.closeDate ? quarterOfDate(d.closeDate) : quarterOfDate(addDays(120)), status: L(stageOf(d.stage).en, stageOf(d.stage).ar) }; });
   const items = [...opps, ...deals].filter((x) => MARKETS.includes(x.country) || x.kind === "deal");
   const total = items.reduce((a, x) => a + x.exp, 0);
@@ -947,18 +1013,18 @@ function viewExpected() {
   const catTot = CATS.map((k) => ({ k, v: items.reduce((a, x) => a + (x.cats.includes(k.k) ? x.exp / x.cats.length : 0), 0) }));
   const top = items.slice().sort((a, b) => b.exp - a.exp).slice(0, 15);
   const kpi = (l, v, s = "") => `<div class="panel kpi"><div class="label">${esc(l)}</div><div class="v">${v}</div><div class="s">${esc(s)}</div></div>`;
-  return `<div class="pagehead"><div><h1>${esc(L("Expected pipeline", "خط المبيعات المتوقع"))}</h1><p>${esc(L("What today's opportunities and our open deals are likely to be worth, by market, service line and quarter.", "القيمة المرجحة للفرص الحالية والصفقات المفتوحة حسب السوق وخط الخدمة والربع."))}</p></div></div>
-    <div class="kpis" style="grid-template-columns:repeat(4,minmax(0,1fr))">${kpi(L("Expected pipeline", "المتوقع"), money(total), `${items.length} ${L("items", "عنصراً")}`)}${kpi(L("From new opportunities", "من الفرص الجديدة"), money(opps.reduce((a, x) => a + x.exp, 0)), `${opps.length}`)}${kpi(L("From deals in progress", "من الصفقات القائمة"), money(deals.reduce((a, x) => a + x.exp, 0)), `${deals.length}`)}${kpi(L("Unweighted value", "القيمة غير المرجحة"), money(items.reduce((a, x) => a + x.value, 0)), L("before likelihood", "قبل الاحتمالية"))}</div>
+  return `<div class="pagehead"><div><h1>${esc(L("Pipeline", "خط المبيعات"))}</h1><p>${esc(L("Expected revenue from live demand and deals in progress, by market, service line and quarter. Then the deal board.", "الإيرادات المتوقعة من الطلب القائم والصفقات الجارية حسب السوق وخط الخدمة والربع، ثم لوحة الصفقات."))}</p></div></div>
+    <div class="kpis" style="grid-template-columns:repeat(4,minmax(0,1fr))">${kpi(L("Expected pipeline", "المتوقع"), money(total), `${items.length} ${L("items", "عنصراً")}`)}${kpi(L("From live demand", "من الطلب القائم"), money(opps.reduce((a, x) => a + x.exp, 0)), `${opps.length}`)}${kpi(L("From deals in progress", "من الصفقات القائمة"), money(deals.reduce((a, x) => a + x.exp, 0)), `${deals.length}`)}${kpi(L("Unweighted value", "القيمة غير المرجحة"), money(items.reduce((a, x) => a + x.value, 0)), L("before likelihood", "قبل الاحتمالية"))}</div>
     <div class="egrid">
       <section class="panel card"><h2 style="font-size:17px">${esc(L("By market and service line", "حسب السوق وخط الخدمة"))}</h2>
         ${byC.map((r) => { const sum = Object.values(r.cats).reduce((a, b) => a + b, 0); return `<div class="hrow"><span>${esc(L(...MK[r.c]))}</span><div class="stack" style="width:${Math.max(2, sum / maxC * 100)}%">${CATS.map((k) => r.cats[k.k] ? `<i style="flex:${r.cats[k.k]};background:${CAT_COLOR[k.k]}" title="${esc(`${L(k.en, k.ar)}: ${money(r.cats[k.k])}`)}"></i>` : "").join("")}</div><span class="num">${money(sum)}</span></div>`; }).join("")}
         <div class="legend2">${CATS.map((k) => `<span><i style="background:${CAT_COLOR[k.k]}"></i>${esc(L(k.en, k.ar))} <b class="num">${money(catTot.find((x) => x.k === k).v)}</b></span>`).join("")}</div></section>
       <section class="panel card"><h2 style="font-size:17px">${esc(L("By expected close quarter", "حسب ربع الإغلاق المتوقع"))}</h2>
         <div class="qbars">${byQ.map((r) => `<div class="qcol"><div class="qstack" style="height:${Math.max(3, (r.opp + r.deal) / maxQ * 160)}px"><i style="flex:${r.deal || 0.0001};background:var(--ink)"></i><i style="flex:${r.opp || 0.0001};background:var(--brass)"></i></div><b class="num">${money(r.opp + r.deal)}</b><span>${esc(r.q)}</span></div>`).join("")}</div>
-        <div class="legend2"><span><i style="background:var(--ink)"></i>${esc(L("Deals in progress", "صفقات قائمة"))}</span><span><i style="background:var(--brass)"></i>${esc(L("New opportunities", "فرص جديدة"))}</span></div></section>
+        <div class="legend2"><span><i style="background:var(--ink)"></i>${esc(L("Deals in progress", "صفقات قائمة"))}</span><span><i style="background:var(--brass)"></i>${esc(L("Live demand", "طلب قائم"))}</span></div></section>
       <section class="panel card"><h2 style="font-size:17px">${esc(L("Assumptions", "الافتراضات"))}</h2>
-        <p class="small" style="margin:0;color:var(--ink-3)">${esc(L("Opportunity likelihood by grade (yours only — saved on this device). Deals use stage probability × health (Watch 0.8, At risk 0.5). Opportunities are expected to close ~5 months after the news.", "احتمالية الفرصة حسب المستوى (خاصة بك على هذا الجهاز). الصفقات: احتمالية المرحلة × الصحة. يُتوقع إغلاق الفرص بعد نحو 5 أشهر من الخبر."))}</p>
-        ${["leader", "team"].map((k) => `<div class="slider"><label for="as_${k}">${esc(t(k))}</label><output class="num">${A[k]}%</output><input type="range" id="as_${k}" data-assume="${k}" min="1" max="60" value="${A[k]}"></div>`).join("")}</section>
+        <p class="small" style="margin:0;color:var(--ink-3)">${esc(L("Only live demand and needs your team confirmed count; account triggers add nothing until confirmed. Likelihoods are yours only (saved on this device). Deals use stage probability × health (Watch 0.8, At risk 0.5).", "احتمالية الفرصة حسب المستوى (خاصة بك على هذا الجهاز). الصفقات: احتمالية المرحلة × الصحة. يُتوقع إغلاق الفرص بعد نحو 5 أشهر من الخبر."))}</p>
+        ${[["demand", L("Live demand (tender, hiring, stated plan)", "طلب قائم (مناقصة، توظيف، خطة معلنة)")], ["promoted", L("Need confirmed by our team", "حاجة أكدها فريقنا")]].map(([k, lab]) => `<div class="slider"><label for="as_${k}">${esc(lab)}</label><output class="num">${A[k]}%</output><input type="range" id="as_${k}" data-assume="${k}" min="1" max="80" value="${A[k]}"></div>`).join("")}</section>
     </div>
     <section class="panel" style="margin-top:16px;padding:16px;overflow-x:auto"><h2 style="font-size:17px;margin-bottom:8px">${esc(L("Largest expected items", "أكبر العناصر المتوقعة"))}</h2>
       <table class="tbl"><thead><tr><th>${esc(L("Name", "الاسم"))}</th><th>${esc(L("Market", "السوق"))}</th><th>${esc(L("Service", "الخدمة"))}</th><th>${esc(L("Status", "الحالة"))}</th><th class="r">${esc(L("Value", "القيمة"))}</th><th class="r">%</th><th class="r">${esc(L("Expected", "المتوقع"))}</th><th>${esc(L("Quarter", "الربع"))}</th></tr></thead>
@@ -1037,7 +1103,7 @@ function viewPipeline() {
     return `<div class="col" data-stage="${s.k}"><h3>${esc(L(s.en, s.ar))} <span>${s.p}% · ${money(sum)}</span></h3>${ds.map(dealCard).join("")}</div>`;
   }).join("");
   const closed = S.deals.filter((d) => d.status && d.status !== "open");
-  return `<div class="row" style="justify-content:space-between;margin-top:18px"><h1 style="font-size:26px">${esc(t("nav_pipeline"))}</h1>
+  return `<div class="row" style="justify-content:space-between;margin-top:18px"><h2 style="font-size:22px">${esc(L("Deals", "الصفقات"))}</h2>
      <div class="row"><button class="btn" id="csvBtn">${esc(t("dlCsv"))}</button><button class="btn primary" id="newDeal">+ ${esc(t("newDeal"))}</button></div></div>
     <div class="kpis">${kpi(t("k_open"), money(f.pipe), f.open.length + " deals")}${kpi(t("k_weighted"), money(f.weighted))}
       ${kpi(t("k_real") + " · " + quarter(), money(f.real), pct != null ? pct + "% of target" : "Health-adjusted", pct == null ? "" : pct >= 100 ? "good" : pct >= 80 ? "warn" : "bad")}
@@ -1234,9 +1300,10 @@ function bind() {
   m.querySelectorAll("[data-openplay]").forEach((b) => (b.onclick = () => { S.sel = b.dataset.openplay; S.filter = "all"; location.hash = "radar"; }));
   m.querySelectorAll("[data-addlogo]").forEach((b) => (b.onclick = () => addLogoDeal(b.dataset.addlogo)));
   m.querySelectorAll("[data-opendeal2]").forEach((b) => (b.onclick = () => { location.hash = "pipeline"; setTimeout(() => openDeal(b.dataset.opendeal2), 50); }));
-  m.querySelectorAll("[data-gocountry]").forEach((b) => (b.onclick = () => { S.ocountry = b.dataset.gocountry; S.ocat = b.dataset.gocat || "ALL"; if (b.dataset.goopp) S.osel = b.dataset.goopp; S.oshow = "open"; location.hash = "opportunities"; render(); }));
+  m.querySelectorAll("[data-gocountry]").forEach((b) => (b.onclick = () => { S.ocountry = b.dataset.gocountry; S.ocat = b.dataset.gocat || "ALL"; if (b.dataset.goopp) S.osel = b.dataset.goopp; if (b.dataset.goev) S.oev = b.dataset.goev; S.oshow = "open"; location.hash = "opportunities"; render(); }));
   m.querySelectorAll("[data-ocountry]").forEach((b) => (b.onclick = () => { S.ocountry = b.dataset.ocountry; render(); }));
   m.querySelectorAll("[data-ocat]").forEach((b) => (b.onclick = () => { S.ocat = b.dataset.ocat; render(); }));
+  m.querySelectorAll("[data-oev]").forEach((b) => (b.onclick = () => { S.oev = b.dataset.oev; S.osel = null; render(); }));
   m.querySelectorAll("[data-oshow]").forEach((b) => (b.onclick = () => { S.oshow = b.dataset.oshow; render(); }));
   m.querySelectorAll("[data-osel]").forEach((b) => (b.onclick = () => { S.osel = b.dataset.osel; S.oto = "r0"; S.ocatEmail = null; render(); if (innerWidth < 980) $(".olayout .card")?.scrollIntoView({ behavior: "smooth" }); }));
   const os = $("#osearch"); if (os) os.oninput = () => { S.osearch = os.value; const pos = os.selectionStart; render(); const n = $("#osearch"); n.focus(); n.setSelectionRange(pos, pos); };
@@ -1247,10 +1314,11 @@ function bind() {
   m.querySelectorAll("[data-oact]").forEach((b) => (b.onclick = () => oppAct(b.dataset.oact)));
   m.querySelectorAll("[data-delcontact]").forEach((b) => { let armed = false; b.onclick = () => { if (!armed) { armed = true; b.textContent = L("Delete?", "حذف؟"); return; } delContact(b.dataset.delcontact); }; });
   m.querySelectorAll("[data-copytext]").forEach((b) => (b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.copytext); toast(t("copied")); } catch {} }));
+  const pf = $("#promoteForm"); if (pf) pf.onsubmit = async (e) => { e.preventDefault(); const p = S.plays.find((x) => x.id === S.osel); if (!p) return; await savePlayState(p.id, { promoted: true, promotedNote: $("#promoteNote").value.trim() || null, promotedBy: S.me?.id || null, promotedAt: new Date().toISOString() }); S.oev = "demand"; toast(L("Moved to live demand", "نُقلت إلى الطلب القائم")); render(); };
   const cf = $("#cform"); if (cf) cf.onsubmit = (e) => { e.preventDefault(); const p = S.plays.find((x) => x.id === S.osel); if (p) saveContact(p.org || p.title); };
   const oc = $("#oCopy"); if (oc) oc.onclick = async () => { try { await navigator.clipboard.writeText($("#oText").textContent); toast(t("copied")); } catch { const r = document.createRange(); r.selectNodeContents($("#oText")); getSelection().removeAllRanges(); getSelection().addRange(r); } };
   const od = $("#oDraft"); if (od) od.onclick = () => draftOpp(od);
-  m.querySelectorAll("[data-assume]").forEach((inp) => (inp.onchange = () => { const a = assumptions(); a[inp.dataset.assume] = Number(inp.value); keep("mer_assume", JSON.stringify(a)); render(); }));
+  m.querySelectorAll("[data-assume]").forEach((inp) => (inp.onchange = () => { const a = assumptions(); a[inp.dataset.assume] = Number(inp.value); keep("mer_assume2", JSON.stringify(a)); render(); }));
   const nd = $("#newDeal"); if (nd) nd.onclick = newDealDrawer;
   const tf = $("#targetForm"); if (tf) tf.onsubmit = (e) => { e.preventDefault(); const v = parseFloat(String($("#targetIn").value).replace(/[^\d.]/g, "")); if (!isNaN(v) && v > 0) saveSettings({ targetUsd: v / FX[S.cur], quarter: quarter() }); };
   const csv = $("#csvBtn"); if (csv) { if (!S.downloads) csv.hidden = true; else csv.onclick = exportCsv; }
@@ -1337,7 +1405,7 @@ addEventListener("keydown", (e) => {
   else if (k === "a" && playStatus(S.plays.find((p) => p.id === S.sel) || {}) === "new") act("accept");
   else if (k === "s") act("snooze"); else if (k === "c") copyOut();
 });
-function route() { const h = location.hash.slice(1); S.view = ["markets", "opportunities", "expected", "logos", "radar", "pipeline", "brief", "sizer"].includes(h) ? h : "markets"; document.querySelectorAll(".more").forEach((d) => d.removeAttribute("open")); closeLayer(); render(); scrollTo(0, 0); }
+function route() { const h = location.hash.slice(1); S.view = h === "expected" ? "pipeline" : ["markets", "opportunities", "pipeline", "logos", "radar", "brief", "sizer"].includes(h) ? h : "markets"; document.querySelectorAll(".more").forEach((d) => d.removeAttribute("open")); closeLayer(); render(); scrollTo(0, 0); }
 addEventListener("hashchange", route);
 $("#langBtn").onclick = () => { S.lang = S.lang === "ar" ? "en" : "ar"; keep("mer_lang", S.lang); S.outLang = null; render(); };
 

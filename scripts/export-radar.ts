@@ -9,10 +9,13 @@ import { sql } from '../src/db';
 import { classify, headlineSubject, isCompanyNews, isInternational } from '../src/lib/engine/classify';
 import { COUNTRIES, DELIVERY_COUNTRIES } from '../src/lib/taxonomy';
 import { buyerCheck, AR_ALIASES } from '../src/lib/engine/clean';
+import { demandEvidence } from '../src/lib/engine/evidence';
+import { SERVICE_OFFERS, SERVICE_VALUE, type ServiceCat } from '../src/lib/engine/tenders';
 
 const outDir = process.argv.includes('--out') ? process.argv[process.argv.indexOf('--out') + 1] : 'radar-app';
 mkdirSync(outDir, { recursive: true });
 const MET = new Set<string>(COUNTRIES as readonly string[]);
+const FOCUS = new Set(['AE', 'SA', 'EG', 'JO']); // the four markets this team sells into
 const short = (id: string) => id.slice(0, 8);
 
 // ---- plays (unchanged shape used by the Radar view)
@@ -40,25 +43,29 @@ const logos = new Map<string, Logo>();
 const aliasRows = await sql`SELECT name_en, aliases FROM organisations WHERE cardinality(aliases) > 0`;
 const ALIAS = new Map<string, string>(aliasRows.flatMap((o) => o.aliases.map((a: string) => [a.toLowerCase(), o.name_en] as [string, string])));
 for (const [ar, en] of Object.entries(AR_ALIASES)) ALIAS.set(ar.toLowerCase(), en);
-const canon = (n: string) => ALIAS.get(n.toLowerCase().trim()) ?? n;
+const trimOrg = (n: string) => n.replace(/\s+(?:Launches|Launch|Signs|Opens|Announces|Unveils|Marks|Begins|Wins|Raises|Acquires|Partners|Expands|Introduces|Rolls|Debuts|Reports|Posts|Records|Sees|Plans|Targets|Joins|Secures|Completes|Approves)\b.*$/, '').trim();
+const canon = (n: string) => { const t = trimOrg(n); return ALIAS.get(t.toLowerCase()) ?? t; };
 const key = (n: string) => canon(n).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 const allPlays = plays.map((p) => ({
   id: short(p.id), headline: p.headline, headline_ar: p.headline_ar, title: p.title, lang: p.lang, type: p.type, track: p.track, country: p.country, sector: p.sector,
   org: p.org ? canon(p.org) : p.org, org_ar: p.org_ar, total: p.total, tier: p.tier, confidence: p.confidence, scores: p.scores, why: p.why, risks: p.risks, buyers: p.buyers, offers: p.offers,
   proof: p.proof_point ? JSON.parse(p.proof_point) : null, low: Math.round(Number(p.value_low_usd)), high: Math.round(Number(p.value_high_usd)), band: p.band, outreach: p.outreach, sources: p.sources ?? [], people: (p.people ?? []).slice(0, 6), seen: p.published_at ?? p.first_seen_at,
+  ...(() => { const e = demandEvidence({ type: p.type, title: p.title, excerpt: (p.sources ?? []).map((x: any) => x.excerpt ?? '').join(' ') }); return { evidence: e.evidence, evidenceKind: e.kind, evidenceWhy: { en: e.en, ar: e.ar } }; })(),
 }));
 
 // ---- clean buyers only: a named organisation we can sell to, one opportunity per logo (other signals become 'more' updates)
 const screened: Record<string, number> = {};
 const byOrg = new Map<string, any>();
 for (const p of allPlays) {
-  const v = buyerCheck({ org: p.org, title: p.title, type: p.type, offers: p.offers });
+  if (!FOCUS.has(p.country)) { screened.other_market = (screened.other_market ?? 0) + 1; continue; }
+  const v = buyerCheck({ org: p.org, title: p.title, type: p.type, offers: p.offers, url: p.sources?.[0]?.url });
   if (!v.clean) { screened[v.reason!] = (screened[v.reason!] ?? 0) + 1; continue; }
   const k = key(p.org!);
   const cur = byOrg.get(k);
   if (!cur) { byOrg.set(k, { ...p, related: [] }); continue; }
   screened.merged = (screened.merged ?? 0) + 1;
-  const [keepP, other] = p.total > cur.total ? [{ ...p, related: cur.related }, cur] : [cur, p];
+  const rank = (x: any) => (x.evidence === 'demand' ? 1000 : 0) + x.total;
+  const [keepP, other] = rank(p) > rank(cur) ? [{ ...p, related: cur.related }, cur] : [cur, p];
   keepP.related.push({ id: other.id, title: other.title, type: other.type, total: other.total, url: other.sources?.[0]?.url ?? null, date: other.seen });
   const urls = new Set(keepP.sources.map((x: any) => x.url));
   for (const src of other.sources ?? []) if (!urls.has(src.url)) keepP.sources.push(src);
@@ -67,7 +74,41 @@ for (const p of allPlays) {
   keepP.offers = [...new Set([...(keepP.offers ?? []), ...(other.offers ?? [])])];
   byOrg.set(k, keepP);
 }
-const playsOut = [...byOrg.values()].sort((a, b) => b.total - a.total);
+const playsOut: any[] = [...byOrg.values()];
+
+// ---- public tenders: open ones are live demand; recent / renewable contact-centre & AI contracts are triggers
+const tenders = await sql`SELECT * FROM public_tenders WHERE closes IS NULL OR closes > now() - interval '3 years' ORDER BY closes DESC NULLS FIRST`;
+const seenTender = new Set<string>(); // a re-issued tender (same buyer, same scope) is one item: keep the latest
+const dayMs = 864e5, now = Date.now();
+const iso = (d: any) => (d ? new Date(d).toISOString().slice(0, 10) : null);
+for (const t of tenders) {
+  const scope = t.scope as ServiceCat[];
+  const tk = key(t.buyer) + '|' + [...t.scope].sort().join(',') + '|' + String(t.title).slice(0, 40);
+  if (seenTender.has(tk)) continue; seenTender.add(tk);
+  const closes = t.closes ? new Date(t.closes).getTime() : null;
+  const open = closes == null || closes >= now - dayMs;
+  const sinceClose = closes == null ? 0 : (now - closes) / dayMs;
+  let evidence: 'demand' | 'trigger', kind: string, en: string, ar: string, followUp: string | null = null;
+  if (open) { evidence = 'demand'; kind = 'tender_open'; en = `Open public tender ${t.ref} — bids close ${iso(t.closes)}`; ar = `مناقصة عامة مفتوحة رقم ${t.ref} — آخر موعد لتقديم العروض ${iso(t.closes)}`; }
+  else if (sinceClose <= 180) { evidence = 'trigger'; kind = 'tender_recent'; en = `Tender ${t.ref} closed ${iso(t.closes)} — award stage: ask who won and position for follow-on work`; ar = `أُغلقت المناقصة ${t.ref} في ${iso(t.closes)} — مرحلة الترسية: اعرف الفائز وتموضع للأعمال اللاحقة`; }
+  else if (scope.some((c) => c === 'cs' || c === 'auto')) {
+    const cycle = Math.ceil(sinceClose / 365) * 365; const due = new Date(closes! + cycle * dayMs);
+    followUp = iso(due); evidence = 'trigger'; kind = 'renewal';
+    en = `Contract tendered ${iso(t.closes)} — likely up for renewal around ${followUp}. Engage before the re-tender.`; ar = `طُرح العقد في ${iso(t.closes)} — يُرجّح تجديده قرابة ${followUp}. تواصل قبل إعادة الطرح.`;
+  } else continue;
+  const [lo, hi] = scope.map((c) => SERVICE_VALUE[c]).reduce((a, b) => [Math.max(a[0], b[0]), Math.max(a[1], b[1])]);
+  playsOut.push({
+    id: 'T' + String(t.ref).replace(/\D/g, '').slice(-7), title: t.title, lang: 'ar', type: open ? 'tender' : kind === 'renewal' ? 'tender_renewal' : 'tender_award', track: 'enterprise', country: t.country,
+    sector: /شركة|company|bank|بنك/i.test(t.buyer) ? 'other' : 'government', org: canon(t.buyer), org_ar: t.buyer,
+    total: open ? 90 : kind === 'renewal' ? 72 : 65, tier: open ? 'leader' : 'team', confidence: 'high', scores: null,
+    why: [{ en, ar, snapshotId: 'tender' }], risks: [], buyers: [], offers: [...new Set(scope.flatMap((c) => SERVICE_OFFERS[c]))], cats: scope,
+    proof: null, low: lo, high: hi, band: null, outreach: null, people: [], related: [],
+    sources: [{ id: 'tender', title: t.title, excerpt: `${t.buyer} · ${t.category ?? ''} · ${t.ref}`, url: t.url, outlet: 'JONEPS — Jordan e-Procurement (public)', date: iso(t.published) ?? iso(t.first_seen_at), lang: 'ar' }],
+    seen: iso(t.published) ?? iso(t.first_seen_at), deadline: open ? iso(t.closes) : null, followUp, tenderRef: t.ref,
+    evidence, evidenceKind: kind, evidenceWhy: { en, ar },
+  });
+}
+playsOut.sort((a, b) => (a.evidence === b.evidence ? 0 : a.evidence === 'demand' ? -1 : 1) || b.total - a.total);
 const keptId = new Map<string, string>(playsOut.flatMap((p) => [[p.id, p.id], ...p.related.map((r: any) => [r.id, p.id])] as [string, string][]));
 
 const add = (name: string, base: Omit<Logo, 'offers' | 'updates' | 'playIds' | 'maxScore' | 'tier' | 'name' | 'id'>, u: Upd, score: number | null, tier: string | null, offers: string[]) => {
@@ -139,7 +180,7 @@ const trends = THEMES.map((th) => {
 
 const [{ articles }] = await sql`SELECT count(*)::int AS articles FROM snapshots WHERE NOT is_demo`;
 const [{ sources }] = await sql`SELECT count(*)::int AS sources FROM sources WHERE enabled AND last_success_at IS NOT NULL`;
-const meta = { articles, sources, date: new Date().toISOString(), plays: playsOut.length, screened, logos: logosOut.length, qualifying: logosOut.filter((l) => l.qualifies).length };
+const meta = { articles, sources, date: new Date().toISOString(), plays: playsOut.length, demand: playsOut.filter((p) => p.evidence === 'demand').length, triggers: playsOut.filter((p) => p.evidence === 'trigger').length, tenders: tenders.length, screened, logos: logosOut.length, qualifying: logosOut.filter((l) => l.qualifies).length };
 const w = (f: string, d: unknown) => writeFileSync(path.join(outDir, f), JSON.stringify(d));
 w('plays.json', playsOut); w('logos.json', logosOut); w('trends.json', trends); w('meta.json', meta);
 console.log(`✔ exported to ${outDir}: ${playsOut.length} plays, ${logosOut.length} logos (${meta.qualifying} qualify), ${trends.length} trends, ${articles} articles from ${sources} sources`);

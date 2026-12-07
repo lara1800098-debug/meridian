@@ -408,3 +408,20 @@ CREATE TABLE IF NOT EXISTS jobs (
 CREATE INDEX IF NOT EXISTS jobs_pick ON jobs(status, run_at);
 
 CREATE TABLE IF NOT EXISTS rate_limits (key text PRIMARY KEY, count int NOT NULL, window_start timestamptz NOT NULL);
+
+-- Public tenders read from government e-procurement listings that are open to the public (no login): hard demand evidence.
+CREATE TABLE IF NOT EXISTS public_tenders (
+  id text PRIMARY KEY,              -- source:ref
+  source text NOT NULL,
+  country text NOT NULL,
+  ref text NOT NULL,
+  title text NOT NULL,
+  buyer text NOT NULL,
+  category text,
+  published date,
+  closes date,
+  url text NOT NULL,
+  scope text[] NOT NULL DEFAULT '{}',
+  first_seen_at timestamptz NOT NULL DEFAULT now(),
+  last_seen_at timestamptz NOT NULL DEFAULT now()
+);

@@ -5,7 +5,7 @@
 set -euo pipefail
 DB="${DATABASE_URL:-postgres://meridian:meridian@localhost:5432/meridian}"
 F="${STATE_FILE:-data/state.sql.gz}"
-TABLES=(sources snapshots organisations org_notes people signals signal_sources offers plays play_outcomes competitors settings stages fx_rates rate_cards events)
+TABLES=(public_tenders sources snapshots organisations org_notes people signals signal_sources offers plays play_outcomes competitors settings stages fx_rates rate_cards events)
 case "${1:-}" in
   save)
     args=(); for t in "${TABLES[@]}"; do args+=(-t "$t"); done
