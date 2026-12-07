@@ -3,7 +3,7 @@
  * scope is something we sell: customer service / contact centre, automation & AI, app & digital build, CX consultancy.
  */
 export type TenderRow = { ref: string; title: string; buyer: string; category: string; published: string | null; closes: string | null };
-export type ServiceCat = 'cs' | 'auto' | 'app' | 'consult';
+export type ServiceCat = 'cs' | 'auto' | 'app' | 'consult' | 'ops';
 
 const cell = (s: string) => s.replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\s+/g, ' ').trim();
 const dmy = (s: string) => { const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(s.trim()); return m ? `${m[3]}-${m[2]}-${m[1]}` : null; };
@@ -19,6 +19,7 @@ export function parseJonepsList(html: string): TenderRow[] {
 }
 
 const SCOPE: Record<ServiceCat, RegExp> = {
+  ops: /إدخال (?:ال)?بيانات|ادخال (?:ال)?بيانات|أرشفة|ارشفة|الأرشفة الإلكترونية|رقمنة|مسح ضوئي|تدقيق (?:ال)?بيانات|معالجة (?:ال)?(?:طلبات|معاملات|مطالبات)|الدعم الفني|مكتب الدعم|تعهيد|الاستعانة بمصادر خارجية|data entry|archiv\w*|digiti[sz]ation|document (?:management|processing)|claims processing|help ?desk|service ?desk|outsourc\w*|\bBPO\b/i,
   cs: /مركز (?:ال)?اتصال|الاتصال الموحد|خدمة (?:ال)?عملاء|خدمة الجمهور|خدمة المراجعين|خدمة المتعاملين|الرد على (?:ال)?(?:مكالمات|استفسارات|شكاوى)|الخط الساخن|مكتب المساعدة|استقبال الشكاوى|call ?cent(?:er|re)|contact ?cent(?:er|re)|customer (?:service|care|support)|help ?desk/i,
   auto: /ذكاء اصطناعي|الذكاء الاصطناعي|روبوت|محادثة آلية|المحادثة الذكية|المساعد الافتراضي|الرد الآلي|الرد الصوتي التفاعلي|أتمتة|اتمتة|chat ?bot|virtual assistant|\bAI\b|artificial intelligence|automation|\bRPA\b|\bIVR\b/i,
   app: /تطبيق(?:ات)? (?:ال)?(?:هاتف|هواتف|موبايل|ذكي|خدمات|سند)|تطبيقات الهواتف|تطوير (?:ال)?تطبيق|ربط .{0,30}مع تطبيق|موقع (?:ال)?[إا]لكتروني|بوابة (?:ال)?[إا]لكترونية|منصة (?:ال)?(?:[إا]لكترونية|رقمية)|تطوير (?:ال)?(?:نظام|أنظمة|انظمة|برمجيات|برنامج)|برمجيات|الخدمات (?:ال)?[إا]لكترونية|mobile app|website|web portal|e-?services|software development|digital platform/i,
@@ -29,10 +30,10 @@ const NOT_OURS = /رخص|امان|أمان|ترخيص|licen[cs]e|اختبار ا
 const GOODS_OR_WORKS = /اللوازم|أشغال|اشغال|أدوية|ادوية|supplies|works|goods/i;
 
 export const SERVICE_OFFERS: Record<ServiceCat, string[]> = {
-  cs: ['managed_cc', 'ix_hero'], auto: ['ix_hello', 'ix_hero'], app: ['digital_experience'], consult: ['cx_strategy', 'cx_health_check'],
+  ops: ['back_office', 'tech_support'], cs: ['managed_cc', 'ix_hero'], auto: ['ix_hello', 'ix_hero'], app: ['digital_experience'], consult: ['cx_strategy', 'cx_health_check'],
 };
 /** Indicative contract size by service line (USD), used until the tender's own value is known. */
-export const SERVICE_VALUE: Record<ServiceCat, [number, number]> = { cs: [150_000, 600_000], auto: [100_000, 450_000], app: [80_000, 350_000], consult: [50_000, 250_000] };
+export const SERVICE_VALUE: Record<ServiceCat, [number, number]> = { ops: [100_000, 500_000], cs: [150_000, 600_000], auto: [100_000, 450_000], app: [80_000, 350_000], consult: [50_000, 250_000] };
 
 /** Which of our service lines a tender is for; empty when it is not ours. */
 export function tenderScope(t: { title: string; category?: string }): ServiceCat[] {
@@ -44,4 +45,4 @@ export function tenderScope(t: { title: string; category?: string }): ServiceCat
 }
 
 /** Search terms used on public tender lists (title search). */
-export const TENDER_TERMS = ['اتصال', 'العملاء', 'المتعاملين', 'المراجعين', 'تطبيق', 'الكتروني', 'إلكتروني', 'منصة', 'استشار', 'رضا', 'ذكاء', 'رقمي', 'برمج', 'تجربة'];
+export const TENDER_TERMS = ['بيانات', 'أرشفة', 'ارشفة', 'رقمنة', 'الدعم الفني', 'اتصال', 'العملاء', 'المتعاملين', 'المراجعين', 'تطبيق', 'الكتروني', 'إلكتروني', 'منصة', 'استشار', 'رضا', 'ذكاء', 'رقمي', 'برمج', 'تجربة'];

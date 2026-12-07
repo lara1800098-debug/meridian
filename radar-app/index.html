@@ -382,7 +382,7 @@ html[data-theme="light"] .scope h1{color:#fff}
 (() => {
 "use strict";
 /* ---------------- constants ---------------- */
-const FX = { AED: 3.6725, USD: 1, SAR: 3.75 };
+const FX = { USD: 1, AED: 3.6725, SAR: 3.75 };
 const STAGES = [
   { k: "identified", en: "Identified", ar: "محددة", p: 5, stale: 14 },
   { k: "qualified", en: "Qualified", ar: "مؤهلة", p: 15, stale: 14 },
@@ -402,7 +402,7 @@ const WEDGES = [
   { k: "oth", en: "Other", ar: "أخرى", s: ["other", "education"] },
 ];
 const TYPES = {
-  gov_cx_programme: ["Gov CX / AI programme", "برنامج حكومي لتجربة المتعاملين"], cc_transformation: ["Contact-centre change", "تحويل مركز الاتصال"],
+  outsourcing: ["Outsourcing / shared services", "إسناد خارجي / خدمات مشتركة"], gov_cx_programme: ["Gov CX / AI programme", "برنامج حكومي لتجربة المتعاملين"], cc_transformation: ["Contact-centre change", "تحويل مركز الاتصال"],
   tender: ["Tender published", "طرح مناقصة"], tender_award: ["Tender awarded", "ترسية مناقصة"], regulation: ["New regulation", "تشريع جديد"],
   service_ratings: ["Service ratings", "تقييمات الخدمات"], regional_hq: ["Regional HQ / entry", "مقر إقليمي"], new_entity: ["New entity", "جهة جديدة"],
   leader_appointed: ["New CX leader", "قيادي جديد"], mna: ["M&A", "استحواذ واندماج"], expansion: ["Expansion", "توسع"], hiring_cs: ["Hiring CS staff", "توظيف خدمة عملاء"],
@@ -478,7 +478,7 @@ const T = {
 
 /* ---------------- state ---------------- */
 const S = {
-  lang: load("mer_lang", "en"), cur: load("mer_cur", "AED"), view: "radar",
+  lang: load("mer_lang", "en"), cur: load("mer_cur2", "USD"), view: "radar",
   plays: [], logos: [], trends: [], contacts: [], ocountry: "ALL", ocat: "ALL", osort: "score", oshow: "open", osel: null, oto: "r0", osearch: "", oev: "all", lq: load("mer_lq2", "q"), lc: "ALL", lsearch: "", lintl: false, offers: {}, playState: {}, deals: [], settings: {}, sel: null, filter: load("mer_filter", "open"),
   db: null, user: null, me: null, profiles: {}, sample: null, downloads: null, live: false, outLang: null,
 };
@@ -581,7 +581,7 @@ function applyLang() {
   document.querySelectorAll("[data-i]").forEach((el) => (el.textContent = t(el.dataset.i)));
   $("#langBtn").textContent = S.lang === "ar" ? "EN" : "ع";
   const seg = $("#curSeg"); seg.textContent = "";
-  for (const c of Object.keys(FX)) { const b = document.createElement("button"); b.textContent = c; b.setAttribute("aria-pressed", String(S.cur === c)); b.onclick = () => { S.cur = c; keep("mer_cur", c); render(); }; seg.appendChild(b); }
+  for (const c of Object.keys(FX)) { const b = document.createElement("button"); b.textContent = c; b.setAttribute("aria-pressed", String(S.cur === c)); b.onclick = () => { S.cur = c; keep("mer_cur2", c); render(); }; seg.appendChild(b); }
   document.querySelectorAll(".tabs a").forEach((a) => { if (a.dataset.view === S.view) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
   const st = $("#status"); st.querySelector(".dot").classList.toggle("live", S.live); $("#statusText").textContent = S.live ? t("live") : t("offline");
 }
@@ -719,13 +719,14 @@ function playCard(p) {
 const MARKETS = ["EG", "AE", "SA", "JO"];
 const MK = { EG: ["Egypt", "مصر"], AE: ["UAE", "الإمارات"], SA: ["KSA", "السعودية"], JO: ["Jordan", "الأردن"] };
 const CATS = [
-  { k: "cs", en: "Customer service", ar: "خدمة العملاء", offers: ["managed_cc", "collections", "trust_safety", "b2b_b2c_sales"], types: ["hiring_cs", "cc_transformation", "seasonal_peak", "cross_border", "regional_hq", "expansion", "mna", "complaints"], def: "managed_cc" },
+  { k: "cs", en: "Customer service", ar: "خدمة العملاء", offers: ["managed_cc", "ecom_cx", "collections", "trust_safety", "b2b_b2c_sales"], types: ["hiring_cs", "cc_transformation", "seasonal_peak", "cross_border", "regional_hq", "expansion", "mna", "complaints"], def: "managed_cc" },
   { k: "auto", en: "Automation & AI", ar: "الأتمتة والذكاء الاصطناعي", offers: ["ix_hello", "ix_hero"], types: ["gov_cx_programme", "cc_transformation", "service_ratings"], def: "ix_hello" },
   { k: "app", en: "App & digital revamp", ar: "تطوير التطبيقات والتجربة الرقمية", offers: ["digital_experience"], types: [], def: "digital_experience" },
+  { k: "ops", en: "Back office & operations", ar: "العمليات المساندة", offers: ["back_office", "tech_support", "data_ai"], types: ["outsourcing"], def: "back_office" },
   { k: "consult", en: "Consultancy", ar: "الاستشارات", offers: ["cx_strategy", "cx_health_check", "training_quality"], types: ["regulation", "mna", "leader_appointed", "new_entity", "gov_cx_programme", "service_ratings"], def: "cx_strategy" },
 ];
 const CAT = Object.fromEntries(CATS.map((c) => [c.k, c]));
-const CAT_COLOR = { cs: "var(--sea)", auto: "var(--brass)", app: "#7a5cc4", consult: "#3f7fbf" };
+const CAT_COLOR = { cs: "var(--sea)", auto: "var(--brass)", app: "#7a5cc4", ops: "#4f8a3c", consult: "#3f7fbf" };
 const APP_WORDS = /\b(app|apps|application|platform|portal|digital services?|online|website|super ?app|e-?services?|self-service|mobile)\b|تطبيق|منصة|بوابة|الخدمات الرقمية|إلكترونية|رقمية/i;
 const DIGITAL_SECTORS = ["government", "bfsi", "fintech", "telecom", "retail", "travel", "healthcare", "utilities"];
 
@@ -743,7 +744,8 @@ function catsOf(p) {
     }
     if (c.types.includes(p.type)) out.push({ k: c.k, why: L(`Signal: ${(TYPES[p.type] || [p.type])[0]}`, `المؤشر: ${(TYPES[p.type] || [p.type, p.type])[1]}`), offer: c.def });
   }
-  if (!out.length) out.push({ k: "cs", why: L("Default: customer operations", "افتراضي: عمليات خدمة العملاء"), offer: "managed_cc" });
+  if (!out.length) out.push({ k: "cs", why: L("Default: customer operations", "افتراضي: عمليات خدمة العملاء"), offer: p.sector === "retail" ? "ecom_cx" : "managed_cc" });
+  const cs0 = out.find((c) => c.k === "cs"); if (cs0 && p.sector === "retail" && cs0.offer === "managed_cc") cs0.offer = "ecom_cx";
   return out;
 }
 const isOpen = (p) => ["new", "snoozed"].includes(playStatus(p));
@@ -849,12 +851,13 @@ function viewMarkets() {
 
 /* ---------- OPPORTUNITIES ---------- */
 const ROLES = {
+  ops: { gov: ["Director of Shared Services", "Chief Financial Officer", "Procurement Director"], ent: ["Chief Operating Officer", "Chief Financial Officer", "Head of Shared Services"], start: ["COO", "Head of Operations", "Founder / CEO"] },
   cs: { gov: ["Director of Customer Happiness", "Head of Customer Service Centre", "Procurement Director"], ent: ["Head of Customer Service / Contact Centre", "Chief Operating Officer", "Chief Customer Officer"], start: ["Chief Operating Officer", "Head of Customer Support", "Founder / CEO"] },
   auto: { gov: ["Chief Digital Officer", "Director of AI / Innovation", "Director of Customer Happiness"], ent: ["Chief Digital Officer", "Head of Customer Experience", "Chief Information Officer"], start: ["CTO", "Head of Customer Support", "Founder / CEO"] },
   app: { gov: ["Chief Digital Officer", "Director of Digital Services", "Head of Smart Channels"], ent: ["Chief Digital Officer", "Head of Digital Products & Channels", "Head of Customer Experience"], start: ["CTO", "Head of Product", "Founder / CEO"] },
   consult: { gov: ["Director General", "Strategy & Performance Director", "Director of Customer Happiness"], ent: ["Chief Executive Officer", "Chief Strategy Officer", "Chief Customer Officer"], start: ["Founder / CEO", "COO", "Head of Growth"] },
 };
-const ROLE_AR = { "Director of Customer Happiness": "مدير إدارة سعادة المتعاملين", "Head of Customer Service Centre": "رئيس مركز خدمة المتعاملين", "Procurement Director": "مدير المشتريات", "Head of Customer Service / Contact Centre": "رئيس خدمة العملاء / مركز الاتصال", "Chief Operating Officer": "الرئيس التنفيذي للعمليات", "Chief Customer Officer": "الرئيس التنفيذي لتجربة العملاء", "Head of Customer Support": "رئيس دعم العملاء", "Founder / CEO": "المؤسس / الرئيس التنفيذي", "Chief Digital Officer": "الرئيس التنفيذي للتحول الرقمي", "Director of AI / Innovation": "مدير الذكاء الاصطناعي / الابتكار", "Head of Customer Experience": "رئيس تجربة العملاء", "Chief Information Officer": "الرئيس التنفيذي للمعلومات", CTO: "الرئيس التنفيذي للتقنية", "Director of Digital Services": "مدير الخدمات الرقمية", "Head of Smart Channels": "رئيس القنوات الذكية", "Head of Digital Products & Channels": "رئيس المنتجات والقنوات الرقمية", "Head of Product": "رئيس المنتج", "Director General": "المدير العام", "Strategy & Performance Director": "مدير الاستراتيجية والأداء", "Chief Executive Officer": "الرئيس التنفيذي", "Chief Strategy Officer": "الرئيس التنفيذي للاستراتيجية", COO: "الرئيس التنفيذي للعمليات", "Head of Growth": "رئيس النمو" };
+const ROLE_AR = { "Director of Shared Services": "مدير الخدمات المشتركة", "Chief Financial Officer": "الرئيس التنفيذي للشؤون المالية", "Head of Shared Services": "رئيس الخدمات المشتركة", "Head of Operations": "رئيس العمليات", "Director of Customer Happiness": "مدير إدارة سعادة المتعاملين", "Head of Customer Service Centre": "رئيس مركز خدمة المتعاملين", "Procurement Director": "مدير المشتريات", "Head of Customer Service / Contact Centre": "رئيس خدمة العملاء / مركز الاتصال", "Chief Operating Officer": "الرئيس التنفيذي للعمليات", "Chief Customer Officer": "الرئيس التنفيذي لتجربة العملاء", "Head of Customer Support": "رئيس دعم العملاء", "Founder / CEO": "المؤسس / الرئيس التنفيذي", "Chief Digital Officer": "الرئيس التنفيذي للتحول الرقمي", "Director of AI / Innovation": "مدير الذكاء الاصطناعي / الابتكار", "Head of Customer Experience": "رئيس تجربة العملاء", "Chief Information Officer": "الرئيس التنفيذي للمعلومات", CTO: "الرئيس التنفيذي للتقنية", "Director of Digital Services": "مدير الخدمات الرقمية", "Head of Smart Channels": "رئيس القنوات الذكية", "Head of Digital Products & Channels": "رئيس المنتجات والقنوات الرقمية", "Head of Product": "رئيس المنتج", "Director General": "المدير العام", "Strategy & Performance Director": "مدير الاستراتيجية والأداء", "Chief Executive Officer": "الرئيس التنفيذي", "Chief Strategy Officer": "الرئيس التنفيذي للاستراتيجية", COO: "الرئيس التنفيذي للعمليات", "Head of Growth": "رئيس النمو" };
 const orgKind = (p) => (p.sector === "government" ? "gov" : ["funding"].includes(p.type) || /startup|start-up|pre-seed|seed|series [a-c]/i.test(p.title) ? "start" : "ent");
 const li = (q) => `https://www.linkedin.com/search/results/people/?keywords=${encodeURIComponent(q)}`;
 const contactsFor = (p) => S.contacts.filter((c) => c.org && p.org && c.org.toLowerCase() === p.org.toLowerCase());
@@ -950,7 +953,9 @@ function emailTemplate(p, cat, r, lang) {
 
 ${body}
 
-${o.pitch_ar || ""}
+${o.pitch_ar || ""} ونقدّم خدماتنا من الإمارات والسعودية ومصر والأردن وتركيا بالعربية والإنجليزية.
+
+${open ? "نرجو تأكيد جهة الاتصال المختصة بالاستفسارات." : "هل يتاح اتصال مدته 20 دقيقة خلال الأسبوعين القادمين؟"}
 
 وتفضلوا بقبول فائق الاحترام والتقدير،
 [اسمك]
@@ -958,26 +963,93 @@ ${o.pitch_ar || ""}
     }
     const who = r.name || (r.title ? `[Name], ${r.title}` : "[Name]");
     const body = open ? `We have reviewed tender ${ref} — “${news}” — and intend to bid. Before the ${fmtDate(p.deadline)} deadline we would like to confirm we have understood the scope and your expectations correctly. Is there a clarification meeting or a channel for questions?` : renew ? `We noted that “${news}” was tendered under reference ${ref} and is likely to be re-tendered soon. We would value a short conversation before the next terms of reference are written, to share what has worked for similar organisations.` : `We followed tender ${ref} — “${news}”. We would welcome a conversation about your priorities for the next phase and whether there is follow-on work Concentrix could support.`;
-    return `Subject: ${org} — ${open ? "Tender " + ref : o.en || CAT[cat].en}
+    return `Subject: ${open ? `Tender ${ref} — Concentrix intends to bid` : renew ? `${org} — before the next tender for “${news.slice(0, 60)}”` : `${org} — after tender ${ref}`}
 
 Dear ${who},
 
 ${body}
 
-${o.pitch_en || ""}
+${o.pitch_en || ""} We deliver from the UAE, Saudi Arabia, Egypt, Jordan and Türkiye, in Arabic and English.
+
+${open ? "Could you confirm the right contact for clarification questions?" : "Would a 20-minute call in the next two weeks be possible?"}
 
 Kind regards,
 [Your name]
 Concentrix`;
   }
+  return strongEmail(p, cat, r, lang, o, org, gov);
+}
+/* A stronger first email: their news → what it usually means → what we would do → why us → one easy next step.
+   Uses only the headline and our own public capabilities. No invented numbers, clients or claims. */
+const HOOK = {
+  expansion: ["Supporting {org}'s growth", "دعم توسع {org}", "New locations, products and customers usually bring more contacts and more work — often before the team to handle them is in place.", "التوسع في المواقع والمنتجات والعملاء يجلب عادةً مزيداً من التواصل والعمل، وغالباً قبل أن يكتمل الفريق القادر على استيعابه."],
+  regional_hq: ["{org} in the region — service from day one", "{org} في المنطقة — خدمة من اليوم الأول", "Companies setting up here usually need Arabic- and English-speaking support from day one, well before local hiring catches up.", "الشركات التي تؤسس حضورها هنا تحتاج عادةً إلى دعم بالعربية والإنجليزية من اليوم الأول، قبل أن يكتمل التوظيف المحلي بوقت طويل."],
+  cross_border: ["{org}'s new market — local support from day one", "سوق {org} الجديد — دعم محلي من اليوم الأول", "Entering a new market usually means customers expect local-language service from day one, before a local team exists.", "دخول سوق جديد يعني أن العملاء يتوقعون خدمة بلغتهم من اليوم الأول، قبل وجود فريق محلي."],
+  funding: ["Scaling {org} after the raise", "دعم نمو {org} بعد جولة التمويل", "After a raise, the pressure is to grow fast without customer service, sales or operations becoming the bottleneck.", "بعد جولة التمويل يكون الضغط على النمو السريع دون أن تتحول خدمة العملاء أو المبيعات أو العمليات إلى عائق."],
+  mna: ["Keeping service steady through {org}'s integration", "الحفاظ على استقرار الخدمة خلال دمج {org}", "Integrations usually put customer service and back-office teams under strain while systems, processes and people are merged.", "عمليات الدمج تضع عادةً فرق خدمة العملاء والعمليات المساندة تحت ضغط أثناء توحيد الأنظمة والإجراءات والفرق."],
+  leader_appointed: ["Ideas for {org}'s next 100 days", "أفكار لأول 100 يوم في {org}", "New leaders often review how customer operations are run in their first months — a good moment for an outside view.", "يراجع القادة الجدد عادةً طريقة إدارة عمليات العملاء في أشهرهم الأولى، وهي لحظة مناسبة لرأي خارجي."],
+  new_licence: ["Getting {org}'s launch ready", "جاهزية إطلاق {org}", "A new licence usually comes with a launch date — onboarding, customer support and complaints handling need to be ready before it.", "الترخيص الجديد يأتي عادةً مع موعد إطلاق، ويجب أن تكون خدمات تسجيل العملاء والدعم ومعالجة الشكاوى جاهزة قبله."],
+  new_entity: ["Standing up {org}'s operations fast", "تأسيس عمليات {org} بسرعة", "New organisations need customer service and operations running quickly, often before permanent teams exist.", "الجهات الجديدة تحتاج إلى تشغيل خدمة العملاء والعمليات بسرعة، وغالباً قبل وجود فرق دائمة."],
+  gov_cx_programme: ["Turning {org}'s programme into results customers feel", "تحويل برنامج {org} إلى نتائج يلمسها المتعاملون", "Programmes like this are judged on what customers actually experience: response times, first-contact resolution and satisfaction.", "تُقاس مثل هذه البرامج بما يلمسه المتعاملون فعلياً: سرعة الاستجابة وحل الطلب من أول تواصل ومستوى الرضا."],
+  service_ratings: ["Lifting {org}'s next service rating", "رفع التقييم القادم لخدمات {org}", "Ratings like these are won or lost at the front line — in waiting times, first-contact resolution and how complaints are handled.", "تُكسب هذه التقييمات أو تُخسر في الخطوط الأمامية: أوقات الانتظار، وحل الطلب من أول تواصل، وطريقة معالجة الشكاوى."],
+  regulation: ["Meeting the new rules without disrupting service", "الالتزام بالمتطلبات الجديدة دون تعطيل الخدمة", "New rules usually change how customers are served, recorded and reported on — on a fixed timeline.", "المتطلبات الجديدة تغيّر عادةً طريقة خدمة العملاء وتوثيقها والإبلاغ عنها، وفق جدول زمني محدد."],
+  seasonal_peak: ["Ready for {org}'s peak season", "جاهزية {org} لموسم الذروة", "Peaks like this can multiply contact volumes for a few weeks — too short to hire for, too costly to miss.", "مواسم الذروة قد تضاعف حجم التواصل لأسابيع قليلة، وهي مدة أقصر من أن يُوظَّف لها وأغلى من أن تُفوَّت."],
+  complaints: ["A fast fix for {org}'s service pressure", "حل سريع لضغط الخدمة لدى {org}", "When service issues become public, the fastest fix is usually extra trained capacity and a clear escalation path.", "عندما تصبح مشكلات الخدمة علنية، يكون الحل الأسرع عادةً طاقة إضافية مدربة ومسار تصعيد واضح."],
+  hiring_cs: ["A faster route than hiring for {org}", "طريق أسرع من التوظيف لـ {org}", "Hiring at scale takes months; a managed team can be live sooner and flex up and down with demand.", "التوظيف بأعداد كبيرة يستغرق أشهراً، بينما يمكن لفريق مُدار أن يبدأ أسرع وأن يتوسع أو يتقلص مع الطلب."],
+  outsourcing: ["Concentrix for {org}'s outsourcing shortlist", "كونسنتريكس ضمن القائمة المختصرة لإسناد أعمال {org}", "If you are deciding which work to move to a partner, we would like to be considered — and can help shape the scope.", "إذا كنتم تحددون الأعمال التي ستُسند إلى شريك، نود أن نكون ضمن الخيارات، ويمكننا المساعدة في تحديد النطاق."],
+  cc_transformation: ["Rethinking {org}'s customer operations", "إعادة تصور عمليات العملاء في {org}", "Changes like this are the right moment to rethink the mix of people, AI and self-service — and what it costs per contact.", "مثل هذه التغييرات هي اللحظة المناسبة لإعادة النظر في المزج بين الفرق والذكاء الاصطناعي والخدمة الذاتية، وفي تكلفة كل تواصل."],
+};
+const DO = {
+  cs: ["A bilingual Arabic/English team that scales with your volumes", "Clear service levels, reported to you every week", "فريق ثنائي اللغة يتوسع مع حجم التواصل لديكم", "مستويات خدمة واضحة بتقارير أسبوعية"],
+  auto: ["AI agents that answer routine questions in Arabic and English", "People for the complex cases, with AI assisting them live", "وكلاء ذكاء اصطناعي يجيبون عن الأسئلة المتكررة بالعربية والإنجليزية", "فرق بشرية للحالات المعقدة يدعمها الذكاء الاصطناعي مباشرة"],
+  app: ["A review of where customers drop out of your app and digital journeys", "A prioritised fix list your team can act on straight away", "مراجعة لمواضع تعثر العملاء في التطبيق والرحلات الرقمية", "قائمة إصلاحات مرتبة حسب الأولوية يمكن لفريقكم تنفيذها فوراً"],
+  consult: ["A short diagnostic of today's customer experience", "A roadmap with measurable targets and a business case", "تشخيص قصير لتجربة العملاء الحالية", "خارطة طريق بمؤشرات قابلة للقياس ودراسة جدوى"],
+  ops: ["Back-office, finance or helpdesk work run by a regional team", "A phased transition that protects day-to-day service", "تشغيل العمليات المساندة أو المالية أو الدعم الفني عبر فريق إقليمي", "انتقال مرحلي يحافظ على سير العمل اليومي"],
+};
+function strongEmail(p, cat, r, lang, o, org, gov) {
+  const digital = ["{org}'s digital launch — the service behind it", "إطلاق {org} الرقمي — الخدمة التي تدعمه", "Digital launches like this usually raise customer expectations — and questions — in the first months.", "الإطلاقات الرقمية ترفع عادةً توقعات العملاء وأسئلتهم في الأشهر الأولى."];
+  const h = (["gov_cx_programme", "service_ratings"].includes(p.type) && p.sector !== "government" ? digital : HOOK[p.type]) || ["{org} — a quick idea", "{org} — فكرة سريعة", "Moments like this usually change what customers and teams need from you.", "مثل هذه اللحظات تغيّر عادةً ما يحتاجه العملاء والفرق منكم."];
+  const d = DO[cat] || DO.cs, sub = (x) => x.replaceAll("{org}", org);
   if (lang === "ar") {
-    const who = r.name ? `${gov ? "سعادة " : ""}${r.name}` : `${gov ? "سعادة " : ""}${ROLE_AR[r.title] || r.title || "[الاسم]"}`;
-    const angle = { cs: "رفع جاهزية خدمة المتعاملين وقدرتها على الاستيعاب مع الحفاظ على مستويات الخدمة", auto: "توظيف الذكاء الاصطناعي في خدمة المتعاملين بشكل مسؤول وسريع الأثر", app: "تطوير التطبيق والقنوات الرقمية بحيث تصبح الخدمة الذاتية أسهل وأسرع", consult: "وضع خارطة طريق واضحة لتجربة المتعاملين ومؤشرات قياس أثرها" }[cat];
-    return `الموضوع: ${org} — ${o.ar || CAT[cat].ar}\n\n${who}${gov ? " المحترم،\nتحية طيبة وبعد،" : "،\nتحية طيبة،"}\n\nاطلعتُ على ما نُشر مؤخراً: «${news}». ونرى في كونسنتريكس أن هذه المرحلة فرصة مناسبة لـ${angle}.\n\n${o.pitch_ar || ""}\n\nهل يناسبكم لقاء قصير مدته 20 دقيقة خلال الأسبوعين القادمين لعرض تجارب مماثلة في المنطقة ومناقشة أولوياتكم؟\n\n${gov ? "وتفضلوا بقبول فائق الاحترام والتقدير،" : "مع أطيب التحيات،"}\n[اسمك]\nكونسنتريكس`;
+    const who = r.name ? `${gov ? "سعادة " : "الأستاذ/ة "}${r.name}` : `${gov ? "سعادة " : ""}${ROLE_AR[r.title] || r.title || "[الاسم]"}`;
+    return `الموضوع: ${sub(h[1])}
+
+${who}${gov ? " المحترم،\nتحية طيبة وبعد،" : "،\nتحية طيبة،"}
+
+تابعتُ خبر «${p.title}». ${h[3]}
+
+وهنا يمكن لكونسنتريكس أن تدعمكم:
+• ${d[2]}
+• ${d[3]}
+
+نقدّم خدماتنا من الإمارات والسعودية ومصر والأردن وتركيا، بالعربية والإنجليزية، ونجمع بين الذكاء الاصطناعي والفرق البشرية.
+
+هل يناسبكم اتصال مدته 20 دقيقة الأسبوع القادم؟ وإن كان الأنسب، أرسل لكم أولاً ملخصاً من صفحة واحدة.
+
+${gov ? "وتفضلوا بقبول فائق الاحترام والتقدير،" : "مع أطيب التحيات،"}
+[اسمك]
+[المسمى] | كونسنتريكس
+[الهاتف]`;
   }
-  const who = r.name || (r.title ? `[Name], ${r.title}` : "[Name]");
-  const angle = { cs: "scaling customer operations without losing service levels", auto: "putting AI to work in customer service quickly and responsibly", app: "making the app and digital channels easier and faster for customers to self-serve", consult: "setting a clear customer-experience roadmap with measurable outcomes" }[cat];
-  return `Subject: ${org} — ${o.en || CAT[cat].en}\n\nDear ${who},\n\nI read the recent news: “${news}”. Moments like this are usually a good time to look at ${angle}.\n\n${o.pitch_en || ""}\n\nWould a 20-minute conversation in the next two weeks be useful? I can share how similar organisations in the region approached it and what they measured.\n\nKind regards,\n[Your name]\nConcentrix`;
+  const who = r.name || (r.title ? `[Name] (${r.title})` : "[Name]");
+  return `Subject: ${sub(h[0])}
+
+Dear ${who},
+
+${/[\u0600-\u06FF]/.test(p.title) ? `I saw the recent news: “${p.title}”.` : `I saw the news that ${p.title.replace(/[.!]$/, "")}.`} ${h[2]}
+
+That is where Concentrix can help:
+• ${d[0]}
+• ${d[1]}
+
+We deliver from the UAE, Saudi Arabia, Egypt, Jordan and Türkiye, in Arabic and English, combining AI with experienced teams.
+
+Would a 20-minute call next week be useful? If easier, I can send a one-page outline first.
+
+Kind regards,
+[Your name]
+[Title] | Concentrix
+[Phone]`;
 }
 async function oppAct(a) {
   const p = S.plays.find((x) => x.id === S.osel); if (!p) return;

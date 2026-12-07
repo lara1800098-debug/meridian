@@ -164,6 +164,8 @@ const THEMES = [
   { k: 'funding', en: 'Startup & fintech funding', ar: 'تمويل الشركات الناشئة والتقنية المالية', m: (s: any) => s.type === 'funding', offers: ['b2b_b2c_sales', 'managed_cc', 'collections', 'trust_safety'] },
   { k: 'intl', en: 'International firms setting up in the UAE', ar: 'شركات عالمية تؤسس حضورها في الإمارات', m: (s: any) => isInternational(s.title, s.name_en) || s.type === 'regional_hq', offers: ['managed_cc', 'b2b_b2c_sales', 'cx_strategy'] },
   { k: 'workforce', en: 'Emiratisation & workforce rules', ar: 'التوطين وتشريعات القوى العاملة', m: (s: any) => s.type === 'regulation', offers: ['training_quality', 'managed_cc'] },
+  { k: 'outsourcing', en: 'Outsourcing & shared services', ar: 'الإسناد الخارجي والخدمات المشتركة', m: (s: any) => s.type === 'outsourcing', offers: ['back_office', 'managed_cc', 'tech_support'] },
+  { k: 'retail', en: 'Retail & e-commerce growth', ar: 'نمو التجزئة والتجارة الإلكترونية', m: (s: any) => s.sector === 'retail', offers: ['ecom_cx', 'managed_cc', 'b2b_b2c_sales'] },
   { k: 'growth', en: 'Expansion, launches & new licences', ar: 'التوسع والإطلاقات والتراخيص الجديدة', m: (s: any) => ['expansion', 'cross_border', 'new_licence', 'seasonal_peak', 'hiring_cs'].includes(s.type), offers: ['managed_cc', 'b2b_b2c_sales'] },
 ];
 const inRegion = signals.filter((s) => MET.has(s.country));

@@ -34,7 +34,7 @@ const ar: Deep<Dict> = {
   tracks: { enterprise: 'المؤسسات والحكومة', smb: 'الشركات الصغيرة والمتوسطة', competitor: 'المنافسون', against: 'ضد صفقة', ALL: 'كل المسارات' },
   scores: { fit: 'الملاءمة', intent: 'النية', timing: 'التوقيت', access: 'الوصول', total: 'التقييم' },
   signalTypes: {
-    gov_cx_programme: 'برنامج حكومي لتجربة المتعاملين / رقمي / ذكاء اصطناعي', cc_transformation: 'تحويل مركز الاتصال', tender: 'طرح مناقصة / طلب عروض',
+    gov_cx_programme: 'برنامج حكومي لتجربة المتعاملين / رقمي / ذكاء اصطناعي', cc_transformation: 'تحويل مركز الاتصال', outsourcing: 'إسناد خارجي / خدمات مشتركة', tender: 'طرح مناقصة / طلب عروض',
     tender_award: 'ترسية مناقصة', regulation: 'تشريع جديد', service_ratings: 'نشر تقييمات الخدمات', regional_hq: 'مقر إقليمي / دخول السوق',
     new_entity: 'جهة جديدة / مشروع ضخم', leader_appointed: 'تعيين قيادي جديد لتجربة العملاء', mna: 'استحواذ / خصخصة / طرح عام', expansion: 'توسع كبير / إطلاق',
     hiring_cs: 'توظيف لوظائف خدمة العملاء', funding: 'جولة تمويل', new_licence: 'ترخيص تنظيمي جديد', cross_border: 'توسع عابر للحدود',

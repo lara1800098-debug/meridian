@@ -41,6 +41,7 @@ export function estimateValue(i: Pick<PlayInput, 'orgType' | 'sizeBand' | 'count
 const HEAD: Partial<Record<SignalType, [string, string]>> = {
   tender: ['{org} has a live tender — qualify and decide Go/No-Go this week', '{org} طرحت مناقصة — قيّم وقرر المضي أو عدمه هذا الأسبوع'],
   tender_award: ['{org} just awarded a contract — map the next phase and adjacent scope', '{org} رست عقداً للتو — حدد المرحلة التالية والنطاقات المجاورة'],
+  outsourcing: ['{org} is handing work to outside providers — get on the shortlist now', '{org} تتجه إلى إسناد أعمالها لمزودين خارجيين — ادخل القائمة المختصرة الآن'],
   cc_transformation: ['{org} is changing how it serves customers — position before an RFP', '{org} تعيد تشكيل خدمة عملائها — تموضع قبل طرح المناقصة'],
   gov_cx_programme: ['{org} launched a CX / digital programme — window to shape the approach', '{org} أطلقت برنامجاً لتجربة المتعاملين — فرصة للمساهمة في رسم النهج'],
   service_ratings: ['{org} service ratings are out — offer a fast CX health check', 'نُشرت تقييمات خدمات {org} — اعرض فحصاً سريعاً لتجربة المتعاملين'],

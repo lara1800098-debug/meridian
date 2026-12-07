@@ -77,7 +77,7 @@ const OFFERS = [
     key: 'managed_cc', name_en: 'Managed contact centre (Arabic/English)', name_ar: 'مركز اتصال مُدار (عربي/إنجليزي)',
     pitch_en: 'Bilingual customer care run from Concentrix UAE sites, scaled to your peaks.',
     pitch_ar: 'خدمة عملاء ثنائية اللغة تُدار من مواقع كونسنتريكس في الإمارات، وتتوسع مع مواسم الذروة لديكم.',
-    ideal_signals: ['cc_transformation', 'tender', 'hiring_cs', 'expansion', 'regional_hq', 'seasonal_peak', 'new_entity'],
+    ideal_signals: ['cc_transformation', 'outsourcing', 'tender', 'hiring_cs', 'expansion', 'regional_hq', 'seasonal_peak', 'new_entity'],
     ideal_sectors: ['government', 'telecom', 'bfsi', 'healthcare', 'retail', 'travel', 'utilities'],
     ideal_types: ['government', 'semi_government', 'private', 'smb'],
     proof_points: [], source_url: 'https://www.concentrix.com/services-solutions/customer-service/',
@@ -167,6 +167,39 @@ const OFFERS = [
     ideal_sectors: [], ideal_types: ['government', 'semi_government', 'private'],
     proof_points: [], source_url: 'https://gulfnews.com/business/corporate-news/concentrix-expands-dubai-site-unveils-new-ai-features-to-revolutionise-customer-experience-1.500266970',
   },
+  // Wider outsourcing lines (added 2026-12-07). Pitches describe the service only — no figures or client claims.
+  {
+    key: 'ecom_cx', name_en: 'Retail & e-commerce customer care', name_ar: 'خدمة عملاء التجزئة والتجارة الإلكترونية',
+    pitch_en: 'Orders, delivery issues, returns and refunds handled across chat, voice and social — with surge teams for sale seasons.',
+    pitch_ar: 'إدارة الطلبات ومشكلات التوصيل والإرجاع والاسترداد عبر المحادثة والهاتف ووسائل التواصل، مع فرق إضافية لمواسم التخفيضات.',
+    ideal_signals: ['expansion', 'seasonal_peak', 'cross_border', 'funding', 'complaints', 'hiring_cs', 'regional_hq', 'outsourcing'],
+    ideal_sectors: ['retail', 'logistics', 'travel'], ideal_types: ['private', 'startup', 'smb'],
+    proof_points: [], source_url: 'https://www.concentrix.com/services-solutions/',
+  },
+  {
+    key: 'back_office', name_en: 'Back-office & finance operations', name_ar: 'العمليات المساندة والمالية',
+    pitch_en: 'Finance and accounting, order and claims processing, onboarding and document operations — run by Arabic and English teams in the region.',
+    pitch_ar: 'المحاسبة والمالية ومعالجة الطلبات والمطالبات وتسجيل العملاء وإدارة المستندات، بفرق عربية وإنجليزية في المنطقة.',
+    ideal_signals: ['outsourcing', 'mna', 'new_entity', 'regional_hq', 'new_licence', 'expansion'],
+    ideal_sectors: ['bfsi', 'fintech', 'healthcare', 'retail', 'logistics', 'government', 'real_estate', 'utilities'], ideal_types: ['private', 'semi_government', 'government'],
+    proof_points: [], source_url: 'https://www.concentrix.com/services-solutions/',
+  },
+  {
+    key: 'tech_support', name_en: 'IT helpdesk & technical support', name_ar: 'مكتب المساعدة التقنية والدعم الفني',
+    pitch_en: 'First- and second-line support for your customers or employees, in Arabic and English, with 24/7 options.',
+    pitch_ar: 'دعم فني من المستويين الأول والثاني لعملائكم أو موظفيكم بالعربية والإنجليزية، مع خيار العمل على مدار الساعة.',
+    ideal_signals: ['outsourcing', 'expansion', 'new_licence', 'regional_hq', 'funding', 'new_entity'],
+    ideal_sectors: ['technology', 'telecom', 'fintech', 'retail', 'education', 'government'], ideal_types: ['private', 'startup', 'semi_government', 'government'],
+    proof_points: [], source_url: 'https://www.concentrix.com/services-solutions/',
+  },
+  {
+    key: 'data_ai', name_en: 'AI data & content operations (Arabic)', name_ar: 'خدمات بيانات الذكاء الاصطناعي والمحتوى (بالعربية)',
+    pitch_en: 'Arabic data annotation, AI output review and content operations, so AI products launch and run safely.',
+    pitch_ar: 'توسيم البيانات العربية ومراجعة مخرجات الذكاء الاصطناعي وعمليات المحتوى لإطلاق منتجات الذكاء الاصطناعي وتشغيلها بأمان.',
+    ideal_signals: ['gov_cx_programme', 'funding', 'new_entity', 'outsourcing', 'regional_hq'],
+    ideal_sectors: ['technology', 'government', 'media', 'telecom'], ideal_types: ['private', 'startup', 'government'],
+    proof_points: [], source_url: 'https://www.concentrix.com/services-solutions/',
+  },
 ];
 
 /**
@@ -205,6 +238,14 @@ const SOURCES = [
   ['rss', 'Daily News Egypt', 'https://www.dailynewsegypt.com/feed/', 'en', 'business_news', 3, false, true, false, 'Egypt coverage. Verified 2026-11-26: robots.txt permits. Headline+excerpt only.'],
   ['rss', 'Egypt Independent', 'https://www.egyptindependent.com/feed/', 'en', 'business_news', 3, false, true, false, 'Egypt coverage. Verified 2026-11-26: robots.txt permits. Headline+excerpt only.'],
   ['rss', 'Jordan News', 'https://www.jordannews.jo/rss', 'en', 'business_news', 3, false, true, false, 'Jordan coverage. Verified 2026-11-26: robots.txt permits. (Jordan Times disallows automated reading.)'],
+  // Added 2026-12-07 — wider business, retail and outsourcing coverage. Each verified: robots.txt permits, items returned. Headline+excerpt only.
+  ['rss', 'The National — economy', 'https://www.thenationalnews.com/arc/outboundfeeds/rss/category/business/economy/?outputType=xml', 'en', 'business_news', 4, false, true, false, 'Verified 2026-12-07.'],
+  ['rss', 'Khaleej Times — latest', 'https://www.khaleejtimes.com/stories.rss', 'en', 'business_news', 3, false, true, false, 'Verified 2026-12-07 (the older /rss endpoint is dead).'],
+  ['rss', 'Argaam — Saudi business (EN)', 'https://www.argaam.com/en/rss/ho-main-news?sectionid=1524', 'en', 'business_news', 4, false, true, false, 'KSA companies, retail, banks. Verified 2026-12-07.'],
+  ['rss', 'Saudi Gazette — business', 'https://www.saudigazette.com.sa/rssFeed/73', 'en', 'business_news', 3, false, true, false, 'Verified 2026-12-07.'],
+  ['rss', 'Daily News Egypt — business', 'https://www.dailynewsegypt.com/category/business/feed/', 'en', 'business_news', 3, false, true, false, 'Verified 2026-12-07.'],
+  ['rss', 'اليوم السابع — اقتصاد (Youm7 economy, Egypt)', 'https://www.youm7.com/rss/SectionRss?SectionID=297', 'ar', 'business_news', 3, false, true, false, 'Arabic Egypt economy. Verified 2026-12-07.'],
+  ['rss', 'Fintech News Middle East', 'https://www.fintechnews.ae/feed/', 'en', 'business_news', 3, false, true, false, 'Fintech launches, licences, funding. Verified 2026-12-07.'],
   // Official — feed endpoints found but returned no items from this probe; verify from UAE VM.
   ['rss', 'WAM — Emirates News Agency (EN)', 'https://www.wam.ae/en/rss', 'en', 'government', 5, true, false, false, 'Endpoint returned 200 but no <item> elements in probe. Verify feed URL & terms, then enable.'],
   ['rss', 'Dubai Media Office (EN)', 'https://www.mediaoffice.ae/en/rss', 'en', 'government', 5, true, false, false, 'Endpoint returned 200 but no items in probe. Verify.'],

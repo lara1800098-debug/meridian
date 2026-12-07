@@ -1,7 +1,7 @@
 export type Track = 'enterprise' | 'smb' | 'competitor' | 'against';
 
 export const SIGNAL_TYPES = {
-  gov_cx_programme: 'enterprise', cc_transformation: 'enterprise', tender: 'enterprise', tender_award: 'enterprise',
+  gov_cx_programme: 'enterprise', cc_transformation: 'enterprise', outsourcing: 'enterprise', tender: 'enterprise', tender_award: 'enterprise',
   regulation: 'enterprise', service_ratings: 'enterprise', regional_hq: 'enterprise', new_entity: 'enterprise',
   leader_appointed: 'enterprise', mna: 'enterprise', expansion: 'enterprise',
   hiring_cs: 'smb', funding: 'smb', new_licence: 'smb', cross_border: 'smb', complaints: 'smb', seasonal_peak: 'smb',
@@ -13,7 +13,7 @@ export const SIGNAL_TYPE_KEYS = Object.keys(SIGNAL_TYPES) as SignalType[];
 
 /** Base intent strength per signal type (0–100). An awarded tender > a vague strategy speech. */
 export const BASE_INTENT: Record<SignalType, number> = {
-  tender: 90, tender_award: 70, cc_transformation: 85, gov_cx_programme: 75, regulation: 65, service_ratings: 60,
+  tender: 90, tender_award: 70, cc_transformation: 85, outsourcing: 88, gov_cx_programme: 75, regulation: 65, service_ratings: 60,
   regional_hq: 70, new_entity: 65, leader_appointed: 60, mna: 50, expansion: 60,
   hiring_cs: 75, funding: 60, new_licence: 65, cross_border: 60, complaints: 55, seasonal_peak: 50,
   competitor_move: 55, budget_freeze: 0, sponsor_left: 0, tender_cancelled: 0, competitor_award: 0, insourcing: 0,

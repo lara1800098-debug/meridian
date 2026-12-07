@@ -7,6 +7,7 @@ import { FactTag, SuggestTag } from './ui';
 
 const PAINS: Record<string, { en: string; ar: string }> = {
   tender: { en: 'Formal procurement with fixed SLAs and evaluation weightings', ar: 'مشتريات رسمية بمستويات خدمة ومعايير تقييم محددة' },
+  outsourcing: { en: 'Moving work to an outside provider without disrupting customers or staff', ar: 'نقل الأعمال إلى مزود خارجي دون تعطيل العملاء أو الموظفين' },
   cc_transformation: { en: 'Modernising contact-centre operations while keeping service levels', ar: 'تحديث مركز الاتصال مع الحفاظ على مستويات الخدمة' },
   gov_cx_programme: { en: 'Delivering on a public CX / digital commitment with visible results', ar: 'تحقيق التزام علني بتجربة المتعاملين بنتائج ملموسة' },
   service_ratings: { en: 'Improving rated service channels quickly', ar: 'تحسين قنوات الخدمة المقيّمة بسرعة' },

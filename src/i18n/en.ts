@@ -31,7 +31,7 @@ const en = {
   tracks: { enterprise: 'Enterprise & Government', smb: 'SMB', competitor: 'Competitor', against: 'Against a deal', ALL: 'All tracks' },
   scores: { fit: 'Fit', intent: 'Intent', timing: 'Timing', access: 'Access', total: 'Score' },
   signalTypes: {
-    gov_cx_programme: 'Government CX / digital / AI programme', cc_transformation: 'Contact-centre transformation', tender: 'Tender / RFP published',
+    gov_cx_programme: 'Government CX / digital / AI programme', cc_transformation: 'Contact-centre transformation', outsourcing: 'Outsourcing / shared services', tender: 'Tender / RFP published',
     tender_award: 'Tender awarded', regulation: 'New regulation', service_ratings: 'Service ratings published', regional_hq: 'Regional HQ / market entry',
     new_entity: 'New entity / mega-project', leader_appointed: 'New CX / digital leader', mna: 'M&A / privatisation / IPO', expansion: 'Major expansion / launch',
     hiring_cs: 'Hiring customer-service roles', funding: 'Funding round', new_licence: 'New regulated licence', cross_border: 'Cross-border expansion',

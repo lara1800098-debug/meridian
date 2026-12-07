@@ -7,6 +7,7 @@ export type Evidence = { evidence: 'demand' | 'trigger'; kind: string; en: strin
 
 const CX = /customer (?:service|care|support|experience|happiness)|contact[- ]cent(?:er|re)|call[- ]cent(?:er|re)|\bCX\b|chatbot|virtual assistant|AI agents?|digital (?:services|platform|channels)|mobile app|خدمة (?:ال)?عملاء|مركز (?:ال)?اتصال|سعادة المتعاملين|خدمة المتعاملين|تجربة (?:ال)?(?:عملاء|متعاملين)|تطبيق|منصة رقمية/i;
 const PLAN = /\b(?:launch(?:es|ing)?|open(?:s|ing)?|set(?:s|ting)? up|establish(?:es|ing)?|build(?:s|ing)?|outsourc\w*|seek(?:s|ing)?|invites?|plans? to|to (?:launch|open|build|set up|establish|outsource|hire|recruit))\b.{0,50}(?:contact[- ]cent(?:er|re)|call[- ]cent(?:er|re)|customer (?:service|care|support|happiness) (?:cent(?:er|re)|operations|team)|service cent(?:er|re))|(?:تطلق|افتتاح|إنشاء|انشاء|تأسيس|إطلاق).{0,30}مركز (?:ال)?(?:اتصال|خدمة|سعادة)/i;
+const OUTSOURCE_PLAN = /\b(?:plans? to|plans? for|seek(?:s|ing)?|looking to|intends? to|will|to|invites? (?:bids|proposals|offers) (?:to|for))\s+(?:\w+\s+){0,2}outsourc\w*|\btender\b.{0,40}\boutsourc\w*|تعتزم (?:ال)?(?:إسناد|الاستعانة بمصادر خارجية)|تسعى (?:إلى|ل)(?:إسناد|الاستعانة)/i;
 const MANDATE = /\b(?:must|required to|mandat\w*|deadline|by (?:january|february|march|april|may|june|july|august|september|october|november|december|q[1-4]|20\d\d)|from (?:january|february|march|april|may|june|july|august|september|october|november|december) 20\d\d|comes? into (?:force|effect))\b|يلزم|إلزام|اعتباراً من|ابتداءً من|مهلة/i;
 const HIRE_SCALE = /\b\d{2,}\s*(?:\+\s*)?(?:new\s+)?(?:jobs|roles|positions|agents|staff|employees|vacancies)\b|\d{2,}\s*(?:وظيفة|موظف)/i;
 
@@ -14,6 +15,7 @@ export function demandEvidence(p: { type: string; title: string; excerpt?: strin
   const text = `${p.title} ${p.excerpt ?? ''}`;
   if (p.type === 'tender' && CX.test(text)) return { evidence: 'demand', kind: 'tender_news', en: 'A tender in our scope was announced', ar: 'أُعلن عن مناقصة ضمن نطاق خدماتنا' };
   if (p.type === 'hiring_cs' && (HIRE_SCALE.test(text) || /contact|call cent|customer/i.test(text))) return { evidence: 'demand', kind: 'hiring', en: 'They are hiring customer-service staff — capacity is needed now', ar: 'يوظفون في خدمة العملاء — الحاجة إلى الطاقة الاستيعابية قائمة الآن' };
+  if (OUTSOURCE_PLAN.test(text)) return { evidence: 'demand', kind: 'stated_plan', en: 'They have said they will outsource work we can take on', ar: 'أعلنوا أنهم سيسندون أعمالاً يمكننا تولّيها' };
   if (PLAN.test(text)) return { evidence: 'demand', kind: 'stated_plan', en: 'They have stated a plan to set up or expand customer operations', ar: 'أعلنوا خطة لإنشاء أو توسيع عمليات خدمة العملاء' };
   if (p.type === 'regulation' && CX.test(text) && MANDATE.test(text)) return { evidence: 'demand', kind: 'mandate', en: 'A rule requires customer-service changes by a date', ar: 'تشريع يلزم بتغييرات في خدمة العملاء بموعد محدد' };
   return { evidence: 'trigger', kind: p.type, en: 'A reason to reach out — no confirmed need yet. Qualify it in a call.', ar: 'سبب للتواصل — لا حاجة مؤكدة بعد. تحقق منها في اتصال.' };
