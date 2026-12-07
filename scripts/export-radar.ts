@@ -12,6 +12,7 @@ import { COUNTRIES, DELIVERY_COUNTRIES } from '../src/lib/taxonomy';
 import { buyerCheck, AR_ALIASES } from '../src/lib/engine/clean';
 import { briefFacts, counterpartOf } from '../src/lib/engine/brief';
 import { industryOf } from '../src/lib/engine/industry';
+import { luxuryMatch } from '../src/lib/engine/luxury';
 import { demandEvidence } from '../src/lib/engine/evidence';
 import { SERVICE_OFFERS, SERVICE_VALUE, type ServiceCat } from '../src/lib/engine/tenders';
 
@@ -284,7 +285,22 @@ for (const p of playsOut as any[]) Object.assign(p, briefFacts(p.org ?? null, p.
 // Industry: the account's own name and the headline outrank side mentions in the article body.
 for (const p of playsOut as any[]) if (!String(p.id).startsWith('T')) Object.assign(p, industryOf({ org: p.org, title: p.title, sector: p.sector }));
 for (const l of logosOut as any[]) Object.assign(l, industryOf({ org: l.name, title: l.updates?.[0]?.title, sector: l.sector }));
+// UAE luxury-retail watch: luxury houses and retailers active in the UAE in the last 120 days, from public articles.
+const luxRows = await sql`SELECT sn.title, sn.title_translated, sn.excerpt, sn.excerpt_translated, sn.url, sn.published_at, coalesce(src.name, '') AS outlet
+  FROM snapshots sn LEFT JOIN sources src ON src.id = sn.source_id WHERE NOT sn.is_demo AND coalesce(sn.published_at, sn.fetched_at) > now() - interval '120 days'`;
+const luxury = new Map<string, any>();
+for (const r of luxRows as any[]) {
+  const title = r.title_translated || r.title || '', ex = r.excerpt_translated || r.excerpt || '';
+  if (AR_TEXT.test(title)) continue;
+  const brand = luxuryMatch(title, ex); if (!brand) continue;
+  const e = luxury.get(brand) ?? { name: brand, country: 'AE', sector: 'retail', segment: 'luxury', updates: [] as any[] };
+  if (!e.updates.some((u: any) => u.title === title)) e.updates.push({ title, date: r.published_at ? new Date(r.published_at).toISOString().slice(0, 10) : null, url: r.url, outlet: r.outlet });
+  luxury.set(brand, e);
+}
+const luxuryOut = [...luxury.values()].map((e) => ({ ...e, updates: e.updates.sort((a: any, b: any) => String(b.date).localeCompare(String(a.date))).slice(0, 5) }))
+  .sort((a, b) => String(b.updates[0]?.date).localeCompare(String(a.updates[0]?.date)));
 const w = (f: string, d: unknown) => writeFileSync(path.join(outDir, f), JSON.stringify(d));
+w('luxury.json', luxuryOut);
 w('plays.json', playsOut); w('logos.json', logosOut); w('trends.json', trends); w('meta.json', meta);
-console.log(`✔ exported to ${outDir}: ${playsOut.length} plays, ${logosOut.length} logos (${meta.qualifying} qualify), ${trends.length} trends, ${articles} articles from ${sources} sources`);
+console.log(`✔ exported to ${outDir}: ${playsOut.length} plays, ${logosOut.length} logos (${meta.qualifying} qualify), ${trends.length} trends, ${luxuryOut.length} UAE luxury accounts, ${articles} articles from ${sources} sources`);
 await sql.end();

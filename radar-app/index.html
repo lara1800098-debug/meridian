@@ -184,6 +184,20 @@ html[data-theme="light"] .scope h1{color:#fff}
 .pill.lux{background:rgba(176,137,62,.16);color:#9a7428;border:1px solid rgba(176,137,62,.35)}
 .idot{display:inline-block;width:8px;height:8px;border-radius:50%;background:hsl(var(--h) 55% 45%);margin-inline-end:5px}
 .indtable{margin-top:18px;overflow-x:auto}.indtable table{width:100%;border-collapse:collapse;font-size:13.5px}.indtable th,.indtable td{padding:10px 14px;border-bottom:1px solid var(--line);text-align:start;white-space:nowrap}.indtable thead th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3)}
+.acchead{display:flex;gap:14px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:12px;margin-bottom:12px}
+.accscore{min-width:74px;text-align:center;border-radius:10px;padding:8px 6px;display:flex;flex-direction:column}.accscore b{font-size:15px}.accscore .num{font-size:12px;opacity:.75}
+.accscore.good{background:rgba(83,192,138,.15);color:var(--good)}.accscore.warn{background:rgba(229,174,70,.16);color:var(--warn)}.accscore.bad{background:rgba(240,115,123,.14);color:var(--bad)}
+.accparts{list-style:none;margin:6px 0 0;padding:0;font-size:12.5px;color:var(--ink-3);display:grid;gap:2px}.accparts .ok{color:var(--ink-2)}
+.timing{list-style:none;margin:6px 0 12px;padding:0;display:grid;gap:4px;font-size:13px}.timing li{padding:6px 10px;border-left:3px solid var(--line);background:var(--sea-soft);border-radius:0 8px 8px 0}.timing li.bad{border-color:var(--bad)}.timing li.good{border-color:var(--good)}.timing li.warn{border-color:var(--warn)}
+.cmlist{list-style:none;margin:6px 0 12px;padding:0;display:grid;gap:6px}.cm{display:flex;gap:10px;align-items:center;padding:8px 10px;border:1px dashed var(--line);border-radius:10px}.cm.known{border-style:solid}
+.cm>div{flex:1;min-width:0;display:flex;flex-direction:column}.cm small{color:var(--ink-3)}.cmn{width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--panel);display:grid;place-items:center;font-size:12px;flex:none}
+.steps{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px}.steps li{display:grid;grid-template-columns:78px 96px 1fr auto;gap:8px;align-items:center;padding:7px 10px;border-bottom:1px solid var(--line);font-size:13px}
+.steps time{font-family:var(--f-mono);font-size:12px;color:var(--ink-3)}.steps .own{font-weight:600;font-size:12px}.chn{color:var(--sea);font-size:11px;margin-inline-start:4px}
+@media (max-width:700px){.steps li{grid-template-columns:70px 1fr auto}.steps .own{grid-column:2}.steps .what{grid-column:1/-1}}
+.pread p{margin:4px 0;font-size:13.5px;line-height:1.5}.warnline{color:var(--bad);font-weight:500}
+.cboxes{display:grid;gap:10px;margin:12px 0}.cbox pre{white-space:pre-wrap;font-size:12.5px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:4px 0 6px;background:var(--sea-soft)}
+.aiplan{white-space:pre-wrap;font-size:13px;border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:10px}
+.conn ul{margin:4px 0;padding-inline-start:18px;font-size:13px}
 .access .atabs{margin-bottom:10px;flex-wrap:wrap}
 .routes{list-style:none;margin:0;padding:0;display:grid;gap:8px}.routes li{display:grid;grid-template-columns:64px 1fr;gap:10px;align-items:start;padding:10px 12px;border:1px solid var(--line);border-radius:10px}
 .routes p{margin:2px 0 0;font-size:13px;color:var(--ink-2);line-height:1.5}
@@ -536,7 +550,7 @@ const T = {
 /* ---------------- state ---------------- */
 const S = {
   lang: "en", olang: "en", cur: load("mer_cur2", "USD"), view: "radar",
-  plays: [], logos: [], trends: [], contacts: [], ocountry: "ALL", ocat: "ALL", oind: "ALL", ind: null, osort: "urgency", oshow: "open", osel: null, oto: "r0", osearch: "", oev: "all", lq: load("mer_lq2", "q"), lc: "ALL", lsearch: "", lintl: false, offers: {}, playState: {}, deals: [], settings: {}, sel: null, filter: load("mer_filter", "open"),
+  plays: [], logos: [], trends: [], contacts: [], ocountry: "ALL", ocat: "ALL", oind: "ALL", ind: null, luxury: [], osort: "urgency", oshow: "open", osel: null, oto: "r0", osearch: "", oev: "all", lq: load("mer_lq2", "q"), lc: "ALL", lsearch: "", lintl: false, offers: {}, playState: {}, deals: [], settings: {}, sel: null, filter: load("mer_filter", "open"),
   db: null, user: null, me: null, profiles: {}, sample: null, downloads: null, live: false, outLang: null,
 };
 function load(k, d) { try { return localStorage.getItem(k) ?? d; } catch { return d; } }
@@ -1279,85 +1293,222 @@ function accountBrief(p, cs, kind) {
       </dl></div>
   </section>`;
 }
-/* ---------- GET TO THE PERSON: routes in, where to find them, Concentrix connections ---------- */
-// Public industry events where buyers in each industry gather. Typical timing only — always check this year's dates.
+/* ---------- GET TO THE PERSON: a penetration plan built from this account's facts ---------- */
+// Public industry events where buyers gather. Typical timing only — always check this year's dates.
 const EVENTS = {
   healthcare: [["World Health Expo (WHX) Dubai — formerly Arab Health", "Dubai", "early in the year"], ["Global Health Exhibition", "Riyadh", "autumn"], ["Africa Health ExCon", "Cairo", "mid-year"]],
   fintech: [["Money20/20 Middle East", "Riyadh", "autumn"], ["Seamless Middle East", "Dubai", "spring"], ["Dubai FinTech Summit", "Dubai", "spring"], ["Abu Dhabi Finance Week", "Abu Dhabi", "December"]],
   bfsi: [["Money20/20 Middle East", "Riyadh", "autumn"], ["Abu Dhabi Finance Week", "Abu Dhabi", "December"], ["Seamless Middle East", "Dubai", "spring"]],
-  luxury: [["Seamless Middle East (retail & e-commerce)", "Dubai", "spring"], ["Brand launches and pop-ups around Dubai Shopping Festival and Riyadh Season", "Dubai / Riyadh", "winter"], ["GITEX Global (retail tech)", "Dubai", "October"]],
+  luxury: [["Seamless Middle East (retail & e-commerce)", "Dubai", "spring"], ["Brand launches and private previews around Dubai Shopping Festival", "Dubai", "winter"], ["Abu Dhabi Art and Art Dubai (luxury houses sponsor)", "Abu Dhabi / Dubai", "Nov / spring"]],
   government: [["World Government Summit", "Dubai", "February"], ["GITEX Global", "Dubai", "October"], ["LEAP", "Riyadh", "early in the year"], ["Cairo ICT", "Cairo", "November"]],
   tech: [["GITEX Global", "Dubai", "October"], ["LEAP", "Riyadh", "early in the year"], ["Cairo ICT", "Cairo", "November"]],
   travel: [["Arabian Travel Market", "Dubai", "spring"], ["Future Hospitality Summit", "Riyadh", "spring"]],
   real_estate: [["Cityscape Global", "Riyadh", "autumn"], ["Cityscape Egypt", "Cairo", "varies"]],
   other: [["GITEX Global", "Dubai", "October"], ["LEAP", "Riyadh", "early in the year"]],
 };
-// Which Concentrix leader is the natural peer for the person's role (a role, never a named person).
-function peerFor(title = "") {
+// Reading a job title: how senior, and what the person is measured on.
+function readTitle(title = "") {
   const t = title.toLowerCase();
-  if (/chief executive|ceo|managing director|founder|president|chairman|director general|secretary general/.test(t)) return ["Concentrix country or MET regional leader", "Top executives take a first meeting with a peer, not with sales. Ask your MET leader to send a two-line note."];
-  if (/operat|coo|service|contact cent|customer care|happiness/.test(t)) return ["Concentrix operations / delivery leader", "Operations leaders trust people who have run large service floors. Offer a site walk-through with our delivery head."];
-  if (/experience|cx|customer|client|patient|clientel/.test(t)) return ["Concentrix CX consulting lead", "Lead with an outside-in view of their service, not a pitch: a short CX health check finding."];
-  if (/financ|cfo|revenue|collect|credit|account/.test(t)) return ["Concentrix finance & back-office solutions lead", "Talk cost per transaction, cash collected and working capital — CFO language."];
-  if (/digital|technolog|information|cio|cto|cdo|data|ai|innovation/.test(t)) return ["Concentrix technology / iX solutions lead", "Bring a working demo (iX Hello, iX Hero) and talk integration, data and security."];
-  if (/procure|purchas|sourcing|tender|contract/.test(t)) return ["Concentrix bid / deal-desk lead", "Procurement wants compliance, references and clear pricing. Use the formal channel only."];
-  if (/hr|people|talent|human/.test(t)) return ["Concentrix talent / workforce leader", "Talk nationalisation, hiring speed and training academies."];
-  return ["Concentrix MET account leader for this industry", "Pick the most senior colleague with a reason to call: a shared client, event or partner."];
+  const lvl = /chairman|board|vice chair/.test(t) ? "board" : /chief|ceo|cfo|coo|cio|cto|cdo|cco|president|managing director|general manager|director general|secretary general|founder|executive director/.test(t) ? "csuite" : /vp|vice president|director|head/.test(t) ? "director" : t ? "manager" : "unknown";
+  const fn = /procure|purchas|sourcing|tender|contract/.test(t) ? "procurement" : /operat|coo|service|contact cent|customer care|happiness|patient access/.test(t) ? "ops" : /experience|cx|customer|client|patient|clientel/.test(t) ? "cx"
+    : /financ|cfo|revenue|collect|credit/.test(t) ? "finance" : /digital|technolog|information|cio|cto|cdo|data|\bai\b|innovation/.test(t) ? "tech" : /commercial|sales|marketing|cco|growth|e-?commerce|retail/.test(t) ? "commercial" : /\bhr\b|people|talent|human/.test(t) ? "hr" : "exec";
+  return { lvl, fn };
 }
+const FN_FOCUS = { exec: "growth, reputation and cost — in one page and one number", ops: "service levels, cost per contact, staffing and peaks", cx: "satisfaction and complaints, repeat contacts, digital adoption", finance: "cost to serve, cash collected and turning fixed cost into variable", tech: "integration, data security and AI that works in Arabic", commercial: "conversion, revenue per customer and retention", hr: "hiring speed, nationalisation targets and attrition", procurement: "compliance, references and total cost" };
+const FN_OUTCOME = { exec: "grow without adding fixed cost", ops: "hold service levels through peaks without over-hiring", cx: "cut complaints and repeat contacts", finance: "lower cost to serve and collect more, faster", tech: "put AI and automation into service safely", commercial: "convert and keep more customers", hr: "hire and train Arabic-speaking teams fast", procurement: "run a clean, low-risk supplier process" };
+const LVL_HOW = {
+  board: ["Rarely takes vendor meetings. Decides on a peer's recommendation and a one-page view.", "Never cold-pitch. Reach through a Concentrix leader of equal rank, a board-level contact or an event — and win their executive team first."],
+  csuite: ["Delegates evaluation, but sets direction. Gives 20 minutes to a peer or to a sharp idea tied to their own news.", "Open with a peer note or a 3-line message on their news. Ask for 20 minutes, offer something concrete (findings, a visit)."],
+  director: ["Owns the problem and recommends the budget. Wants proof, references and a low-risk start.", "Reachable directly: LinkedIn note, email and a follow-up call. Lead with a small pilot or free check."],
+  manager: ["Feels the pain daily and can become your champion — but cannot sign.", "Help them build the internal case: numbers, a pilot plan and a slide they can forward upward."],
+  unknown: ["Name not known yet.", "Find the person first (see Where to find them), then come back to this plan."],
+};
+const TRIG_MIND = {
+  expansion: ["Opening new capacity on time without service slipping.", "staff are hired 2–3 months before an opening — talk now, before they hire in-house"],
+  regional_hq: ["Serving a new market well from day one.", "the first 3–6 months, while the operating model is being set"],
+  cross_border: ["Serving a new market well from day one.", "the first 3–6 months, while the operating model is being set"],
+  mna: ["Bringing customers, systems and teams together without losing any of them.", "before the integration plan is locked — usually the first 3–6 months after the announcement"],
+  funding: ["Hitting the growth targets the investors just paid for.", "the next 3–6 months, while the new money turns into hiring"],
+  leader_appointed: ["Showing quick wins in the first 100 days.", "the leader's first 100 days, when partners are reviewed"],
+  new_licence: ["Launching on time and compliant.", "before launch — support and complaints handling must be ready on day one"],
+  new_entity: ["Standing up operations from zero.", "the set-up phase, before permanent teams exist"],
+  gov_cx_programme: ["Delivering visible results on a public promise.", "now — budgets follow announced programmes"],
+  service_ratings: ["Lifting published scores.", "before the next rating cycle"],
+  regulation: ["Being compliant by the deadline.", "before the compliance date"],
+  seasonal_peak: ["Absorbing a short peak without permanent hires.", "6–10 weeks before the peak"],
+  complaints: ["Stopping public pressure fast.", "now — while the problem is visible"],
+  hiring_cs: ["Getting capacity now instead of slow hiring.", "while the roles are still open"],
+  outsourcing: ["Choosing the right partner on the right terms.", "before the shortlist closes"],
+  cc_transformation: ["Changing the model without breaking today's service.", "while the design is still open"],
+  tender: ["Running a clean, compliant procurement.", "before the submission deadline"],
+  tender_award: ["Delivering the awarded scope well.", "now — follow-on and support scope is still open"],
+  tender_renewal: ["Shaping the next contract.", "6–9 months before renewal, while requirements are written"],
+};
+// Approximate Ramadan start dates (moon-sighting can move them by a day or two).
+const RAMADAN = ["2027-02-08", "2028-01-28", "2029-01-16"];
+const WORKWEEK = { AE: "Mon–Fri (government Friday is half-day)", SA: "Sun–Thu", EG: "Sun–Thu", JO: "Sun–Thu" };
+const CHAMPION = { healthcare: "Head of Patient Access / Contact Centre", fintech: "Head of Customer Operations", luxury: "Director of Clienteling & CRM", government: "Director of Customer Happiness", bfsi: "Head of Customer Service", travel: "Head of Reservations & Customer Care", tech: "Head of Customer Support", real_estate: "Head of Customer Relations", other: "Head of Customer Service" };
+const PARTNER = { healthcare: "hospital information / EMR and patient-engagement platforms", fintech: "core banking, card processing and KYC vendors", bfsi: "core banking and CRM vendors", luxury: "clienteling, CRM and e-commerce platforms", government: "government CRM, omnichannel and AI platforms", tech: "CRM, cloud and contact-centre platforms", travel: "booking, CRM and contact-centre platforms", real_estate: "CRM and property-management platforms", other: "CRM, cloud and contact-centre platforms" };
 const gsearch = (q) => `https://www.google.com/search?q=${encodeURIComponent(q)}`;
 const lipost = (q) => `https://www.linkedin.com/search/results/content/?keywords=${encodeURIComponent(q)}`;
-const PATH_STATUS = [["idea", "Idea"], ["asked", "Asked colleague"], ["intro", "Intro made"], ["meeting", "Meeting booked"], ["dead", "Dead end"]];
-function accessBrief(p, rcpt) {
-  const org = p.org || "the organisation", who = rcpt.name || rcpt.title || "the buyer", title = rcpt.title || "";
-  const ik = typeof indOf === "function" ? indOf(p) : "other", ind = INDK?.[ik];
-  const [peer, peerWhy] = peerFor(title);
-  const src = (p.sources || []).map((s) => safeUrl(s.url)).find(Boolean);
-  const namedHere = rcpt.name && (p.people || []).find((x) => x.name === rcpt.name);
+const PATH_STATUS = [["idea", "To do"], ["asked", "Asked / sent"], ["intro", "Intro made"], ["meeting", "Meeting booked"], ["dead", "Dead end"]];
+const shortNews = (p) => { const t = p.title.replace(/\s*[|–—-]\s*[^|–—-]+$/, ""); return t.length > 90 ? t.slice(0, 88).replace(/\s+\S*$/, "") + "…" : t; };
+const addD = (n) => fmtDate(new Date(Date.now() + n * 864e5));
+
+function accessModel(p, rcpt) {
+  const org = p.org || "the organisation", ik = indOf(p), ind = INDK[ik], cs = catsOf(p), kind = orgKind(p);
   const gov = p.sector === "government", tender = isTender(p);
-  const tab = S.atab || "routes";
-  const pipeSame = S.deals.filter((d) => (d.status || "open") === "open" && d.org && d.org !== p.org && S.logos.some((l) => l.name === d.org && indOf(l) === ik)).slice(0, 4);
-  const sameInd = S.logos.filter((l) => l.name !== p.org && indOf(l) === ik && l.country === p.country && l.qualifies && !l.international).slice(0, 5);
-  const routes = [
-    tender && ["Formal channel first", "This is a live tender. Use only the clarification questions and contacts named in the tender documents — side contact with the evaluation team can disqualify the bid. Warm routes below are for the wider relationship after award.", "high"],
-    ["Warm intro through a mutual connection", `Open ${who}'s LinkedIn and check 2nd-degree connections. A colleague who knows them can forward a two-line note — reply rates are far higher than a cold email.`, "high"],
-    ["Executive peer-to-peer", `Match ${title || "their role"} with a ${peer}. ${peerWhy}`, "high"],
-    namedHere || src ? ["Open with their own news", `${rcpt.name ? rcpt.name + " was named in" : "Start from"} "${p.title.slice(0, 110)}${p.title.length > 110 ? "…" : ""}". Congratulate, add one useful point, ask one question. Engage with their LinkedIn posts for a week or two before the ask.`, "med"] : null,
-    ["Invite them to see it, not hear it", "Offer a Dubai experience-centre visit or a live demo of a floor running their kind of work. Senior buyers accept visits more readily than sales meetings.", "med"],
-    ["Give before you ask", `Offer a free 2-week outside-in CX check of ${org}'s channels (mystery calls, chat, app reviews) and share the findings in a 20-minute call.`, "med"],
-    ind?.featured || EVENTS[ik] ? ["Meet them where they gather", `Check the speaker and exhibitor lists of the events below for ${org}. Book a 15-minute meeting before the event — calendars fill early.`, "med"] : null,
-    ["Through a technology partner", `If ${org} is rolling out a new contact-centre, CRM or cloud platform, the vendor's account team often needs a delivery partner and can introduce us.`, "low"],
-    ["The side door", `Reach the person one level below ${who} who lives with the problem daily (see "Roles we should reach"). They become your internal champion and bring you up.`, "low"],
-    gov && ["Government etiquette", "Request meetings through the entity's official channel or the director's office, ideally referencing a public programme they announced. Register as a supplier on their official portal if required.", "low"],
-  ].filter(Boolean);
-  const find = [
-    src && [`The article${rcpt.name ? " that names " + rcpt.name : ""}`, src, "Read their exact words: reuse them in your opener."],
-    [`${who} on LinkedIn`, li(`${rcpt.name || title} ${org}`), "Check mutual connections, past employers and recent posts."],
-    rcpt.name && [`${rcpt.name}'s recent posts`, lipost(`${rcpt.name}`), "What they post about is what they care about this quarter."],
-    rcpt.name && ["Talks, panels and interviews", gsearch(`"${rcpt.name}" ${org} (speaker OR panel OR interview OR keynote)`), "A quote from their own talk is the strongest opener there is."],
-    [`${org} leadership & newsroom`, gsearch(`${org} leadership team OR newsroom OR press release`), "Confirm the current title — people move fast."],
-    [`${org} annual report / strategy`, gsearch(`${org} annual report OR strategy 2030 customer experience`), "Find their stated goals and link your pitch to one of them."],
-  ].filter(Boolean);
-  const ev = (EVENTS[ik] || EVENTS.other).map(([n, c, w]) => `<li><b>${esc(n)}</b> <span class="small">${esc(c)} · typically ${esc(w)}</span> <a class="cite" href="${esc(gsearch(n + " " + new Date().getFullYear() + " speakers"))}" target="_blank" rel="noopener noreferrer">speakers ↗</a></li>`).join("");
-  const ask = `Hi all — does anyone know ${rcpt.name ? rcpt.name + (title ? ", " + title : "") : "anyone senior in " + (title || "customer operations")} at ${org}${p.country ? " (" + (MK[p.country]?.[0] || p.country) + ")" : ""}?\nWhy now: ${p.title}\nLooking for a warm intro or 10 minutes of context. Ex-${org} colleagues, shared clients or partners on the account all help. Thanks!`;
+  const people = (p.people || []).map((x, i) => ({ ...x, ...readTitle(x.title), to: "n" + i }));
+  const ours = contactsFor(p).map((c) => ({ name: c.name, title: c.title || "", note: c.note, ...readTitle(c.title), to: "c" + c.id, ours: true }));
+  const r = { ...rcpt, ...readTitle(rcpt.title || "") };
+  const mind = TRIG_MIND[p.type] || ["Growing without adding fixed cost.", "the next quarter"];
   const paths = (S.playState[p.id] || {}).paths || [];
-  const plist = paths.map((x, i) => `<li class="path"><div><b dir="auto">${esc(x.via)}</b><small dir="auto">${esc(x.how || "")}</small></div><select data-pathst="${i}" aria-label="Status">${PATH_STATUS.map(([k, l]) => `<option value="${k}" ${x.st === k ? "selected" : ""}>${l}</option>`).join("")}</select><button class="linkbtn" data-pathdel="${i}" aria-label="Remove">✕</button></li>`).join("");
-  const body = tab === "routes" ? `<ol class="routes">${routes.map(([h, d, w]) => `<li><span class="rw ${w}">${w === "high" ? "Best" : w === "med" ? "Strong" : "Also"}</span><div><b>${esc(h)}</b><p>${esc(d)}</p></div></li>`).join("")}</ol>`
-    : tab === "find" ? `<ul class="finds">${find.map(([h, u, d]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener noreferrer"><b>${esc(h)} ↗</b></a><span>${esc(d)}</span></li>`).join("")}</ul>
-        <div class="label" style="margin-top:12px">Events where ${esc(ind?.en || "this industry")} buyers gather</div><ul class="evs">${ev}</ul>
-        <p class="small" style="color:var(--ink-3)">Links open a search in your own browser. Meridian does not collect personal contact details — use business channels only.</p>`
-    : `<div class="conn">
-        <div><div class="label">1 · Ex-${esc(org)} people now at Concentrix</div><p class="small">Former employees know who decides and how. Search, then message them internally.</p><a class="btn sm" href="${esc(li(`Concentrix ${org}`))}" target="_blank" rel="noopener noreferrer">Find Concentrix people with ${esc(org)} in their history ↗</a></div>
-        <div><div class="label">2 · Your peer for ${esc(who)}</div><p class="small"><b>${esc(peer)}</b> — ${esc(peerWhy)}</p></div>
-        <div><div class="label">3 · Accounts you can use as references</div>${pipeSame.length ? `<p class="small">Same industry, already in our pipeline — ask the deal owner for context:</p><div class="looks">${pipeSame.map((d) => `<span class="look q">${esc(d.org)}</span>`).join("")}</div>` : ""}<p class="small">Name a Concentrix client in ${esc(ind?.en || "this industry")}${p.country ? " in " + esc(MK[p.country]?.[0] || p.country) : ""} only with the account owner's OK.${sameInd.length ? " Peers they watch: " + sameInd.map((l) => esc(l.name)).join(", ") + "." : ""}</p></div>
-        <div><div class="label">4 · Ask the team</div><pre class="askpre">${esc(ask)}</pre><button class="btn sm" id="copyAsk">Copy internal ask</button></div>
-      </div>`;
-  return `<section class="ab access"><h3><span class="abn">5</span>Get to ${esc(rcpt.name || "the person")}</h3>
-    <p class="small" style="margin:0 0 10px;color:var(--ink-3)">Email alone rarely opens a door. Pick two or three routes and run them in parallel. Choose who to target under "Points of contact" (Write to).</p>
-    <div class="seg atabs">${[["routes", "Routes in"], ["find", "Where to find them"], ["conn", "Concentrix connections"]].map(([k, l]) => `<button data-atab="${k}" aria-pressed="${tab === k}">${l}</button>`).join("")}</div>
-    <div class="abody">${body}</div>
+  const deal = dealFor(p.org || "");
+  const peersInPipe = S.deals.filter((d) => (d.status || "open") === "open" && d.org && d.org !== p.org && S.logos.some((l) => l.name === d.org && indOf(l) === ik));
+  // Buying committee: who signs, who champions, who checks the tech, who buys.
+  const pick = (f) => [...ours, ...people].find(f);
+  const econ = pick((x) => ["board", "csuite"].includes(x.lvl) && ["exec", "finance"].includes(x.fn)) || pick((x) => ["board", "csuite"].includes(x.lvl));
+  const champ = pick((x) => ["ops", "cx", "commercial"].includes(x.fn) && x !== econ);
+  const techp = pick((x) => x.fn === "tech" && x !== econ);
+  const proc = pick((x) => x.fn === "procurement");
+  const econRole = gov ? "Director General / Executive Director" : kind === "start" ? "Co-founder / CEO" : cs[0].k === "ops" ? "CFO / COO" : "CEO / COO";
+  const committee = [
+    { k: "champion", label: "Champion", why: "lives with the problem and sells you inside", who: champ, role: CHAMPION[ik] || CHAMPION.other },
+    { k: "econ", label: "Economic buyer", why: "signs the budget", who: econ, role: econRole },
+    { k: "tech", label: "Technical", why: "checks systems, data and security", who: techp, role: "CIO / Chief Digital Officer" },
+    { k: "proc", label: "Procurement", why: gov || tender ? "runs the formal process — mandatory here" : "joins at contract stage", who: proc, role: "Head of Procurement" },
+  ];
+  const order = tender ? ["proc", "champion", "tech", "econ"] : ["champion", "tech", "econ", "proc"];
+  committee.sort((a, b) => order.indexOf(a.k) - order.indexOf(b.k));
+  // Access score: how warm the way in is today, and what would warm it up.
+  const best = paths.reduce((m, x) => Math.max(m, { meeting: 4, intro: 3, asked: 1 }[x.st] || 0), 0);
+  const parts = [
+    [ours.length, 30, `${ours.length} contact${ours.length > 1 ? "s" : ""} of ours at ${org}`, "Add anyone your team knows at " + org + " under Points of contact"],
+    [best >= 3, best === 4 ? 40 : 30, best === 4 ? "Meeting booked" : "Intro made", "Log a warm route in the tracker below"],
+    [best === 1, 10, "Colleagues asked", "Post the internal ask (Connections tab)"],
+    [!!deal, 15, "Already in our pipeline", null],
+    [people.length, 10, `${people.length} decision-maker${people.length > 1 ? "s" : ""} named in the news`, "Find the champion's name (Where to find them)"],
+    [peersInPipe.length, 10, `${peersInPipe.length} ${ind?.en || ""} peer${peersInPipe.length > 1 ? "s" : ""} in our pipeline to reference`, null],
+  ];
+  const score = Math.min(100, parts.reduce((a, [ok, n]) => a + (ok ? n : 0), 0));
+  const temp = score >= 50 ? ["Hot", "good", "You have a warm way in — use it this week."] : score >= 20 ? ["Warm", "warn", "Partly warm — turn one route into an intro."] : ["Cold", "bad", "No warm route yet — start with the internal ask and the champion."];
+  // Timing
+  const seen = seenDate(p), age = seen ? Math.round((Date.now() - new Date(seen).getTime()) / 864e5) : null;
+  const ram = RAMADAN.map((d) => new Date(d)).find((d) => d.getTime() > Date.now() - 30 * 864e5);
+  const toRam = ram ? Math.round((ram.getTime() - Date.now()) / 864e5) : null;
+  const timing = [
+    p.deadline ? [`Deadline ${fmtDate(p.deadline)}`, "Everything below must fit before it.", "bad"] : null,
+    [`Window: ${mind[1]}`, age != null ? `The news is ${age} day${age === 1 ? "" : "s"} old — ${age <= 14 ? "early: be first in." : age <= 60 ? "still fresh: move this week." : "aging: lead with a new angle, not the old news."}` : "", age != null && age <= 14 ? "good" : "warn"],
+    toRam != null && toRam > -30 && toRam < 75 ? [toRam > 0 ? `Ramadan starts around ${fmtDate(ram)} (≈${toRam} days)` : "Ramadan is on now", toRam > 0 ? "Book first meetings before it; during Ramadan keep meetings short and in the morning." : "Keep meetings short and in the morning; good time for warm, low-pressure notes.", "warn"] : null,
+    WORKWEEK[p.country] ? [`${MK[p.country][0]} work week: ${WORKWEEK[p.country]}`, "Send messages early in their week, mid-morning local time.", ""] : null,
+  ].filter(Boolean);
+  return { org, ik, ind, cs, kind, gov, tender, people, ours, r, mind, committee, score, temp, parts, timing, paths, peersInPipe, deal };
+}
+
+const FIRST_FEEL = { mna: "customer service during the integration — waiting times and repeat calls", expansion: "service levels at the new sites and channels", regional_hq: "serving customers in the new market from day one", funding: "support queues as the customer base grows", leader_appointed: "the review of how customer operations are run", gov_cx_programme: "the front line — waiting times and unresolved requests", service_ratings: "the front line — waiting times and unresolved requests", complaints: "escalations and repeat complaints", new_licence: "onboarding and complaints handling at launch", new_entity: "standing up service before permanent teams exist", regulation: "how customer contacts are handled and recorded", seasonal_peak: "abandoned calls and slow replies at the peak", default: "customer service — waiting times and repeat contacts" };
+// Ready-to-send texts, built only from the account's facts.
+function accessTexts(p, m) {
+  const first = (m.r.name || "").split(/\s+/)[0] || "";
+  const mk = MK[p.country]?.[0] || "the region", sector = (m.ind?.en || "your industry").toLowerCase();
+  const outcome = FN_OUTCOME[m.r.fn] || FN_OUTCOME.exec;
+  const linote = `${first ? first + ", c" : "C"}ongratulations to you and the team on the news: "${shortNews(p)}". I work with ${sector} teams in ${mk} at Concentrix on how to ${outcome}. Would value connecting.`.slice(0, 300);
+  const peer = `${m.r.name || "[Name]"} — introducing [Colleague], who leads our ${sector} work in ${mk}. With ${m.org}'s news (${shortNews(p)}), I thought 20 minutes on how teams ${outcome} could be useful. [Colleague] will follow up to find a time.`;
+  const ask = `Hi all — does anyone know ${m.r.name ? m.r.name + (m.r.title ? ", " + m.r.title : "") : "anyone senior in customer operations"} at ${m.org} (${mk})?\nWhy now: ${shortNews(p)}\nLooking for a warm intro or 10 minutes of context. Ex-${m.org} colleagues, shared clients or partners on the account all help. Thanks!`;
+  const call = `${first || "Hi"}, it's [Your name] from Concentrix. I saw the news — ${shortNews(p)}. In our experience that shows up first in ${FIRST_FEEL[p.type] || FIRST_FEEL.default}. We ran a quick outside-in check of ${m.org}'s channels and have three findings — worth 15 minutes this week?`;
+  return { li: linote, peer, ask, call };
+}
+
+// Dated, multi-threaded plan: who does what, on which channel, and when.
+function accessSteps(p, m) {
+  const ch = m.committee.find((c) => c.k === "champion"), ec = m.committee.find((c) => c.k === "econ");
+  const nm = (c) => c.who?.name || c.role;
+  const senior = ["board", "csuite"].includes(ec.who?.lvl || "csuite");
+  const S2 = [];
+  if (m.tender) {
+    S2.push([0, "You", "Read the tender documents; send clarification questions through the portal before the Q&A deadline", "Formal"]);
+    S2.push([0, "You", "Contact only the person named in the tender — no side contact with evaluators", "Formal"]);
+    S2.push([2, "Bid lead", "Line up 2 references in the same industry and market", "Internal"]);
+  }
+  S2.push([0, "You", "Post the internal ask in the team chat (Connections tab)", "Internal"]);
+  S2.push([0, "You", ch.who ? `Check mutual LinkedIn connections with ${nm(ch)} and ${nm(ec)}` : `Find the ${ch.role} at ${m.org} on LinkedIn; check mutual connections with them and ${nm(ec)}`, "LinkedIn"]);
+  if (m.gov && !m.tender) S2.push([1, "MET leader", `Formal letter to the office of ${nm(ec)} requesting 30 minutes, referencing their published programme`, "Letter"]);
+  else if (senior && !m.tender) S2.push([2, "MET leader", `Peer note to ${nm(ec)} (copy the forwardable intro)`, "Peer"]);
+  S2.push([1, "You", `LinkedIn connection note to ${nm(ch)}`, "LinkedIn"]);
+  S2.push([2, "CX consulting", `Outside-in check of ${m.org}: 5 mystery contacts on phone, chat and app reviews`, "Prep"]);
+  S2.push([5, "You", `Call ${nm(ch)} with 3 findings from the check (call script)`, "Phone"]);
+  S2.push([6, "You", `Email follow-up with a one-page summary they can forward to ${nm(ec)}`, "Email"]);
+  if (p.country === "AE" || m.ik === "luxury") S2.push([9, "You", `Invite ${nm(ch)} and team to the Dubai experience centre or a live demo`, "Visit"]);
+  S2.push([12, "MET leader", `Executive touch with ${nm(ec)}: findings + one proposal for a low-risk pilot`, "Peer"]);
+  S2.push([21, "You", "Decide: proposal, pilot or park with a re-check date", "Review"]);
+  return S2.sort((a, b) => a[0] - b[0]);
+}
+
+function accessBrief(p, rcpt) {
+  const m = accessModel(p, rcpt), tx = accessTexts(p, m), steps = accessSteps(p, m);
+  const tab = S.atab || "plan", who = m.r.name || m.r.title || "the buyer";
+  const copyBox = (id, label, text) => `<div class="cbox"><div class="label">${esc(label)}</div><pre id="${id}">${esc(text)}</pre><button class="btn sm" data-copyel="#${id}">Copy</button></div>`;
+  const tracked = new Set(m.paths.map((x) => x.via));
+  const comm = m.committee.map((c, i) => `<li class="cm ${c.who ? "known" : ""}"><span class="cmn">${i + 1}</span><div><span class="label">${esc(c.label)}</span> <small>· ${esc(c.why)}</small><b dir="auto">${c.who ? esc(c.who.name) : esc(c.role)}</b>
+      <small>${c.who ? `${esc(c.who.title || "")} · ${c.who.ours ? "our contact" : "named in the news"}` : "to find"}</small></div>
+      <div class="pocact">${c.who ? `<button class="btn sm" data-to="${esc(c.who.to)}">Target</button>` : `<a class="cite" href="${esc(li(`${c.role.split(" / ")[0]} ${m.org}`))}" target="_blank" rel="noopener noreferrer">Find ↗</a>`}</div></li>`).join("");
+  const plan = `<div class="acchead"><div class="accscore ${m.temp[1]}"><b>${m.temp[0]}</b><span class="num">${m.score}</span></div><div><b>${esc(m.temp[2])}</b>
+      <ul class="accparts">${m.parts.map(([ok, , yes, no]) => ok ? `<li class="ok">✓ ${esc(yes)}</li>` : no ? `<li>○ ${esc(no)}</li>` : "").join("")}</ul></div></div>
+    <div class="label">Timing</div><ul class="timing">${m.timing.map(([h, d, tone]) => `<li class="${tone}"><b>${esc(h)}</b>${d ? ` — ${esc(d)}` : ""}</li>`).join("")}</ul>
+    <div class="label">Buying committee — work it in this order</div><ol class="cmlist">${comm}</ol>
+    <div class="label">Next 3 weeks</div><ol class="steps">${steps.map(([d, own, what, chn]) => `<li><time>${d === 0 ? "Today" : esc(addD(d))}</time><span class="own">${esc(own)}</span><span class="what">${esc(what)} <small class="chn">${esc(chn)}</small></span>${tracked.has(what) ? `<span class="pill good">Tracked</span>` : `<button class="btn sm" data-atrack="${esc(what)}" data-aown="${esc(own)}">+ Track</button>`}</li>`).join("")}</ol>`;
+  const lvlHow = LVL_HOW[m.r.lvl];
+  const person = `<div class="pread"><div><div class="label">${esc(who)}${m.r.title && m.r.name ? " · " + esc(m.r.title) : ""}</div>
+      <p><b>On their mind:</b> ${esc(m.mind[0])}</p><p><b>Measured on:</b> ${esc(FN_FOCUS[m.r.fn])}.</p><p><b>How they buy:</b> ${esc(lvlHow[0])}</p><p><b>Best way in:</b> ${esc(lvlHow[1])}</p>
+      ${m.r.lvl === "board" ? `<p class="warnline">Don't start here. Win ${esc(m.committee.find((c) => c.k === "champion").who?.name || "the champion")} first, then reach ${esc(m.r.name || "them")} through a peer.</p>` : ""}</div></div>
+    <div class="cboxes">${copyBox("txLi", m.r.lvl === "board" ? "LinkedIn note (≤300 characters) — send only after the peer intro" : "LinkedIn connection note (≤300 characters)", tx.li)}${copyBox("txPeer", "Forwardable intro — for a colleague or MET leader to send", tx.peer)}${copyBox("txCall", "Call opener (20 seconds)", tx.call)}</div>
+    ${S.sample ? `<button class="btn brass" id="aiPlan">Tailor this plan with AI</button>${(S.playState[p.id] || {}).aiPlan ? `<pre class="aiplan">${esc(S.playState[p.id].aiPlan)}</pre>` : ""}` : ""}`;
+  const src = (p.sources || []).map((s) => safeUrl(s.url)).find(Boolean);
+  const finds = [
+    src && [`The article${m.r.name ? " that names " + m.r.name : ""}`, src, "Read their exact words and reuse them in your opener."],
+    [`${who} on LinkedIn`, li(`${m.r.name || m.r.title || ""} ${m.org}`), "Mutual connections, past employers, recent posts."],
+    m.r.name && [`${m.r.name}'s recent posts`, lipost(m.r.name), "What they post about is what they care about this quarter."],
+    m.r.name && ["Talks, panels and interviews", gsearch(`"${m.r.name}" ${m.org} (speaker OR panel OR interview OR keynote)`), "A line from their own talk is the strongest opener there is."],
+    [`${m.org} leadership & newsroom`, gsearch(`${m.org} leadership team OR newsroom OR press release`), "Confirm the current title — people move fast."],
+    [`${m.org} strategy & annual report`, gsearch(`${m.org} annual report OR strategy customer experience`), "Tie your pitch to one of their stated goals."],
+  ].filter(Boolean);
+  const ev = (EVENTS[m.ik] || EVENTS.other).map(([n, c, w]) => `<li><b>${esc(n)}</b> <span class="small">${esc(c)} · typically ${esc(w)}</span> <a class="cite" href="${esc(gsearch(n + " " + new Date().getFullYear() + " speakers"))}" target="_blank" rel="noopener noreferrer">speakers ↗</a></li>`).join("");
+  const find = `<ul class="finds">${finds.map(([h, u, d]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener noreferrer"><b>${esc(h)} ↗</b></a><span>${esc(d)}</span></li>`).join("")}</ul>
+    <div class="label" style="margin-top:12px">Where ${esc(m.ind?.en || "these")} buyers gather</div><ul class="evs">${ev}</ul>
+    <p class="small" style="color:var(--ink-3)">Links open a search in your own browser. Meridian does not collect personal contact details — use business channels only.</p>`;
+  const sameNote = S.contacts.filter((c) => c.note && m.org && c.note.toLowerCase().includes(m.org.toLowerCase().split(/\s+/)[0]) && !m.ours.some((o) => o.name === c.name));
+  const conn = `<div class="conn">
+      <div><div class="label">Our people at ${esc(m.org)}</div>${m.ours.length ? `<ul>${m.ours.map((o) => `<li><b>${esc(o.name)}</b> ${esc(o.title)}${o.note ? ` — <i>${esc(o.note)}</i>` : ""}</li>`).join("")}</ul>` : `<p class="small">None logged yet. Add them under Points of contact — they count toward the access score.</p>`}
+        ${sameNote.length ? `<p class="small">Team contacts whose notes mention ${esc(m.org)}: ${sameNote.map((c) => `<b>${esc(c.name)}</b>`).join(", ")}</p>` : ""}</div>
+      <div><div class="label">Ex-${esc(m.org)} people at Concentrix</div><p class="small">Former employees know who decides and how.</p><a class="btn sm" href="${esc(li(`Concentrix ${m.org}`))}" target="_blank" rel="noopener noreferrer">Search LinkedIn ↗</a></div>
+      <div><div class="label">References in our pipeline</div>${m.peersInPipe.length ? `<div class="looks">${m.peersInPipe.slice(0, 5).map((d) => `<span class="look q">${esc(d.org)}</span>`).join("")}</div><p class="small">Same industry — ask the deal owner for context.</p>` : `<p class="small">No ${esc(m.ind?.en || "")} peers in the pipeline yet. Name a Concentrix client only with the account owner's OK.</p>`}</div>
+      <div><div class="label">Partner route</div><p class="small">If ${esc(m.org)} is rolling out ${esc(PARTNER[m.ik] || PARTNER.other)}, the vendor's account team often needs a delivery partner — ask our alliances team who covers the account.</p></div>
+      ${m.ik === "luxury" ? `<div><div class="label">Who really runs the brand here</div><p class="small">Many luxury brands in the UAE operate through a regional retail partner; others run their own subsidiary. Confirm which before prospecting — the partner's group CX or clienteling lead is often the buyer.</p></div>` : ""}
+      <div style="grid-column:1/-1">${copyBox("txAsk", "Internal ask — paste in your team chat", tx.ask)}</div></div>`;
+  const plist = m.paths.map((x, i) => `<li class="path"><div><b dir="auto">${esc(x.via)}</b><small dir="auto">${esc(x.how || "")}</small></div><select data-pathst="${i}" aria-label="Status">${PATH_STATUS.map(([k, l]) => `<option value="${k}" ${x.st === k ? "selected" : ""}>${l}</option>`).join("")}</select><button class="linkbtn" data-pathdel="${i}" aria-label="Remove">✕</button></li>`).join("");
+  return `<section class="ab access"><h3><span class="abn">5</span>Get to ${esc(m.r.name || "the buyer")}</h3>
+    <p class="small" style="margin:0 0 10px;color:var(--ink-3)">A penetration plan for ${esc(m.org)}, built from this account's news, people and our own contacts. Pick who to target with "Target" or "Write to".</p>
+    <div class="seg atabs">${[["plan", "Plan"], ["person", "The person"], ["find", "Where to find them"], ["conn", "Concentrix connections"]].map(([k, l]) => `<button data-atab="${k}" aria-pressed="${tab === k}">${l}</button>`).join("")}</div>
+    <div class="abody">${tab === "plan" ? plan : tab === "person" ? person : tab === "find" ? find : conn}</div>
     <div class="label" style="margin-top:14px">Warm-path tracker <span class="small" style="text-transform:none;letter-spacing:0">— shared with the team</span></div>
-    ${plist ? `<ul class="paths">${plist}</ul>` : `<p class="small" style="color:var(--ink-3);margin:4px 0">No routes logged yet. Log who you asked and where it stands.</p>`}
-    <form id="pathForm" class="pathform"><input id="pathVia" required maxlength="80" placeholder="Who or what (e.g. Ahmed — ex-${esc(org)}; GITEX; cloud partner)"><input id="pathHow" maxlength="140" placeholder="Note (optional)"><button class="btn sm">+ Log route</button></form></section>`;
+    ${plist ? `<ul class="paths">${plist}</ul>` : `<p class="small" style="color:var(--ink-3);margin:4px 0">Nothing tracked yet. Use "+ Track" on the plan, or log a route.</p>`}
+    <form id="pathForm" class="pathform"><input id="pathVia" required maxlength="140" placeholder="Who or what (e.g. ex-${esc(m.org)} colleague; GITEX; partner)"><input id="pathHow" maxlength="140" placeholder="Note (optional)"><button class="btn sm">+ Log route</button></form></section>`;
+}
+async function aiPlan(btn) {
+  const p = S.plays.find((x) => x.id === S.osel); if (!p || !S.sample) return;
+  const to = S.oto || "r0", cs = catsOf(p);
+  const rcpt = to.startsWith("n") ? p.people?.[+to.slice(1)] || {} : to.startsWith("c") ? S.contacts.find((x) => x.id === to.slice(1)) || {} : { title: [...new Set(cs.flatMap((c) => ROLES[c.k][orgKind(p)]))][+to.slice(1)] };
+  const m = accessModel(p, rcpt);
+  const src = (p.sources || []).map((s, i) => `<source id="${i + 1}" outlet="${s.outlet}">\n${s.title}\n${s.excerpt || ""}\n</source>`).join("\n");
+  const prompt = `You are a senior enterprise sales strategist at Concentrix (customer experience, contact centres, AI, back office) in the Middle East. Build a sharp penetration plan to reach ${rcpt.name || "the right buyer"}${rcpt.title ? ", " + rcpt.title : ""} at ${m.org} (${MK[p.country]?.[0] || p.country}, ${m.ind?.en || p.sector}).
+Use ONLY facts from the sources below; never invent people, numbers, clients or quotes. Where a fact is missing, say what to find out.
+Known people: ${[...m.people, ...m.ours].map((x) => `${x.name} (${x.title || "?"})`).join("; ") || "none"}.
+Write in plain English, short lines, these sections: 1) What is really going on and the problem it creates for them (2-3 lines). 2) Best route in and why (ranked, 3 routes). 3) Three opening lines, each referencing a specific fact. 4) Questions to ask in the first meeting (4). 5) Risks and how to handle them (3).
+${src}`;
+  btn.disabled = true; btn.innerHTML = `<span class="spin"></span>`;
+  try {
+    const r = await S.sample(prompt, { modelTier: "default", onText: ({ text }) => { let pre = $(".aiplan"); if (!pre) { pre = document.createElement("pre"); pre.className = "aiplan"; btn.after(pre); } pre.textContent = text; } });
+    await savePlayState(p.id, { aiPlan: r.text });
+  } catch (e) { toast(e?.code === "not_granted" ? t("noClaude") : (e?.message || "Claude is busy — try again")); btn.disabled = false; btn.textContent = "Tailor this plan with AI"; }
 }
 function oppDetail(p) {
   if (!p) return `<div class="empty">—</div>`;
@@ -1716,8 +1867,8 @@ const IND = [
     buyers: ["Chief Operating Officer", "Head of Customer Experience", "Head of Collections / Credit Ops", "Head of Compliance & KYC Operations", "Co-founder (scale-ups)"],
     hooks: ["UAE: Central Bank of the UAE (incl. its open-finance framework), DFSA in DIFC, FSRA in ADGM, VARA for virtual assets", "KSA: Saudi Central Bank (SAMA) licensing and sandbox, Capital Market Authority; Fintech Saudi", "Egypt: Central Bank of Egypt (InstaPay, digital banking licences); Financial Regulatory Authority for non-bank finance", "Jordan: Central Bank of Jordan; JoPACC"],
     ask: ["How many new customers do you onboard a month, and how long does KYC take?", "What are your top three contact reasons, and how many are disputes or failed payments?", "How do you run collections today: in-house, agency or both?", "What does your licence require for complaint handling and reporting?"] },
-  { k: "luxury", en: "Luxury retail", hue: 30, featured: true, icon: "◆", is: (x) => x.sector === "retail",
-    sub: "Luxury houses, jewellers and watchmakers, department stores, premium e-commerce — and the wider retail groups that run them.",
+  { k: "luxury", en: "Luxury retail · UAE", hue: 30, featured: true, icon: "◆", is: (x) => x.sector === "retail" && x.segment === "luxury" && x.country === "AE",
+    sub: "Luxury houses, jewellers and watchmakers, luxury department stores and their regional retail partners — UAE only.",
     pains: ["High-value clients expect concierge service in Arabic, English and their own language", "Clienteling and remote selling must work across WhatsApp, phone and e-commerce", "Ramadan, Eid, White Friday and shopping festivals multiply contacts for a few weeks", "Order, delivery, returns and VAT-refund questions land on store teams", "New boutiques and flagships open before local service teams are hired"],
     sell: ["ecom_cx", "b2b_b2c_sales", "managed_cc", "ix_hero", "training_quality", "cx_strategy"],
     buyers: ["Chief Customer / Client Officer", "Director of Clienteling & CRM", "Head of E-commerce", "Regional Retail Operations Director", "VP Customer Service"],
@@ -1728,14 +1879,14 @@ const IND = [
   { k: "travel", en: "Travel & hospitality", hue: 190, is: (x) => ["travel", "logistics"].includes(x.sector) },
   { k: "tech", en: "Telecom & technology", hue: 260, is: (x) => ["telecom", "technology", "media"].includes(x.sector) },
   { k: "real_estate", en: "Real estate", hue: 20, is: (x) => x.sector === "real_estate" },
-  { k: "other", en: "Other industries", hue: 210, is: (x) => !["healthcare", "fintech", "retail", "bfsi", "government", "travel", "logistics", "telecom", "technology", "media", "real_estate"].includes(x.sector) },
+  { k: "other", en: "Other industries", hue: 210, is: (x) => (x.sector === "retail" && !(x.segment === "luxury" && x.country === "AE")) || !["healthcare", "fintech", "retail", "bfsi", "government", "travel", "logistics", "telecom", "technology", "media", "real_estate"].includes(x.sector) },
 ];
 const INDK = Object.fromEntries(IND.map((i) => [i.k, i]));
 const indOf = (x) => IND.find((i) => i.is(x))?.k || "other";
 const recent = (d, days) => d && Date.now() - new Date(d).getTime() < days * 864e5;
 function indStats(i) {
   const opps = S.plays.filter((p) => isOpen(p) && i.is(p)).sort(byUrgency);
-  const logos = S.logos.filter((l) => i.is(l)).sort((a, b) => (b.segment === "luxury") - (a.segment === "luxury") || b.qualifies - a.qualifies || String(b.updates?.[0]?.date || "").localeCompare(String(a.updates?.[0]?.date || "")));
+  const logos = [...S.logos.filter((l) => i.is(l)), ...S.luxury.filter((l) => i.is(l) && !S.logos.some((x) => x.name === l.name))].sort((a, b) => (b.segment === "luxury") - (a.segment === "luxury") || b.qualifies - a.qualifies || String(b.updates?.[0]?.date || "").localeCompare(String(a.updates?.[0]?.date || "")));
   const moving = logos.filter((l) => recent(l.updates?.[0]?.date, 60));
   const mk = {}; for (const x of [...opps, ...logos]) mk[x.country] = (mk[x.country] || 0) + 1;
   return { opps, logos, moving, buying: opps.filter(isDemand).length, now: opps.filter((p) => urgency(p) === 0).length, value: opps.reduce((a, p) => a + mid(p), 0), mk };
@@ -1756,7 +1907,7 @@ function viewIndustries() {
   const accts = s.logos.slice(0, 18).map((l) => { const u = l.updates?.[0] || {}, url = safeUrl(u.url);
     return `<article class="panel acct"><div class="logo-top"><div class="mono" style="background:hsl(${i.hue} 45% 38%)" aria-hidden="true">${esc(initials(l.name))}</div><div style="min-width:0;flex:1"><b dir="auto">${esc(l.name)}</b><small>${esc(L(...(COUNTRY[l.country] || [l.country])))}${u.date ? " · " + esc(fmtDate(u.date)) : ""}</small></div>${l.segment === "luxury" ? `<span class="pill lux">Luxury</span>` : ""}${l.qualifies ? `<span class="pill leader">Qualifies</span>` : ""}</div>
       <p class="small" dir="auto">${url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(u.title || "")}</a>` : esc(u.title || "")} <span class="o">${esc((u.outlet || "").split(" —")[0])}</span></p>
-      ${l.playIds?.length && S.plays.some((p) => p.id === l.playIds[0]) ? `<button class="btn sm" data-goind="${esc(l.playIds[0])}">Open opportunity →</button>` : ""}</article>`; }).join("");
+      ${l.playIds?.length && S.plays.some((p) => p.id === l.playIds[0]) ? `<button class="btn sm" data-goind="${esc(l.playIds[0])}">Open opportunity →</button>` : dealFor(l.name) ? `<span class="pill good">✓ In pipeline</span>` : `<button class="btn sm" data-addlux="${esc(l.name)}">+ Add to pipeline</button>`}</article>`; }).join("");
   const book = i.pains ? `<section class="panel indbook"><h2>${esc(i.en)} playbook</h2>
       <div class="ibg"><div><div class="label">Pains to open with</div><ul>${i.pains.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
       <div><div class="label">What to sell</div><div class="sell">${i.sell.map((k) => S.offers[k]).filter(Boolean).map((o) => `<span>${esc(o.en)}</span>`).join("")}</div>
@@ -1998,6 +2149,9 @@ function bind() {
   m.querySelectorAll("[data-ind]").forEach((b) => (b.onclick = () => { S.ind = b.dataset.ind || null; render(); scrollTo(0, 0); }));
   m.querySelectorAll("[data-indopps]").forEach((b) => (b.onclick = () => { S.oind = b.dataset.indopps; S.ocountry = "ALL"; S.ocat = "ALL"; S.oshow = "open"; S.osel = null; location.hash = "opportunities"; }));
   m.querySelectorAll("[data-goind]").forEach((b) => (b.onclick = () => { const p = S.plays.find((x) => x.id === b.dataset.goind); S.oind = "ALL"; S.ocountry = "ALL"; S.ocat = "ALL"; S.osearch = ""; S.oev = "all"; S.oshow = p && isOpen(p) ? "open" : "all"; S.osel = b.dataset.goind; location.hash = "opportunities"; }));
+  m.querySelectorAll("[data-addlux]").forEach((b) => (b.onclick = async () => { const n = b.dataset.addlux, l = [...S.luxury, ...S.logos].find((x) => x.name === n); if (!l || dealFor(n)) return;
+    await addDeal({ title: `${n} — ${INDK[indOf(l)]?.en || "new logo"}`, org: n, valueUsd: 0, stage: "identified", source: "meridian", playId: null, event: (l.updates?.[0]?.title || "").slice(0, 200), nextStep: "First outreach", nextDate: addDays(3), closeDate: addDays(120), history0: "Added from Industries: " + (l.updates?.[0]?.title || n).slice(0, 120) });
+    toast("✓ Added to pipeline"); render(); }));
   m.querySelectorAll("[data-oind]").forEach((b) => (b.onclick = () => { S.oind = b.dataset.oind; S.osel = null; render(); }));
   m.querySelectorAll("[data-ocat]").forEach((b) => (b.onclick = () => { S.ocat = b.dataset.ocat; render(); }));
   m.querySelectorAll("[data-oev]").forEach((b) => (b.onclick = () => { S.oev = b.dataset.oev; S.osel = null; render(); }));
@@ -2020,7 +2174,9 @@ function bind() {
   m.querySelectorAll("[data-copytext]").forEach((b) => (b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.copytext); toast(t("copied")); } catch {} }));
   const pf = $("#promoteForm"); if (pf) pf.onsubmit = async (e) => { e.preventDefault(); const p = S.plays.find((x) => x.id === S.osel); if (!p) return; await savePlayState(p.id, { promoted: true, promotedNote: $("#promoteNote").value.trim() || null, promotedBy: S.me?.id || null, promotedAt: new Date().toISOString() }); S.oev = "demand"; toast(L("Moved to Buying now", "نُقلت إلى يشترون الآن")); render(); };
   m.querySelectorAll("[data-atab]").forEach((b) => (b.onclick = () => { S.atab = b.dataset.atab; render(); }));
-  const ca = $("#copyAsk"); if (ca) ca.onclick = async () => { try { await navigator.clipboard.writeText($(".askpre").textContent); toast("Copied — paste it in your team chat"); } catch {} };
+  m.querySelectorAll("[data-copyel]").forEach((b) => (b.onclick = async () => { try { await navigator.clipboard.writeText($(b.dataset.copyel).textContent); toast("Copied"); } catch {} }));
+  m.querySelectorAll("[data-atrack]").forEach((b) => (b.onclick = () => { const p = S.plays.find((x) => x.id === S.osel); if (!p) return; savePlayState(p.id, { paths: [...((S.playState[p.id] || {}).paths || []), { via: b.dataset.atrack, how: "Owner: " + b.dataset.aown, st: "idea", at: new Date().toISOString() }] }); }));
+  const aip = $("#aiPlan"); if (aip) aip.onclick = () => aiPlan(aip);
   const curP = () => S.plays.find((x) => x.id === S.osel);
   const pthf = $("#pathForm"); if (pthf) pthf.onsubmit = (e) => { e.preventDefault(); const p = curP(); if (!p) return; const via = $("#pathVia").value.trim(); if (!via) return; savePlayState(p.id, { paths: [...((S.playState[p.id] || {}).paths || []), { via, how: $("#pathHow").value.trim(), st: "idea", at: new Date().toISOString() }] }); };
   m.querySelectorAll("[data-pathst]").forEach((sel) => (sel.onchange = () => { const p = curP(); if (!p) return; const ps = [...((S.playState[p.id] || {}).paths || [])]; ps[+sel.dataset.pathst] = { ...ps[+sel.dataset.pathst], st: sel.value }; savePlayState(p.id, { paths: ps }); }));
@@ -2123,10 +2279,10 @@ addEventListener("hashchange", route);
 async function boot() {
   try { S.playState = JSON.parse(load("mer_playstate", "{}")); S.contacts = JSON.parse(load("mer_contacts", "[]")); S.deals = JSON.parse(load("mer_deals", "[]")); S.settings = JSON.parse(load("mer_settings", "{}")); } catch {}
   route();
-  const [plays, offers, meta, logos, trends] = await Promise.all(["plays", "offers", "meta", "logos", "trends"].map((f) => fetch(f + ".json").then((r) => r.json()).catch(() => (f === "meta" || f === "offers" ? {} : []))));
+  const [plays, offers, meta, logos, trends, luxury] = await Promise.all(["plays", "offers", "meta", "logos", "trends", "luxury"].map((f) => fetch(f + ".json").then((r) => r.json()).catch(() => (f === "meta" || f === "offers" ? {} : []))));
   // "New since your last visit": remember the previous visit in this browser, then mark this one.
   S.lastVisit = Number(load("mer_lastvisit", "0")) || null; keep("mer_lastvisit", String(Date.now()));
-  S.plays = plays; S.offers = offers; S.meta = meta; S.logos = logos; S.trends = trends; render();
+  S.plays = plays; S.offers = offers; S.meta = meta; S.logos = logos; S.trends = trends; S.luxury = Array.isArray(luxury) ? luxury : []; render();
   if (!window.claude?.use) return;
   const [db, user, sample, downloads] = await Promise.all(["db", "user", "sample", "downloads"].map((n) => window.claude.use(n).catch(() => null)));
   S.sample = sample; S.downloads = downloads; S.user = user;

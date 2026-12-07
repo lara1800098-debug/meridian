@@ -250,6 +250,9 @@ const SOURCES = [
   ['rss', 'Healthcare MEA', 'https://www.healthcaremea.com/feed', 'en', 'business_news', 3, false, true, false, 'Healthcare providers, insurers and health authorities in the region. Verified 2026-12-07.'],
   // Industry coverage (added 2026-12-07): robots.txt permits the feed path; headline + excerpt only.
   ['rss', "Harper's Bazaar Arabia", 'https://www.harpersbazaararabia.com/rss', 'en', 'business_news', 2, false, true, false, 'Verified 2026-12-07: 30 items, robots.txt permits. Luxury brand openings and launches in the region.'],
+  ['rss', 'Grazia Middle East', 'https://graziamagazine.com/me/feed/', 'en', 'business_news', 2, false, true, false, 'Verified 2026-12-07: 50 items, robots.txt permits. UAE fashion and luxury boutique news.'],
+  ['rss', 'Esquire Middle East', 'https://www.esquireme.com/rss', 'en', 'business_news', 2, false, true, false, 'Verified 2026-12-07: 30 items, robots.txt permits. UAE luxury, watches and menswear news.'],
+  ['rss', 'Emirates Woman', 'https://emirateswoman.com/feed/', 'en', 'business_news', 2, false, true, false, 'Verified 2026-12-07: 10 items, robots.txt permits. UAE luxury fashion and beauty launches.'],
   ['rss', 'The Fintech Times', 'https://thefintechtimes.com/feed/', 'en', 'business_news', 3, false, true, false, 'Verified 2026-12-07: robots.txt permits. Global fintech; Middle East items kept by country rules.'],
   ['rss', 'Entrepreneur Middle East', 'https://www.entrepreneur.com/en-ae/feed', 'en', 'startup', 3, false, true, false, 'Verified 2026-12-07: robots.txt permits. Regional company and startup news.'],
   ['rss', 'TechCrunch — MENA', 'https://techcrunch.com/tag/mena/feed/', 'en', 'startup', 4, false, true, false, 'Verified 2026-12-07 with MeridianBot UA: 20 items, robots.txt permits. MENA funding, fintech and startups.'],
