@@ -233,6 +233,8 @@ const stripAr = (o: any): any => {
   if (o && typeof o === 'object') return Object.fromEntries(Object.entries(o).filter(([k]) => k !== 'ar' && !k.endsWith('_ar')).map(([k, v]) => [k, k === 'outlet' && typeof v === 'string' ? outletEn(v) : stripAr(v)]));
   return o;
 };
+const VISIT = /\b(leader|president|prime minister|king|emir|crown prince|minister)\b.{0,60}\b(arrives?|visits?|for umrah|performs? umrah)\b/i;
+const NOT_BUYER_ORG_EXPORT = /\b(chechen|chechnya)\b|\b(readies|eyes|prepares)\b/i;
 let untranslated = 0;
 const englishPlays: any[] = [];
 for (const p of playsOut) {
@@ -240,6 +242,8 @@ for (const p of playsOut) {
   const org = en(p.org) ?? (isTender ? `Jordanian public entity (tender ${p.tenderRef})` : null);
   const title = en(p.title) ?? (isTender ? `${(p.cats ?? []).map((c: string) => SCOPE_EN[c]).filter(Boolean).join(' / ') || 'Services'} tender — ${org}` : null);
   if (!org || !title) { untranslated++; continue; }
+  // Visits by heads of state or politicians are not buying signals, and an organisation name must not be a headline fragment.
+  if (VISIT.test(title) || NOT_BUYER_ORG_EXPORT.test(org) || (org === title.replace(/\s+as\s+.*$/i, ''))) continue;
   const sources = (p.sources ?? []).map((s: any) => {
     const st = s.id === 'tender' ? title : en(s.title);
     if (!st) return null;
@@ -248,7 +252,7 @@ for (const p of playsOut) {
   }).filter(Boolean);
   const related = (p.related ?? []).map((r: any) => { const t = en(r.title); return t ? { ...r, title: t } : null; }).filter(Boolean);
   const why = (p.why ?? []).map((w: any) => { const t = en(w.en); return t ? { ...w, en: t } : null; }).filter(Boolean);
-  const people = (p.people ?? []).filter((x: any) => !AR.test(`${x.name} ${x.title}`));
+  const people = (p.people ?? []).map((x: any) => ({ ...x, name: en(x.name) ?? x.name, title: en(x.title) ?? x.title })).filter((x: any) => !AR.test(`${x.name} ${x.title}`));
   const outreach = p.outreach && !AR.test(JSON.stringify(p.outreach.en ?? '')) ? { en: p.outreach.en } : null;
   englishPlays.push(stripAr({ ...p, org, title, lang: 'en', headline: en(p.headline), sources, related, why, people, outreach }));
 }

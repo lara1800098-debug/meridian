@@ -21,3 +21,27 @@ describe('people noise', () => {
     expect(p.map((x) => x.name)).toEqual(['Kareem Shaheen', 'Mohamed Al Askar']);
   });
 });
+
+describe('extractPeople with organisation check', () => {
+  it('drops politicians and people of other organisations', () => {
+    const t = 'Dubai Islamic Bank shares rose after President Donald Trump spoke. Omar Al Naqbi, Chief Executive Officer of Healthpoint, said the new clinic opens.';
+    expect(extractPeople(t, 6, ['Dubai Islamic Bank']).map((p) => p.name)).toEqual([]);
+    expect(extractPeople(t, 6, ['Healthpoint']).map((p) => p.name)).toEqual(['Omar Al Naqbi']);
+  });
+  it('drops garbled names', () => {
+    expect(extractPeople('Air Arabia, Chairman of the board, said. National Revenue, Director of Finance', 6)).toEqual([]);
+  });
+});
+
+describe('extractPeople ties people to the organisation', () => {
+  it('keeps "Org\'s Title Name" and drops people of firms the regulator approved', () => {
+    expect(extractPeople("Healthpoint's Chief Executive Officer Omar Al Naqbi said beds will double.", 6, ['Healthpoint']).map((p) => p.name)).toEqual(['Omar Al Naqbi']);
+    expect(extractPeople('The FRA approved the licence. Mounir Nakhla, Founder and CEO of MNT-Halan, welcomed it.', 6, ['FRA'])).toEqual([]);
+  });
+});
+
+describe('extractPeople English text needs of/at', () => {
+  it('drops "GEA Chairman X announced that Riyadh Season…" for Riyadh Season', () => {
+    expect(extractPeople('General Entertainment Authority (GEA) Chairman Turki Al-Sheikh announced that Riyadh Season welcomed visitors.', 6, ['Riyadh Season'])).toEqual([]);
+  });
+});

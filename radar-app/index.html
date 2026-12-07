@@ -54,6 +54,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .chipbtn{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:5px 11px;font-size:12px;font-weight:500}
 .chipbtn[aria-pressed="true"]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
 .status.stale #statusText{color:#b7791f}
+.uband{font:600 11px/1 var(--sans,inherit);text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3);padding:12px 12px 6px;display:flex;gap:6px;align-items:center}.uband.u0{color:var(--bad,#b3261e)}.uband.u1{color:var(--warn,#9a6700)}
 .calllist{margin:0 0 12px;padding:14px 16px}.calllist .clhead{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;justify-content:space-between}.calllist h3{margin:0;font-size:15px}.calllist .clhead .small{color:var(--ink-3)}
 .calllist ol{margin:8px 0 0;padding-inline-start:20px;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:6px 18px}.calllist li{font-size:13.5px;line-height:1.4}.calllist .linkbtn{padding:0}
 .clnext{display:block;color:var(--ink-3);font-size:12.5px}.clnext.late{color:#b7791f}
@@ -495,7 +496,7 @@ const T = {
 /* ---------------- state ---------------- */
 const S = {
   lang: "en", olang: "en", cur: load("mer_cur2", "USD"), view: "radar",
-  plays: [], logos: [], trends: [], contacts: [], ocountry: "ALL", ocat: "ALL", osort: "score", oshow: "open", osel: null, oto: "r0", osearch: "", oev: "all", lq: load("mer_lq2", "q"), lc: "ALL", lsearch: "", lintl: false, offers: {}, playState: {}, deals: [], settings: {}, sel: null, filter: load("mer_filter", "open"),
+  plays: [], logos: [], trends: [], contacts: [], ocountry: "ALL", ocat: "ALL", osort: "urgency", oshow: "open", osel: null, oto: "r0", osearch: "", oev: "all", lq: load("mer_lq2", "q"), lc: "ALL", lsearch: "", lintl: false, offers: {}, playState: {}, deals: [], settings: {}, sel: null, filter: load("mer_filter", "open"),
   db: null, user: null, me: null, profiles: {}, sample: null, downloads: null, live: false, outLang: null,
 };
 function load(k, d) { try { return localStorage.getItem(k) ?? d; } catch { return d; } }
@@ -809,6 +810,17 @@ function priority(p) {
   const nt = nextTouch(p); if (nt.done) s -= 40; else if (nt.late) s += 10;
   return s;
 }
+/** Urgency band: 0 act today, 1 this week, 2 this month, 3 later. */
+function urgency(p) {
+  const nt = nextTouch(p), age = daysAgo(seenDate(p));
+  const dl = p.deadline ? -daysAgo(p.deadline) : null, fu = p.followUp ? -daysAgo(p.followUp) : null;
+  if ((dl !== null && dl >= 0 && dl <= 7) || (!nt.done && nt.late) || (isDemand(p) && age <= 7) || (!Object.keys(touchesOf(p)).length && age <= 1)) return 0;
+  if ((dl !== null && dl >= 0 && dl <= 21) || isDemand(p) || age <= 7 || (fu !== null && fu <= 60)) return 1;
+  if (age <= 21 || (fu !== null && fu <= 120)) return 2;
+  return 3;
+}
+const URG = [["Act today", "bad"], ["This week", "warn"], ["This month", "mute"], ["Later", "mute"]];
+const byUrgency = (a, b) => urgency(a) - urgency(b) || priority(b) - priority(a);
 function nextAction(p) {
   const nt = nextTouch(p), t = touchesOf(p);
   if (p.deadline && !t.email1) { const d = Math.ceil(-daysAgo(p.deadline)); return `Bid closes in ${d} day${d === 1 ? "" : "s"} — get the clarification contact today`; }
@@ -945,14 +957,14 @@ function oppList() {
     && (S.oev === "demand" ? isDemand(p) : S.oev === "trigger" ? !isDemand(p) : true)
     && (S.ocountry === "ALL" || p.country === S.ocountry) && (S.ocat === "ALL" || catsOf(p).some((c) => c.k === S.ocat))
     && (!q || `${p.title} ${p.org || ""}`.toLowerCase().includes(q)))
-    .sort((a, b) => (S.osort === "score" || !S.osort) && dueOf(a) !== dueOf(b) && (a.deadline || b.deadline) ? String(a.deadline || "9").localeCompare(String(b.deadline || "9")) : S.osort === "new" ? String(seenDate(b)).localeCompare(String(seenDate(a))) : S.osort === "value" ? mid(b) - mid(a) : b.total - a.total);
+    .sort((a, b) => S.osort === "urgency" || !S.osort ? byUrgency(a, b) : S.osort === "score" ? b.total - a.total : S.osort === "new" ? String(seenDate(b)).localeCompare(String(seenDate(a))) : S.osort === "value" ? mid(b) - mid(a) : b.total - a.total);
 }
 /** Today's call list: the 8 accounts to work first, each with its next action. */
 function callList() {
-  const calls = S.plays.filter(isOpen).sort((a, b) => priority(b) - priority(a)).slice(0, 8);
+  const calls = S.plays.filter(isOpen).sort(byUrgency).slice(0, 8);
   if (!calls.length) return "";
-  return `<section class="panel calllist"><div class="clhead"><h3>Today's call list</h3><span class="small">Ranked by deadline, confirmed demand, freshness and fit. Work it top to bottom; tick each touch in the account's sequence.</span></div>
-    <ol>${calls.map((p) => { const nt = nextTouch(p); return `<li><button class="linkbtn" data-osel="${esc(p.id)}"><b>${esc(p.org || p.title)}</b></button>${isNew(p) ? ` <span class="pill good">New</span>` : ""}${isDemand(p) ? ` <span class="pill bad">Buying now</span>` : ""}<span class="clnext ${nt.late ? "late" : ""}">${esc(nextAction(p))}</span></li>`; }).join("")}</ol></section>`;
+  return `<section class="panel calllist"><div class="clhead"><h3>Today's call list</h3><span class="small">Most urgent first: closing bids, overdue follow-ups and fresh buying signals. Work it top to bottom; tick each touch in the account's sequence.</span></div>
+    <ol>${calls.map((p) => { const nt = nextTouch(p); return `<li><span class="pill ${URG[urgency(p)][1]}">${URG[urgency(p)][0]}</span> <button class="linkbtn" data-osel="${esc(p.id)}"><b>${esc(p.org || p.title)}</b></button>${isNew(p) ? ` <span class="pill good">New</span>` : ""}${isDemand(p) ? ` <span class="pill bad">Buying now</span>` : ""}<span class="clnext ${nt.late ? "late" : ""}">${esc(nextAction(p))}</span></li>`; }).join("")}</ol></section>`;
 }
 /** Sequence, objections and similar accounts for one opportunity. */
 function playbook(p, cs) {
@@ -972,9 +984,11 @@ function viewOpps() {
   if (!S.osel || !list.some((p) => p.id === S.osel)) S.osel = list[0]?.id || null;
   const cc = ["ALL", ...MARKETS].map((c) => { const n = S.plays.filter((p) => isOpen(p) && (S.oev === "demand" ? isDemand(p) : S.oev === "trigger" ? !isDemand(p) : true) && (c === "ALL" || p.country === c)).length; return `<button class="chipbtn" data-ocountry="${c}" aria-pressed="${S.ocountry === c}">${esc(c === "ALL" ? L("All markets", "كل الأسواق") : L(...MK[c]))} <span class="num" style="opacity:.6">${n}</span></button>`; }).join("");
   const kc = [{ k: "ALL", en: "All services", ar: "كل الخدمات" }, ...CATS].map((c) => `<button class="chipbtn cat" data-ocat="${c.k}" aria-pressed="${S.ocat === c.k}" style="${c.k !== "ALL" ? `--cc:${CAT_COLOR[c.k]}` : ""}">${esc(L(c.en, c.ar))}</button>`).join("");
+  let band = -1;
   const rows = list.map((p) => {
+    const u = urgency(p), head = (S.osort === "urgency" || !S.osort) && u !== band ? `<div class="uband u${u}">${URG[u][0]} <span class="num">${list.filter((x) => urgency(x) === u).length}</span></div>` : ""; band = u;
     const cs = catsOf(p), n = (p.people || []).length + contactsFor(p).length;
-    return `<button class="orow ${S.osel === p.id ? "sel" : ""}" data-osel="${esc(p.id)}"><span class="sc ${p.tier}">${p.total}</span>
+    return `${head}<button class="orow ${S.osel === p.id ? "sel" : ""}" data-osel="${esc(p.id)}"><span class="sc ${p.tier}">${p.total}</span>
       <span style="min-width:0"><b dir="auto">${esc(p.org || p.title)}</b>${isNew(p) ? ` <span class="pill good" style="font-size:10px;padding:0 6px">New</span>` : ""}<span class="t2" dir="auto">${esc(p.title)}</span>
       <span class="dots">${cs.map((c) => `<i style="background:${CAT_COLOR[c.k]}" title="${esc(L(CAT[c.k].en, CAT[c.k].ar))}"></i>`).join("")}<span>${esc(L(...(MK[p.country] || COUNTRY[p.country] || [p.country])))} · ${money(mid(p))}${p.deadline ? ` · ⏳ ${esc(fmtDate(p.deadline))}` : p.followUp ? ` · ↻ ${esc(fmtDate(p.followUp))}` : ""}${n ? ` · 👤 ${n}` : ""}${playStatus(p) === "accepted" ? " · ✓" : ""}</span></span></span></button>`;
   }).join("");
@@ -984,7 +998,7 @@ function viewOpps() {
       ${nD ? `<div class="seg evseg"><button data-oev="all" aria-pressed="${S.oev !== "demand"}">${esc(L("All accounts", "كل الجهات"))} <b class="num">${nD + nT}</b></button><button data-oev="demand" aria-pressed="${S.oev === "demand"}"><span class="evdot d"></span>${esc(L("Buying now", "يشترون الآن"))} <b class="num">${nD}</b></button></div>` : ""}</div></div>
     ${callList()}
     <div class="fbar">${cc}</div><div class="fbar">${kc}<input type="search" id="osearch" placeholder="${esc(L("Search company or news", "ابحث عن جهة أو خبر"))}" value="${esc(S.osearch || "")}" aria-label="Search">
-      <select id="osort" aria-label="Sort"><option value="score" ${S.osort !== "new" && S.osort !== "value" ? "selected" : ""}>${esc(L("Sort: score", "ترتيب: التقييم"))}</option><option value="new" ${S.osort === "new" ? "selected" : ""}>${esc(L("Sort: newest", "ترتيب: الأحدث"))}</option><option value="value" ${S.osort === "value" ? "selected" : ""}>${esc(L("Sort: value", "ترتيب: القيمة"))}</option></select></div>
+      <select id="osort" aria-label="Sort"><option value="urgency" ${!["score", "new", "value"].includes(S.osort) ? "selected" : ""}>Sort: urgency</option><option value="score" ${S.osort === "score" ? "selected" : ""}>Sort: score</option><option value="new" ${S.osort === "new" ? "selected" : ""}>${esc(L("Sort: newest", "ترتيب: الأحدث"))}</option><option value="value" ${S.osort === "value" ? "selected" : ""}>${esc(L("Sort: value", "ترتيب: القيمة"))}</option></select></div>
     <div class="olayout"><div class="panel olist">${rows || empty}</div>
       <section class="panel" aria-live="polite">${list.length ? oppDetail(S.plays.find((p) => p.id === S.osel)) : `<div class="empty">—</div>`}</section></div>`;
 }
@@ -1723,7 +1737,7 @@ async function act(a) {
   } else if (a === "snooze") { await savePlayState(p.id, { status: "snoozed", by: S.me?.id || null, at: new Date().toISOString() }); next(1); }
   else if (a === "reopen") { await savePlayState(p.id, { status: "new", reason: null }); }
 }
-function next(dir) { const l = filtered().sort((a, b) => b.total - a.total); if (!l.length) return; const i = l.findIndex((p) => p.id === S.sel); S.sel = l[Math.max(0, Math.min(l.length - 1, (i < 0 ? 0 : i) + dir))]?.id || l[0].id; render(); }
+function next(dir) { const l = filtered().sort(byUrgency); if (!l.length) return; const i = l.findIndex((p) => p.id === S.sel); S.sel = l[Math.max(0, Math.min(l.length - 1, (i < 0 ? 0 : i) + dir))]?.id || l[0].id; render(); }
 async function copyOut() { const txt = $("#outText")?.textContent || ""; try { await navigator.clipboard.writeText(txt); toast(t("copied")); } catch { const r = document.createRange(); r.selectNodeContents($("#outText")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); } }
 
 /* ---------------- Claude (sample) ---------------- */
