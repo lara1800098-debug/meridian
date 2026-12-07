@@ -215,6 +215,12 @@ html[data-theme="light"] .scope h1{color:#fff}
 .wayi.warm{border-color:var(--good);background:rgba(83,192,138,.08)}.wayi.named{border-color:rgba(29,111,123,.4)}
 .pill.way{font-size:10.5px;padding:0 7px}.pill.way.warm{background:rgba(83,192,138,.16);color:var(--good)}.pill.way.named{background:var(--sea-soft);color:var(--sea)}
 .navkey{font-weight:600}
+.waybar.slim{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:14px;padding:10px 14px;border:1px solid var(--line);border-left:4px solid var(--good);border-radius:var(--r);background:var(--panel);font-size:13px}
+.waybar.slim .waynames{flex:1;min-width:0}.waybar.slim .wayact{display:flex;gap:6px;align-items:center}
+.since{margin-top:16px;padding:14px 16px}.since-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:8px}@media (max-width:700px){.since-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.since-i{display:flex;flex-direction:column;padding:10px 12px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:inherit}.since-i b{font-size:22px}.since-i span{font-size:12.5px;color:var(--ink-3)}.since-i.good b{color:var(--good)}.since-i.bad b{color:var(--bad)}.since-i:hover{border-color:var(--sea)}
+.since-new{margin-top:8px;font-size:13px}
+.funnel{margin-top:18px;padding:14px 16px}.funnel h2{font-size:17px}.fsteps{display:grid;gap:6px;margin-top:10px}.fstep{display:grid;grid-template-columns:130px 1fr 40px;gap:10px;align-items:center;font-size:13px}.fbar2{height:10px;border-radius:6px;background:var(--line);overflow:hidden}.fbar2 i{display:block;height:100%;background:var(--good)}
 .wcard.bridge{border-top-color:var(--good)}.wcard.map{border-top-color:var(--brass)}
 .relmap{display:grid;gap:6px;margin:4px 0}.relrow{display:flex;flex-direction:column;gap:3px}.relrow .label{font-size:10px}
 .relchips{display:flex;flex-wrap:wrap;gap:4px}.rchip{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:2px 9px;background:var(--panel)}.rchip a{color:inherit;text-decoration:none}.rchip a:hover{text-decoration:underline}
@@ -485,16 +491,6 @@ const STAGES = [
   { k: "proposal", en: "Proposal", ar: "تم تقديم العرض", p: 55, stale: 21 },
   { k: "negotiation", en: "Negotiation", ar: "التفاوض", p: 75, stale: 10 },
 ];
-const WEDGES = [
-  { k: "gov", en: "Government", ar: "الحكومة", s: ["government"] },
-  { k: "fin", en: "Banking & fintech", ar: "البنوك والتقنية المالية", s: ["bfsi", "fintech"] },
-  { k: "tel", en: "Telecom & tech", ar: "الاتصالات والتقنية", s: ["telecom", "technology", "media"] },
-  { k: "hea", en: "Healthcare", ar: "الصحة", s: ["healthcare"] },
-  { k: "ret", en: "Retail & travel", ar: "التجزئة والسفر", s: ["retail", "travel"] },
-  { k: "uti", en: "Utilities & energy", ar: "المرافق والطاقة", s: ["utilities", "energy"] },
-  { k: "log", en: "Logistics & property", ar: "اللوجستيات والعقار", s: ["logistics", "real_estate", "automotive"] },
-  { k: "oth", en: "Other", ar: "أخرى", s: ["other", "education"] },
-];
 const TYPES = {
   outsourcing: ["Outsourcing / shared services", "إسناد خارجي / خدمات مشتركة"], gov_cx_programme: ["Gov CX / AI programme", "برنامج حكومي لتجربة المتعاملين"], cc_transformation: ["Contact-centre change", "تحويل مركز الاتصال"],
   tender: ["Tender published", "طرح مناقصة"], tender_award: ["Tender awarded", "ترسية مناقصة"], regulation: ["New regulation", "تشريع جديد"],
@@ -504,9 +500,7 @@ const TYPES = {
   seasonal_peak: ["Seasonal peak", "موسم ذروة"], competitor_move: ["Competitor move", "تحرك منافس"],
 };
 const COUNTRY = { AE: ["UAE", "الإمارات"], SA: ["KSA", "السعودية"], EG: ["Egypt", "مصر"], JO: ["Jordan", "الأردن"], TR: ["Türkiye", "تركيا"], QA: ["Qatar", "قطر"], KW: ["Kuwait", "الكويت"], BH: ["Bahrain", "البحرين"], OM: ["Oman", "عُمان"] };
-const DISMISS = [["not_relevant", "Not relevant", "غير ذات صلة"], ["existing_client", "Existing client", "عميل حالي"], ["too_small", "Too small", "صغيرة جداً"], ["no_access", "No access", "لا وصول"], ["bad_source", "Weak source", "مصدر ضعيف"]];
 const SECTOR = { government: ["Government", "الحكومة"], bfsi: ["Banking & insurance", "البنوك والتأمين"], fintech: ["Fintech", "التقنية المالية"], telecom: ["Telecom", "الاتصالات"], healthcare: ["Healthcare", "الرعاية الصحية"], retail: ["Retail & e-commerce", "التجزئة"], travel: ["Travel & transport", "السفر والنقل"], utilities: ["Utilities", "المرافق"], real_estate: ["Real estate", "العقارات"], technology: ["Technology", "التكنولوجيا"], media: ["Media", "الإعلام"], education: ["Education", "التعليم"], logistics: ["Logistics", "اللوجستيات"], automotive: ["Automotive", "السيارات"], energy: ["Energy", "الطاقة"], other: ["Other", "أخرى"] };
-const SECTOR_HUE = { government: 200, bfsi: 160, fintech: 140, telecom: 260, healthcare: 350, retail: 30, travel: 190, utilities: 45, real_estate: 20, technology: 280, media: 310, education: 100, logistics: 220, automotive: 0, energy: 60, other: 210 };
 const LOSS = [["price", "Price", "السعر"], ["capability", "Capability", "القدرات"], ["relationship", "Relationship", "العلاقة"], ["timing", "Timing", "التوقيت"], ["incumbent", "Incumbent", "المزود الحالي"], ["insourced", "Insourced", "تشغيل داخلي"], ["cancelled", "Cancelled", "أُلغيت"]];
 
 const T = {
@@ -572,7 +566,7 @@ const T = {
 
 /* ---------------- state ---------------- */
 const S = {
-  lang: "en", olang: "en", cur: load("mer_cur2", "USD"), view: "radar",
+  lang: "en", olang: "en", cur: load("mer_cur2", "USD"), view: "markets",
   plays: [], logos: [], trends: [], contacts: [], ocountry: "ALL", ocat: "ALL", oind: "ALL", oway: false, rel: {}, ind: null, luxury: [], osort: "urgency", oshow: "open", osel: null, oto: "r0", osearch: "", oev: "all", lq: load("mer_lq2", "q"), lc: "ALL", lsearch: "", lintl: false, offers: {}, playState: {}, deals: [], settings: {}, sel: null, filter: load("mer_filter", "open"),
   db: null, user: null, me: null, profiles: {}, sample: null, downloads: null, live: false, outLang: null,
 };
@@ -688,15 +682,11 @@ function render() {
   applyLang();
   const m = $("#main");
   if (S.view === "pipeline") m.innerHTML = viewExpected() + viewPipeline();
-  else if (S.view === "brief") m.innerHTML = viewBrief();
-  else if (S.view === "sizer") m.innerHTML = viewSizer();
-  else if (S.view === "logos") m.innerHTML = viewLogos();
-  else if (S.view === "markets") m.innerHTML = viewMarkets();
+
   else if (S.view === "opportunities") m.innerHTML = viewOpps();
   else if (S.view === "industries") m.innerHTML = viewIndustries();
   else if (S.view === "wayin") m.innerHTML = viewWayIn();
-  else if (S.view === "expected") m.innerHTML = viewExpected();
-  else m.innerHTML = viewRadar();
+  else m.innerHTML = viewMarkets();
   bind();
 }
 
@@ -711,109 +701,6 @@ function filtered() {
     if (S.filter === "smb") return p.track === "smb";
     return true;
   });
-}
-function blipPos(p) {
-  const w = Math.max(0, WEDGES.findIndex((x) => x.s.includes(p.sector)));
-  const wi = w < 0 ? 7 : w;
-  const ang = (wi * 45 + 6 + hash(p.id) * 33 - 90) * Math.PI / 180;
-  const r = 28 + Math.max(0, Math.min(1, (100 - p.total) / 50)) * 238;
-  return [300 + r * Math.cos(ang), 300 + r * Math.sin(ang)];
-}
-function viewRadar() {
-  const list = filtered();
-  if (!S.sel || !S.plays.find((p) => p.id === S.sel)) S.sel = (list[0] || S.plays[0])?.id || null;
-  const meta = S.meta || {};
-  const rings = [[90, 28 + 0.2 * 238], [75, 28 + 0.5 * 238], [55, 28 + 0.9 * 238]];
-  let svg = `<svg viewBox="0 0 600 600" role="img" aria-label="${esc(t("radar_h"))}">
-    <defs><linearGradient id="sw" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#59c3cf" stop-opacity="0"/><stop offset="1" stop-color="#59c3cf" stop-opacity=".28"/></linearGradient></defs>
-    <circle cx="300" cy="300" r="270" class="ring" stroke-width="1.5"/>`;
-  for (const [s, r] of rings) svg += `<circle cx="300" cy="300" r="${r}" class="ring" stroke-dasharray="3 5"/><text class="ring-label" x="${304}" y="${300 - r - 4}">${s}</text>`;
-  WEDGES.forEach((w, i) => {
-    const a = (i * 45 - 90) * Math.PI / 180, a2 = (i * 45 + 22.5 - 90) * Math.PI / 180;
-    svg += `<line class="spoke" x1="300" y1="300" x2="${300 + 270 * Math.cos(a)}" y2="${300 + 270 * Math.sin(a)}"/>`;
-    const lx = 300 + 248 * Math.cos(a2), ly = 300 + 248 * Math.sin(a2);
-    svg += `<text class="wedge-label" x="${lx}" y="${ly}" text-anchor="middle" dominant-baseline="middle">${esc(L(w.en, w.ar).split(" ")[0])}</text>`;
-  });
-  svg += `<g class="sweep"><path d="M300 300 L570 300 A270 270 0 0 0 ${300 + 270 * Math.cos(-0.5)} ${300 + 270 * Math.sin(-0.5)} Z" fill="url(#sw)"/><line x1="300" y1="300" x2="570" y2="300" stroke="#59c3cf" stroke-opacity=".55"/></g>`;
-  const shown = new Set(list.map((p) => p.id));
-  for (const p of S.plays) {
-    if (!shown.has(p.id)) continue;
-    const [x, y] = blipPos(p), st = playStatus(p);
-    const size = Math.max(5, Math.min(11, 4 + Math.log10(Math.max(1e5, p.high || 1e5) / 1e5) * 2.6));
-    svg += `<g class="blip ${p.tier} ${st !== "new" ? "handled" : ""} ${S.sel === p.id ? "sel" : ""}" data-play="${esc(p.id)}" tabindex="0" role="button" aria-label="${esc(p.total + " · " + p.title)}">
-      <circle class="halo" cx="${x}" cy="${y}" r="6" stroke-width="1.5"/><circle class="core" cx="${x}" cy="${y}" r="${size}"/></g>`;
-  }
-  svg += `<circle cx="300" cy="300" r="4" fill="#59c3cf"/></svg>`;
-  const flt = [["open", t("f_open")], ["leader", t("f_leader")], ["ae", t("f_ae")], ["gov", t("f_gov")], ["smb", t("f_smb")], ["all", t("f_all")]]
-    .map(([k, l]) => `<button data-filter="${k}" aria-pressed="${S.filter === k}">${esc(l)}</button>`).join("");
-  const q = list.slice().sort((a, b) => b.total - a.total).map((p) => {
-    const st = playStatus(p);
-    return `<button class="qrow ${p.tier} ${st !== "new" ? "handled" : ""} ${S.sel === p.id ? "sel" : ""}" data-play="${esc(p.id)}"><span class="sc">${p.total}</span>
-      <span style="min-width:0"><span class="t" style="display:block" dir="auto">${esc(p.title)}</span><span class="s">${esc(L(...(TYPES[p.type] || [p.type])))} · ${esc(L(...(COUNTRY[p.country] || [p.country])))}${p.sources?.length > 1 ? " · ×" + p.sources.length : ""}</span></span>
-      <span class="s">${st === "new" ? "" : esc(t(st === "accepted" ? "accepted" : st))}</span></button>`;
-  }).join("");
-  return `<div class="radar-view">
-    <section class="scope" aria-labelledby="rh">
-      <header><div><h1 id="rh">${esc(t("radar_h"))}</h1><div class="meta">${esc(t("radar_meta", meta.articles ?? "—", meta.sources ?? "—", S.plays.length, fmtDate(meta.date)))}</div></div>
-      <div class="meta"><kbd>J</kbd>/<kbd>K</kbd> · <kbd>A</kbd> ${esc(t("accept").split(" ")[0])} · <kbd>S</kbd> ${esc(t("snooze"))} · <kbd>C</kbd> ${esc(t("copy"))}</div></header>
-      <div class="filters" role="group" aria-label="Filter">${flt}</div>
-      ${svg}
-      <div class="legend"><span><i style="background:#f0a447"></i>${esc(t("leader"))}</span><span><i style="background:#59c3cf"></i>${esc(t("team"))}</span><span><i style="background:#55666f"></i>${esc(t("handled"))}</span><span>${esc(t("closer"))}</span></div>
-      <div class="queue" role="list">${q || `<div class="empty" style="color:inherit">✓</div>`}</div>
-    </section>
-    <section class="panel" aria-live="polite">${playCard(S.plays.find((p) => p.id === S.sel))}</section>
-  </div>
-  <p class="notice">${esc(t("demoNote"))}</p>
-  <p class="foot">Meridian · internal prototype for the CNX MET new-business team · not an official system of record. Scores are explainable rules; outreach is never sent automatically.</p>`;
-}
-function playCard(p) {
-  if (!p) return `<div class="empty">—</div>`;
-  const st = playStatus(p), ps = S.playState[p.id] || {};
-  const srcIdx = new Map((p.sources || []).map((s, i) => [s.id, i + 1]));
-  const sourcesFull = new Map((p.sources || []).map((s) => [s.id, s]));
-  const why = (p.why || []).map((w) => {
-    const snapId = String(w.snapshotId || "").slice(0, 8), s = sourcesFull.get(snapId), url = s && safeUrl(s.url);
-    const c = s ? (url ? `<a class="cite" href="${esc(url)}" target="_blank" rel="noopener noreferrer" title="${esc(s.outlet + " · " + fmtDate(s.date))}">[${srcIdx.get(snapId)}] ${esc(s.outlet.split(" —")[0])}</a>` : `<span class="cite">[${srcIdx.get(snapId)}]</span>`) : "";
-    return `<li>${esc(S.lang === "ar" ? w.ar || w.en : w.en)} ${c}</li>`;
-  }).join("");
-  const g = ["fit", "intent", "timing", "access"].map((k) => {
-    const v = p.scores?.[k] || { score: 0, why: {} };
-    return `<div class="gauge"><div class="label">${esc(t(k))}</div><div class="v">${v.score}</div><div class="bar2"><span style="width:${v.score}%"></span></div><p>${esc(S.lang === "ar" ? v.why.ar || v.why.en : v.why.en)}</p></div>`;
-  }).join("");
-  const offers = (p.offers || []).map((k) => S.offers[k]).filter(Boolean);
-  const offerHtml = offers.map((o) => `<li><b>${esc(L(o.en, o.ar))}</b> — ${esc(L(o.pitch_en, o.pitch_ar))}</li>`).join("") || `<li>${esc(t("none"))}</li>`;
-  const proof = p.proof && safeUrl(p.proof.url) ? `<p style="margin:8px 0 0;font-size:12.5px">${esc(p.proof.text)} <a class="cite" href="${esc(p.proof.url)}" target="_blank" rel="noopener noreferrer">${esc(t("source"))}</a></p>` : `<p style="margin:8px 0 0;font-size:12px;color:var(--ink-3)">${esc(t("proofless"))}</p>`;
-  const ol = S.outLang || S.lang;
-  const o = p.outreach?.[ol] || p.outreach?.en || {};
-  const tab = S.outTab || "email";
-  const draft = ps.drafts?.[ol + ":" + tab];
-  const text = draft || (tab === "email" ? `${o.email?.subject || ""}\n\n${o.email?.body || ""}` : tab === "follow" ? (o.followups || []).join("\n\n") : o[tab] || "");
-  const tabs = [["email", t("email")], ["note", t("note")], ["opener", t("opener")], ["follow", t("follow")]].map(([k, l]) => `<button data-otab="${k}" aria-pressed="${tab === k}">${esc(l)}</button>`).join("");
-  const actions = st === "accepted"
-    ? `<span class="pill good">✓ ${esc(t("accepted"))}</span>${ps.dealId ? `<button class="btn" data-opendeal="${esc(ps.dealId)}">${esc(t("openDeal"))}</button>` : ""}`
-    : st === "new"
-      ? `<button class="btn primary" data-act="accept">${esc(t("accept"))} <kbd style="color:inherit;background:transparent">A</kbd></button><button class="btn" data-act="snooze">${esc(t("snooze"))}</button>
-         <span class="label" style="margin-inline-start:6px">${esc(t("dismiss"))}</span><span class="reasons">${DISMISS.map(([k, en, ar]) => `<button data-dismiss="${k}">${esc(L(en, ar))}</button>`).join("")}</span>`
-      : `<span class="pill mute">${esc(t(st))}${ps.reason ? " · " + esc(L(...(DISMISS.find((d) => d[0] === ps.reason) || [0, ps.reason]).slice(1))) : ""}</span><button class="btn" data-act="reopen">${esc(t("undo"))}</button>`;
-  return `<article class="card">
-    <div class="row"><span class="pill ${p.tier}">${esc(t(p.tier))} · ${p.total}</span><span class="pill mute">${esc(t("conf")[p.confidence])}</span><span class="pill mute">${esc(L(...(TYPES[p.type] || [p.type])))}</span><span class="pill mute">${esc(L(...(COUNTRY[p.country] || [p.country])))}</span></div>
-    <h2 dir="auto">${esc(p.title)}</h2>
-    <p style="margin:-6px 0 0;color:var(--brass);font-weight:500">↳ ${esc(angle(p))}</p>
-    <div><div class="label tag-fact">${esc(t("why"))} · ${esc(t("fact"))}</div><ul class="why" style="margin-top:6px">${why}</ul></div>
-    <div class="gauges">${g}</div>
-    <div class="split">
-      <div class="box"><div class="label tag-sug">${esc(t("offers"))} · ${esc(t("sug"))}</div><ul>${offerHtml}</ul>${proof}</div>
-      <div class="box"><div class="label">${esc(t("value"))}</div><div class="value">${money(p.low)} – ${money(p.high).replace(/^\w+ /, "")}</div>
-        <div class="label" style="margin-top:10px">${esc(t("buyers"))}</div><div style="font-size:12.5px">${esc((p.buyers || []).join(" · "))}</div>
-        <div class="label" style="margin-top:10px">${esc(t("risks"))}</div><ul style="font-size:12.5px">${(p.risks || []).map((r) => `<li>${esc(S.lang === "ar" ? r.ar || r.en : r.en)}</li>`).join("")}</ul></div>
-    </div>
-    <div class="outreach"><div class="row" style="justify-content:space-between"><span class="label">${esc(t("outreach"))}</span>
-</div>
-      <div class="row" style="margin-top:8px;justify-content:space-between"><span class="seg">${tabs}</span>
-      <span class="row"><button class="btn" data-copy>${esc(t("copy"))}</button>${S.sample ? `<button class="btn brass" data-draft>${esc(t("draft"))}</button>` : ""}</span></div>
-      <pre id="outText" dir="${ol === "ar" ? "rtl" : "ltr"}" lang="${ol}">${esc(text)}</pre></div>
-    <div class="actions">${actions}</div>
-  </article>`;
 }
 
 /* ================= MARKETS · OPPORTUNITIES · EXPECTED PIPELINE ================= */
@@ -852,7 +739,6 @@ function catsOf(p) {
 const isOpen = (p) => ["new", "snoozed"].includes(playStatus(p));
 const isDemand = (p) => p.evidence === "demand" || !!S.playState[p.id]?.promoted;
 const isTender = (p) => /^tender/.test(p.type) && !!p.tenderRef;
-const dueOf = (p) => p.deadline || p.followUp || null;
 const mid = (p) => ((p.low || 0) + (p.high || 0)) / 2;
 const seenDate = (p) => p.seen || p.sources?.[0]?.date || null;
 
@@ -901,17 +787,13 @@ function urgency(p) {
 const URG = [["Act today", "bad"], ["This week", "warn"], ["This month", "mute"], ["Later", "mute"]];
 const byUrgency = (a, b) => urgency(a) - urgency(b) || priority(b) - priority(a);
 function nextAction(p) {
-  const nt = nextTouch(p), t = touchesOf(p);
-  if (p.deadline && !t.email1) { const d = Math.ceil(-daysAgo(p.deadline)); return `Bid closes in ${d} day${d === 1 ? "" : "s"} — get the clarification contact today`; }
-  if (nt.done) return nt.en;
-  if (!Object.keys(t).length) {
-    const age = Math.max(0, Math.floor(daysAgo(seenDate(p)))), what = L(...(TYPES[p.type] || [p.type, p.type]));
-    return p.followUp ? `${what} — renewal around ${fmtDate(p.followUp)}: meet them before the re-tender` : `${what}, ${age === 0 ? "today" : age === 1 ? "yesterday" : `${age} days ago`} — start the sequence: email + LinkedIn today`;
-  }
-  const when =!Object.keys(t).length ? (daysAgo(seenDate(p)) <= 7 ? "today — the news is fresh" : "today") : nt.late ? "overdue" : sameDay(nt.due, new Date()) ? "today" : fmtDate(nt.due);
-  return `${nt.en} · ${when}`;
+  if (p.deadline) { const d = Math.ceil(-daysAgo(p.deadline)); if (d >= 0) return `Bid closes in ${d} day${d === 1 ? "" : "s"} — get the clarification contact today`; }
+  // The next step of the account's 3-week plan that nobody has tracked yet.
+  const route = bestRoute(p), steps = accessSteps(p, accessModel(p, route.rcpt || {}));
+  const done = new Set(((S.playState[p.id] || {}).paths || []).map((x) => x.via));
+  const nx = steps.find(([, , what]) => !done.has(what));
+  return nx ? `${nx[2]} — ${nx[1]}${nx[0] ? ", " + fmtDate(new Date(Date.now() + nx[0] * 864e5)) : ", today"}` : "Plan done — decide: proposal, pilot or park";
 }
-const sameDay = (a, b) => a.toDateString() === b.toDateString();
 const OBJECTIONS = {
   cs: [["“We already have an in-house team.”", "Keep it. We add flexible capacity for peaks, new channels or Arabic coverage — without adding fixed headcount."], ["“We already have a provider.”", "Let us run one queue or one language side by side and compare. No change to the current contract."], ["“Not a priority this quarter.”", "Then let's agree what would make it one. I'll send a one-page outline you can use when it is."]],
   auto: [["“We're building AI in-house.”", "Good — we bring the operations side: content, testing, hand-off to people and quality, so customers actually use it."], ["“AI didn't work for us before.”", "Start with one repetitive journey and measure containment and satisfaction for 90 days."]],
@@ -947,10 +829,6 @@ function marketStats(c) {
   return { c, open, demand, trig, lo: open.reduce((a, p) => a + (p.low || 0), 0), hi: open.reduce((a, p) => a + (p.high || 0), 0), cats, deals, last7, days,
     expected: demand.reduce((a, p) => a + expectedOf(p), 0) + deals.reduce((a, d) => a + expectedDeal(d), 0),
     dealValue: deals.reduce((a, d) => a + (d.valueUsd || 0), 0) };
-}
-function spark(days) {
-  const max = Math.max(1, ...days), w = 4, gap = 2;
-  return `<svg viewBox="0 0 ${days.length * (w + gap)} 28" width="100%" height="28" preserveAspectRatio="none" role="img" aria-label="Signals per day, last 30 days">${days.map((v, i) => `<rect x="${i * (w + gap)}" y="${28 - Math.max(v ? 3 : 1, (v / max) * 26)}" width="${w}" height="${Math.max(v ? 3 : 1, (v / max) * 26)}" rx="1" fill="${v ? "var(--sea)" : "var(--line)"}"/>`).join("")}</svg>`;
 }
 /* The few things a rep should do this week, in order: open tenders by deadline, confirmed needs, renewals coming up, best triggers. */
 function actionsThisWeek() {
@@ -1009,6 +887,7 @@ function viewMarkets() {
   return `<div class="pagehead"><div><div class="label">Meridian · ${esc(fmtDate(m.date))}</div><h1>${esc(L("Where we can win revenue", "أين يمكننا تحقيق الإيرادات"))}</h1>
       <p hidden>${esc(L(`Buying now = public evidence they are buying (open tender, customer-service hiring, a stated plan, a mandate). Triggers = reasons to reach out, with no pipeline value until you confirm a need. From ${m.articles ?? "—"} articles and ${m.tenders ?? 0} public tenders.`, `«يشترون الآن» = دليل علني على الشراء (مناقصة مفتوحة، توظيف في خدمة العملاء، خطة معلنة، إلزام تنظيمي). المؤشرات = أسباب للتواصل بلا قيمة في خط المبيعات حتى تتأكد الحاجة. من ${m.articles ?? "—"} خبراً و${m.tenders ?? 0} مناقصة عامة.`))}</p></div></div>
     ${execStrip(st)}
+    ${sinceStrip()}
     <section class="panel todo"><div class="row" style="justify-content:space-between"><h2>${esc(L("Do this week", "مهام هذا الأسبوع"))}</h2><a class="linkbtn" href="#opportunities">${esc(L("All opportunities →", "كل الفرص ←"))}</a></div>
       ${acts.length ? `<ol>${acts.map((x) => `<li><button class="linkbtn" data-goopp="${esc(x.p.id)}" data-gocountry="${esc(x.p.country)}" data-goev="all"><span class="pill ${x.tone}">${esc(x.verb)}</span> <b dir="auto">${esc(x.p.org || x.p.title)}</b> <span class="small" style="color:var(--ink-3)">${esc(L(...MK[x.p.country]))}</span></button></li>`).join("")}</ol>` : `<p class="small">${esc(L("Nothing to action yet.", "لا مهام بعد."))}</p>`}</section>
     <div class="mgrid">${st.filter((s) => s.open.length || s.deals.length).map(card).join("")}</div>
@@ -1038,9 +917,28 @@ function wayIn(p) {
 function wayBanner(list) {
   const w = list.filter((p) => wayIn(p));
   if (!w.length) return "";
-  return `<section class="panel waybar"><div class="wayh"><span class="key">🔑</span><div><b>${w.length} of ${list.length} opportunities have a way in</b><span class="small">A decision-maker named in the news, one of our contacts, or an intro already made. Start here.</span></div>
-      <button class="chipbtn" data-oway="1" aria-pressed="${!!S.oway}">${S.oway ? "Show all" : "Only these"}</button><a class="btn sm primary" href="#wayin">Open Way in →</a></div>
-    <div class="wayl">${w.slice(0, 12).map((p) => { const x = wayIn(p); return `<button class="wayi ${x.k}" data-osel="${esc(p.id)}"><b dir="auto">${esc(p.org || p.title)}</b><span dir="auto">${esc(x.label)}</span></button>`; }).join("")}</div></section>`;
+  return `<div class="waybar slim"><span class="key">🔑</span><b>${w.length} of ${list.length} have a way in:</b>
+    <span class="waynames">${w.slice(0, 6).map((p) => `<button class="linkbtn" data-osel="${esc(p.id)}" title="${esc(wayIn(p).label)}">${esc(p.org || p.title)}</button>`).join(", ")}${w.length > 6 ? ` +${w.length - 6}` : ""}</span>
+    <span class="wayact"><button class="chipbtn" data-oway="1" aria-pressed="${!!S.oway}">${S.oway ? "Show all" : "Only these"}</button><a class="btn sm primary" href="#wayin">Way in →</a></span></div>`;
+}
+/** What changed since this browser's last visit, or today's picture on a first visit. */
+function sinceStrip() {
+  const open = S.plays.filter(isOpen), fresh = open.filter(isNew), now = open.filter((p) => urgency(p) === 0), ways = open.filter((p) => wayIn(p)), lux = (S.luxury || []).filter((l) => S.lastVisit && l.updates?.[0]?.date && new Date(l.updates[0].date).getTime() > S.lastVisit);
+  const item = (n, l, href, tone) => `<a class="since-i ${tone || ""}" href="${href}"><b class="num">${n}</b><span>${esc(l)}</span></a>`;
+  return `<section class="panel since"><div class="label">${S.lastVisit ? `Since your last visit · ${esc(fmtDate(new Date(S.lastVisit)))}` : "Today at a glance"}</div>
+    <div class="since-row">${S.lastVisit ? item(fresh.length, "new opportunities", "#opportunities", fresh.length ? "good" : "") : item(open.length, "open opportunities", "#opportunities")}
+      ${item(now.length, "to act on today", "#opportunities", now.length ? "bad" : "")}${item(ways.length, "with a way in", "#wayin")}${S.lastVisit ? item(lux.length, "new UAE luxury moves", "#industries") : item((S.luxury || []).length, "UAE luxury accounts moving", "#industries")}</div>
+    ${fresh.length ? `<div class="since-new">New: ${fresh.slice(0, 6).map((p) => `<button class="linkbtn" data-gocountry="ALL" data-goopp="${esc(p.id)}">${esc(p.org || p.title)}</button>`).join(", ")}${fresh.length > 6 ? ` +${fresh.length - 6}` : ""}</div>` : ""}</section>`;
+}
+/** Team penetration funnel: every route logged in any account's plan. */
+function funnel() {
+  const all = S.plays.flatMap((p) => ((S.playState[p.id] || {}).paths || []).map((x) => ({ ...x, p })));
+  const st = (k) => all.filter((x) => x.st === k).length, accts = new Set(all.map((x) => x.p.id)).size;
+  const steps = [["Routes logged", all.length], ["Asked / sent", st("asked") + st("intro") + st("meeting")], ["Intros made", st("intro") + st("meeting")], ["Meetings booked", st("meeting")]];
+  const max = Math.max(1, steps[0][1]);
+  return `<section class="panel funnel"><div class="row" style="justify-content:space-between"><h2>Team penetration funnel</h2><span class="small">${accts} account${accts === 1 ? "" : "s"} being worked · from the plan's "+ Track" and the warm-path tracker</span></div>
+    <div class="fsteps">${steps.map(([l, n]) => `<div class="fstep"><span>${esc(l)}</span><div class="fbar2"><i style="width:${Math.round((n / max) * 100)}%"></i></div><b class="num">${n}</b></div>`).join("")}</div>
+    ${all.length ? "" : `<p class="small" style="color:var(--ink-3);margin:6px 0 0">Nothing tracked yet. Open any plan and press "+ Track" on a step — progress shows here for the whole team.</p>`}</section>`;
 }
 function oppList() {
   const q = (S.osearch || "").toLowerCase();
@@ -1054,21 +952,16 @@ function oppList() {
 function callList() {
   const calls = S.plays.filter(isOpen).sort(byUrgency).slice(0, 8);
   if (!calls.length) return "";
-  return `<section class="panel calllist"><div class="clhead"><h3>Today's call list</h3><span class="small">Most urgent first: closing bids, overdue follow-ups and fresh buying signals. Work it top to bottom; tick each touch in the account's sequence.</span><button class="btn sm" id="dlCalls">Download call list (CSV)</button></div>
+  return `<section class="panel calllist"><div class="clhead"><h3>Today's call list</h3><span class="small">Most urgent first: closing bids, overdue follow-ups and fresh buying signals. Work it top to bottom — each line is the next step of that account's plan.</span><button class="btn sm" id="dlCalls">Download call list (CSV)</button></div>
     <ol>${calls.map((p) => { const nt = nextTouch(p), wi = wayIn(p); return `<li>${wi ? `<span class="pill way ${wi.k}" title="${esc(wi.label)}">🔑</span> ` : ""}<span class="pill ${URG[urgency(p)][1]}">${URG[urgency(p)][0]}</span> <button class="linkbtn" data-osel="${esc(p.id)}"><b>${esc(p.org || p.title)}</b></button>${isNew(p) ? ` <span class="pill good">New</span>` : ""}${isDemand(p) ? ` <span class="pill bad">Buying now</span>` : ""}<span class="clnext ${nt.late ? "late" : ""}">${esc(nextAction(p))}</span></li>`; }).join("")}</ol></section>`;
 }
-/** Sequence, objections and similar accounts for one opportunity. */
+/** Objections and similar accounts for one opportunity. */
 function playbook(p, cs) {
-  const t = touchesOf(p), nt = nextTouch(p), start = t.research || t.email1;
-  const steps = CADENCE.map((c) => { const due = start ? new Date(new Date(start).getTime() + c.day * 864e5) : null; const isNext = !nt.done && nt.step.k === c.k;
-    return `<li class="${t[c.k] ? "done" : ""} ${isNext ? "next" : ""}"><label><input type="checkbox" data-touch="${c.k}" ${t[c.k] ? "checked" : ""}> <span>${esc(c.en)}</span></label><small>${t[c.k] ? "Done " + esc(fmtDate(t[c.k])) : due ? "Due " + esc(fmtDate(due)) : "Day " + c.day}</small></li>`; }).join("");
   const obj = (OBJECTIONS[cs[0].k] || OBJECTIONS.cs).map(([o, a]) => `<li><b>${esc(o)}</b><span>${esc(a)}</span></li>`).join("");
   const look = lookalikes(p);
-  return `<section class="ab playbook"><h3><span class="abn">4</span>Work the account</h3>
-    <div class="label">Outreach sequence — 7 touches in 14 days${nt.done ? "" : ` · next: ${esc(nextAction(p))}`}</div><ol class="seq">${steps}</ol>
+  return `<section class="ab playbook"><h3><span class="abn">5</span>Handle objections</h3>
     <div class="label">Likely objections — and what to say</div><ul class="objs">${obj}</ul>
-    ${look.length ? `<div class="label">Similar accounts — same sector and market, reuse this pitch</div><div class="looks">${look.map((l) => `<span class="look ${l.qualifies ? "q" : ""}" title="${esc(l.updates?.[0]?.title || "")}">${esc(l.name)}${l.qualifies ? " ✓" : ""}</span>`).join("")}</div>` : ""}
-    <p class="small" style="color:var(--ink-3)">Ticks are saved in this browser.</p></section>`;
+    ${look.length ? `<div class="label">Similar accounts — same sector and market, reuse this pitch</div><div class="looks">${look.map((l) => `<span class="look ${l.qualifies ? "q" : ""}" title="${esc(l.updates?.[0]?.title || "")}">${esc(l.name)}${l.qualifies ? " ✓" : ""}</span>`).join("")}</div>` : ""}</section>`;
 }
 function indChips() {
   return [{ k: "ALL", en: "All industries" }, ...IND].map((i) => { const n = i.k === "ALL" ? 0 : S.plays.filter((p) => isOpen(p) && i.is(p)).length; if (i.k !== "ALL" && !n && !i.featured) return "";
@@ -1098,28 +991,6 @@ function viewOpps() {
     <div class="olayout"><div class="panel olist">${rows || empty}</div>
       <section class="panel" aria-live="polite">${list.length ? oppDetail(S.plays.find((p) => p.id === S.osel)) : `<div class="empty">—</div>`}</section></div>`;
 }
-/* ---------- ACCOUNT BRIEF: why it qualifies · their business problem · what to contact them with ---------- */
-const PROBLEM = {
-  expansion: ["Growth is outpacing their operations. New locations, products and customers bring more calls, chats, orders and admin work — usually before the team to handle them is hired and trained.", "النمو يسبق جاهزية عملياتهم. المواقع والمنتجات والعملاء الجدد يجلبون مزيداً من المكالمات والمحادثات والطلبات والأعمال الإدارية، عادةً قبل توظيف الفريق وتدريبه.", "Longer waiting times, lost sales and a slower launch.", "انتظار أطول ومبيعات ضائعة وإطلاق أبطأ."],
-  regional_hq: ["They need to serve customers in a market where they have no team yet — in Arabic and English, to local expectations, from day one.", "يحتاجون إلى خدمة عملاء في سوق لا يملكون فيه فريقاً بعد، بالعربية والإنجليزية ووفق التوقعات المحلية، من اليوم الأول.", "A weak first impression and months lost to hiring.", "انطباع أول ضعيف وأشهر تضيع في التوظيف."],
-  cross_border: ["They are entering a new country without local customer-facing teams, language coverage or knowledge of local rules.", "يدخلون بلداً جديداً دون فرق محلية لخدمة العملاء أو تغطية لغوية أو معرفة بالمتطلبات المحلية.", "Slow adoption and complaints in the new market.", "تبنٍّ بطيء وشكاوى في السوق الجديد."],
-  funding: ["They have new money and targets to grow fast. Customer support, sales and back-office capacity become the bottleneck long before headcount catches up.", "لديهم تمويل جديد وأهداف نمو سريع، وتصبح طاقة الدعم والمبيعات والعمليات المساندة عائقاً قبل أن يلحق بها التوظيف.", "Growth targets missed and service quality slipping as volumes rise.", "تفويت أهداف النمو وتراجع جودة الخدمة مع ارتفاع الأحجام."],
-  mna: ["Two organisations are being merged. Customers, systems and service teams must be brought together without disruption — while staff are uncertain and attrition rises.", "يجري دمج جهتين، ويجب توحيد العملاء والأنظمة وفرق الخدمة دون تعطيل، في وقت يسود فيه القلق بين الموظفين وترتفع نسب الاستقالة.", "Customer churn and integration costs running over plan.", "خسارة عملاء وتجاوز تكاليف الدمج للخطة."],
-  leader_appointed: ["A new leader has to show results fast and will review how customer operations are run, what they cost and who supports them.", "على القائد الجديد إظهار نتائج سريعة، وسيراجع طريقة إدارة عمليات العملاء وتكلفتها والجهات الداعمة لها.", "A missed window: plans and partners are often set in the first 100 days.", "فرصة ضائعة: الخطط والشركاء يُحددون غالباً في أول 100 يوم."],
-  new_licence: ["They must launch a regulated service on a deadline, with onboarding, customer support, complaints handling and compliance ready on day one.", "عليهم إطلاق خدمة خاضعة للتنظيم في موعد محدد، مع جاهزية تسجيل العملاء والدعم ومعالجة الشكاوى والامتثال من اليوم الأول.", "A delayed launch or regulatory findings.", "تأخر الإطلاق أو ملاحظات من الجهة الرقابية."],
-  new_entity: ["A new organisation has to stand up customer service and operations quickly, often before permanent teams, processes and systems exist.", "على جهة جديدة تأسيس خدمة العملاء والعمليات بسرعة، وغالباً قبل وجود فرق وإجراءات وأنظمة دائمة.", "A slow, inconsistent start for its first customers.", "بداية بطيئة وغير متسقة لأول العملاء."],
-  gov_cx_programme: ["They have committed publicly to better, faster or AI-enabled services. Now they must deliver measurable results customers can feel.", "التزموا علناً بخدمات أفضل وأسرع أو مدعومة بالذكاء الاصطناعي، وعليهم الآن تحقيق نتائج ملموسة يشعر بها المتعاملون.", "A programme that is announced but not felt — and weak ratings.", "برنامج مُعلن لا يلمسه المتعاملون وتقييمات ضعيفة."],
-  service_ratings: ["Their service is being measured and published. Weak scores come from the front line: waiting times, unresolved requests, complaints.", "تُقاس خدماتهم وتُنشر نتائجها، والتقييمات الضعيفة مصدرها الخطوط الأمامية: الانتظار والطلبات غير المحلولة والشكاوى.", "Public pressure and a lower rating next round.", "ضغط علني وتقييم أدنى في الجولة القادمة."],
-  regulation: ["New rules change how they must serve, record and report on customers — on a fixed deadline, with penalties for missing it.", "متطلبات جديدة تغيّر طريقة خدمة العملاء وتوثيقها والإبلاغ عنها، بموعد نهائي وعقوبات عند التأخر.", "Fines, findings or rushed, expensive fixes.", "غرامات أو ملاحظات أو إصلاحات متسرعة ومكلفة."],
-  seasonal_peak: ["A short peak will multiply calls, chats, orders and returns for a few weeks — too short to hire for, too costly to miss.", "موسم ذروة قصير سيضاعف المكالمات والمحادثات والطلبات والمرتجعات لأسابيع، وهي مدة أقصر من أن يُوظَّف لها وأغلى من أن تُفوَّت.", "Abandoned calls and carts in their best sales weeks.", "مكالمات وسلال شراء متروكة في أفضل أسابيع المبيعات."],
-  complaints: ["Service problems have gone public. They need more trained capacity and a clear escalation path quickly, before reputation suffers further.", "أصبحت مشكلات الخدمة علنية، ويحتاجون بسرعة إلى طاقة مدربة إضافية ومسار تصعيد واضح قبل مزيد من الضرر للسمعة.", "Customer churn and regulator attention.", "خسارة عملاء واهتمام الجهات الرقابية."],
-  hiring_cs: ["They need customer-service capacity now and are trying to hire it — slow, costly and hard to scale back down.", "يحتاجون إلى طاقة لخدمة العملاء الآن ويحاولون توظيفها، وهو مسار بطيء ومكلف ويصعب تقليصه لاحقاً.", "Months of under-capacity and fixed costs that do not flex.", "أشهر من نقص الطاقة وتكاليف ثابتة لا تتغير مع الطلب."],
-  outsourcing: ["They have decided to move work to an outside provider and are choosing who, for what scope, and on what terms.", "قرروا نقل أعمال إلى مزود خارجي ويحددون الآن المزود والنطاق والشروط.", "If we are not on the shortlist now, the decision is made without us.", "إن لم نكن في القائمة المختصرة الآن، سيُتخذ القرار من دوننا."],
-  cc_transformation: ["They are changing how they serve customers — new channels, AI or a new operating model — while keeping today's service running.", "يغيّرون طريقة خدمة عملائهم بقنوات جديدة أو ذكاء اصطناعي أو نموذج تشغيل جديد، مع الحفاظ على سير الخدمة الحالية.", "Service dips during the change and costs that do not fall.", "تراجع الخدمة خلال التغيير وتكاليف لا تنخفض."],
-  tender: ["They have a defined requirement and budget, published as a tender.", "لديهم متطلبات وميزانية محددة نُشرت كمناقصة.", "If we do not bid, a competitor takes the contract.", "إن لم نقدّم عرضاً سيذهب العقد لمنافس."],
-  tender_award: ["A contract in our area was just awarded. Delivery, follow-on phases and support around it are still open.", "رُسي للتو عقد في مجالنا، وما زالت مراحل التنفيذ والمراحل اللاحقة والدعم المرتبط به مفتوحة.", "Follow-on work goes to whoever is already in the room.", "الأعمال اللاحقة تذهب لمن هو حاضر بالفعل."],
-  tender_renewal: ["Their current contract will come up for renewal. Requirements for the next one are being shaped now.", "سيحين موعد تجديد عقدهم الحالي، ومتطلبات العقد القادم تتشكل الآن.", "The next tender is written around the incumbent.", "تُكتب المناقصة القادمة على مقاس المزود الحالي."],
-};
 // One-line reason this account qualifies. {org} = account, {cp} = other party, {sc} = " (figure from the news)".
 const REASON = {
   mna: ["{org} is taking on {cp}{sc}. Bringing two sets of customers, systems and service teams together is work we do every day.", "تستحوذ {org} على {cp}{sc}. ودمج قاعدتي عملاء وأنظمة وفرق خدمة هو عملنا اليومي."],
@@ -1532,7 +1403,7 @@ function accessBrief(p, rcpt) {
       ${m.ik === "luxury" ? `<div><div class="label">Who really runs the brand here</div><p class="small">Many luxury brands in the UAE operate through a regional retail partner; others run their own subsidiary. Confirm which before prospecting — the partner's group CX or clienteling lead is often the buyer.</p></div>` : ""}
       <div style="grid-column:1/-1">${copyBox("txAsk", "Internal ask — paste in your team chat", tx.ask)}</div></div>`;
   const plist = m.paths.map((x, i) => `<li class="path"><div><b dir="auto">${esc(x.via)}</b><small dir="auto">${esc(x.how || "")}</small></div><select data-pathst="${i}" aria-label="Status">${PATH_STATUS.map(([k, l]) => `<option value="${k}" ${x.st === k ? "selected" : ""}>${l}</option>`).join("")}</select><button class="linkbtn" data-pathdel="${i}" aria-label="Remove">✕</button></li>`).join("");
-  return `<section class="ab access"><h3><span class="abn">5</span>Get to ${esc(m.r.name || "the buyer")}</h3>
+  return `<section class="ab access"><h3><span class="abn">4</span>Get to ${esc(m.r.name || "the buyer")}</h3>
     <p class="small" style="margin:0 0 10px;color:var(--ink-3)">A penetration plan for ${esc(m.org)}, built from this account's news, people and our own contacts. Pick who to target with "Target" or "Write to".</p>
     <div class="seg atabs">${[["plan", "Plan"], ["person", "The person"], ["find", "Where to find them"], ["conn", "Concentrix connections"]].map(([k, l]) => `<button data-atab="${k}" aria-pressed="${tab === k}">${l}</button>`).join("")}</div>
     <div class="abody">${tab === "plan" ? plan : tab === "person" ? person : tab === "find" ? find : conn}</div>
@@ -1581,9 +1452,9 @@ function oppDetail(p) {
     <div class="evbanner ${isDemand(p) ? "d" : "t"}"><b>${esc(isDemand(p) ? (p.evidence === "demand" ? L("Buying now", "يشترون الآن") : L("Buying now — confirmed by our team", "يشترون الآن — أكده فريقنا")) : L("Worth a call", "تستحق اتصالاً"))}</b> — ${esc(S.playState[p.id]?.promoted && p.evidence !== "demand" ? (S.playState[p.id].promotedNote || L("A conversation confirmed a need.", "أكد حديثٌ وجود حاجة.")) : L(p.evidenceWhy?.en || "", p.evidenceWhy?.ar))}${p.deadline ? ` <span class="pill bad">⏳ ${esc(L("Bids close", "آخر موعد"))} ${esc(fmtDate(p.deadline))}</span>` : ""}${p.followUp ? ` <span class="pill warn">↻ ${esc(fmtDate(p.followUp))}</span>` : ""}
       ${!isDemand(p) ? `<form class="promote" id="promoteForm"><input id="promoteNote" maxlength="160" placeholder="${esc(L("What did they confirm? e.g. 'COO wants 40 Arabic agents by Q2'", "ماذا أكدوا؟ مثال: 'يريد مدير العمليات 40 موظفاً بحلول الربع الثاني'"))}" aria-label="Confirmed need"><button class="btn primary sm">${esc(L("They confirmed a need → Buying now", "أكدوا الحاجة ← يشترون الآن"))}</button></form>` : S.playState[p.id]?.promoted && p.evidence !== "demand" ? `<button class="btn sm" data-oact="unpromote">${esc(L("Undo", "تراجع"))}</button>` : ""}</div>
     ${accountBrief(p, cs, kind)}
-    ${playbook(p, cs)}
     ${(p.related || []).length ? `<div><div class="label">${esc(L("More news on this logo", "أخبار أخرى عن هذه الجهة"))}</div><ul class="upd" style="margin-top:4px">${p.related.map((r) => { const u = safeUrl(r.url); return `<li><time>${esc(fmtDate(r.date).replace(/ \d{4}$/, ""))}</time><span dir="auto">${u ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(r.title)}</a>` : esc(r.title)}</span></li>`; }).join("")}</ul></div>` : ""}
     ${accessBrief(p, rcpt)}
+    ${playbook(p, cs)}
     <section class="pocs"><h3>${esc(L("Points of contact", "جهات الاتصال"))}</h3>
       ${named ? `<div class="label">${esc(L("Named in the news", "وردت أسماؤهم في الأخبار"))}</div><ul class="poclist">${named}</ul>` : ""}
       <div class="label">${esc(L("Roles we should reach", "أدوار ينبغي الوصول إليها"))}</div><ul class="poclist">${roles}</ul>
@@ -1842,60 +1713,6 @@ function viewExpected() {
 /* ---------------- LOGOS ---------------- */
 const initials = (n) => { const w = String(n).replace(/[^\p{L}\p{N} ]/gu, "").split(/\s+/).filter((x) => !/^(of|the|and|al|for)$/i.test(x)); return ((w[0]?.[0] || "") + (w[1]?.[0] || w[0]?.[1] || "")).toUpperCase(); };
 const dealFor = (name) => S.deals.find((d) => (d.org || "").toLowerCase() === String(name).toLowerCase() && (d.status || "open") === "open");
-function viewLogos() {
-  const m = S.meta || {};
-  const q = S.lsearch.trim().toLowerCase();
-  const list = S.logos.filter((l) => (S.lq === "all" || l.qualifies) && (S.lc === "ALL" || l.country === S.lc) && (!S.lintl || l.international)
-    && (!q || l.name.toLowerCase().includes(q) || (l.updates || []).some((u) => u.title.toLowerCase().includes(q))));
-  const bySector = {};
-  for (const l of list) (bySector[l.sector] ||= []).push(l);
-  const sectors = Object.keys(bySector).sort((a, b) => bySector[b].filter((x) => x.qualifies).length - bySector[a].filter((x) => x.qualifies).length || bySector[b].length - bySector[a].length);
-  const countries = ["ALL", ...new Set(S.logos.map((l) => l.country))];
-  const cBtns = countries.map((c) => `<button class="chipbtn" data-lc="${esc(c)}" aria-pressed="${S.lc === c}">${esc(c === "ALL" ? t("f_all") : L(...(COUNTRY[c] || [c])))}</button>`).join("");
-  const sections = sectors.map((sec) => {
-    const ls = bySector[sec], nq = ls.filter((x) => x.qualifies).length;
-    return `<section class="sector" aria-labelledby="s-${esc(sec)}"><div class="sector-h"><h2 id="s-${esc(sec)}">${esc(L(...(SECTOR[sec] || [sec])))}</h2><span>${ls.length} · ${nq} ${esc(t("l_q").toLowerCase())}</span></div>
-      <div class="lgrid">${ls.map(logoCard).join("")}</div></section>`;
-  }).join("");
-  const maxT = Math.max(1, ...S.trends.map((x) => x.count));
-  const trends = S.trends.map((tr) => `<div class="trend"><h3>${esc(L(tr.en, tr.ar))} <span>${tr.count}</span></h3>
-      <div class="meter" aria-hidden="true"><i style="width:${Math.round(tr.count / maxT * 100)}%"></i></div>
-      <div class="small">${esc(t("t_count", tr.count, tr.deliverable))}</div>
-      <div class="sell" style="margin-top:6px"><span style="background:none;border:0;padding:0;color:var(--brass);font-weight:600">${esc(t("t_sell"))}:</span>${tr.offers.map((k) => S.offers[k]).filter(Boolean).map((o) => `<span>${esc(L(o.en, o.ar).replace(/ \(.*\)$/, ""))}</span>`).join("")}</div>
-      <ul>${tr.items.slice(0, 2).map((it) => { const u = safeUrl(it.url); return `<li dir="auto">${u ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer" style="color:inherit">${esc(it.title)}</a>` : esc(it.title)} <span class="small">${esc((it.outlet || "").split(" —")[0])}</span></li>`; }).join("")}</ul>
-      ${tr.logos.length ? `<div class="chips">${tr.logos.map((n) => `<button data-lsearch="${esc(n)}" dir="auto">${esc(n)}</button>`).join("")}</div>` : ""}</div>`).join("");
-  return `<div class="logos-head"><div><h1>${esc(t("logos_h"))}</h1><p>${esc(t("logos_meta", S.logos.length, S.logos.filter((l) => l.qualifies).length, m.articles ?? "—", fmtDate(m.date)))}</p></div>
-      <div class="seg" role="group" aria-label="Show"><button data-lq="all" aria-pressed="${S.lq === "all"}">${esc(t("l_all"))}</button><button data-lq="q" aria-pressed="${S.lq === "q"}">${esc(t("l_qonly"))}</button></div></div>
-    <div class="lbar"><input type="search" id="lsearch" placeholder="${esc(t("l_search"))}" aria-label="${esc(t("l_search"))}" value="${esc(S.lsearch)}">${cBtns}<button class="chipbtn" id="lintl" aria-pressed="${S.lintl}">🌐 ${esc(t("intlOnly"))}</button></div>
-    <div class="logos-layout"><div>${sections || `<div class="panel empty">${esc(t("noLogos"))}</div>`}</div>
-      <aside class="panel trends" aria-labelledby="th"><div><h2 id="th" style="font-size:17px">${esc(t("trends_h"))}</h2><p class="small" style="margin:4px 0 0;color:var(--ink-3);font-size:12.5px">${esc(t("trends_sub"))}</p></div>${trends}</aside></div>
-    <p class="foot">Meridian · internal prototype for the CNX MET new-business team. A logo qualifies when we deliver in its country, it has a buying signal scoring 55+, and at least one Concentrix offer fits. Updates link to the original public article.</p>`;
-}
-function logoCard(l) {
-  const hue = SECTOR_HUE[l.sector] ?? 210, deal = dealFor(l.name);
-  const ups = l.updates || [];
-  const upd = (u) => { const url = safeUrl(u.url); return `<li><time datetime="${esc(u.date)}">${esc(fmtDate(u.date).replace(/ \d{4}$/, ""))}</time><span dir="auto">${url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(u.title)}</a>` : esc(u.title)} <span class="o">${esc((u.outlet || "").split(" —")[0])}${u.total ? " · " + u.total : ""}</span></span></li>`; };
-  const offers = (l.offers || []).map((k) => S.offers[k]).filter(Boolean);
-  return `<article class="panel logo ${l.qualifies ? "q" : ""}">
-    <div class="logo-top"><div class="mono" style="background:hsl(${hue} 45% 38%)" aria-hidden="true">${esc(initials(l.name))}</div>
-      <div style="min-width:0;flex:1"><b dir="auto">${esc(l.name)}</b><small>${esc(L(...(COUNTRY[l.country] || [l.country])))}${l.international ? " · 🌐 " + esc(t("l_intl")) : ""}</small></div>
-      <span class="pill ${l.qualifies ? "leader" : "mute"}">${esc(l.qualifies ? t("l_q") : t("l_w"))}</span></div>
-    <div class="checks"><span class="${l.checks?.delivery ? "ok" : ""}">${esc(t("c_delivery"))}</span><span class="${l.checks?.signal ? "ok" : ""}">${esc(t("c_signal"))}${l.maxScore ? " " + l.maxScore : ""}</span><span class="${l.checks?.sellable ? "ok" : ""}">${esc(t("c_offer"))}</span></div>
-    ${offers.length ? `<div><div class="label">${esc(t("sell"))}</div><div class="sell" style="margin-top:4px">${offers.map((o) => `<span>${esc(L(o.en, o.ar))}</span>`).join("")}</div></div>` : ""}
-    <div><div class="label">${esc(t("updates"))}</div><ul class="upd" style="margin-top:4px">${ups.slice(0, 2).map(upd).join("")}</ul>
-      ${ups.length > 2 ? `<details style="margin-top:4px"><summary class="o" style="cursor:pointer;font-size:12px;color:var(--sea)">${esc(t("more", ups.length - 2))}</summary><ul class="upd" style="margin-top:6px">${ups.slice(2).map(upd).join("")}</ul></details>` : ""}</div>
-    <div class="logo-act">${l.playIds?.length ? `<button class="btn" data-openplay="${esc(l.playIds[0])}">${esc(t("openPlay"))}</button>` : ""}
-      ${deal ? `<button class="btn" data-opendeal2="${esc(deal.id)}"><span class="pill good" style="padding:0 6px">✓</span> ${esc(t("inPipe"))} · ${esc(L(stageOf(deal.stage).en, stageOf(deal.stage).ar))}</button>` : `<button class="btn ${l.qualifies ? "primary" : ""}" data-addlogo="${esc(l.id)}">+ ${esc(t("addPipe"))}</button>`}</div>
-  </article>`;
-}
-async function addLogoDeal(id) {
-  const l = S.logos.find((x) => x.id === id); if (!l || dealFor(l.name)) return;
-  const play = l.playIds?.length ? S.plays.find((p) => p.id === l.playIds[0]) : null;
-  const dealId = await addDeal({ title: `${l.name} — ${play ? L(...(TYPES[play.type] || [play.type])) : "new logo"}`, org: l.name, valueUsd: play ? Math.round(((play.low || 0) + (play.high || 0)) / 2) : 0, stage: "identified", source: "meridian", playId: play?.id || null,
-    event: (l.updates?.[0]?.title || "").slice(0, 200), nextStep: "First outreach", nextDate: addDays(3), closeDate: addDays(120), history0: "Added from Logos: " + (l.updates?.[0]?.title || l.name).slice(0, 120) });
-  if (play && dealId) await savePlayState(play.id, { status: "accepted", dealId, by: S.me?.id || null, at: new Date().toISOString() });
-  toast("✓ " + t("inPipe")); render();
-}
 
 /* ---------------- INDUSTRIES ---------------- */
 // Each industry: how accounts are matched, and a playbook. Regulators and market programmes are public, well-known bodies; no figures are invented.
@@ -2077,6 +1894,7 @@ function viewWayIn() {
   const kp = (l, v, sub, tone) => `<div class="panel kpi"><div class="label">${esc(l)}</div><div class="v" style="${tone ? `color:var(--${tone})` : ""}">${v}</div><div class="s">${sub}</div></div>`;
   return `<div class="pagehead"><div><h1>🔑 Way in</h1><p>Every open opportunity ranked by how well we can reach the buyer. Meridian rebuilds a public relationship map for each account every morning from the news — who they work with, executives they appear with, technology partners and events — and links it to the people and accounts we already know.</p></div></div>
     <div class="kpis">${kp("Warm — we know someone", n[0], "our contact, intro or meeting", "good")}${kp("Bridge or intro", n[1], "someone we know works with them", "")}${kp("Named in the news", n[2], "decision-maker identified", "")}${kp("Public relationships", n[3], "partners, executives, vendors, events", "")}${kp("No signal yet", n[4], "find the champion", "bad")}${kp("Team network", S.contacts.length, `people across ${Object.keys(net).length} organisations`, "")}</div>
+    ${funnel()}
     ${group(0, "Warm — call this week", "We already know someone here. Use it before anyone else gets in.")}
     ${group(1, "Bridge — ask for the intro", "Someone we know (a contact, or an account in our pipeline) works with them, or a mutual connection can introduce us.")}
     ${group(2, "Named decision-maker — work the plan", "We have a name from the news. Follow the route below; the full 3-week plan is one click away.")}
@@ -2212,23 +2030,6 @@ function briefData() {
   ];
   return { f, plays, risks, moves, head: S.briefOverride?.[S.lang]?.head || head, decide: S.briefOverride?.[S.lang]?.decide || decide, pct };
 }
-function weekStart() { const d = new Date(); const diff = (d.getDay() + 6) % 7; d.setDate(d.getDate() - diff); return d; }
-function viewBrief() {
-  const b = briefData();
-  const figs = [[t("k_real"), money(b.f.real)], [t("k_target"), b.f.target ? money(b.f.target) : "—"], [t("k_open"), money(b.f.pipe)], [t("k_cov"), b.f.coverage != null ? b.f.coverage.toFixed(1) + "×" : "—"]];
-  return `<article class="panel brief" id="briefDoc">
-    <div class="masthead"><div><div class="label">Meridian · ${esc(t("brief_week", fmtDate(weekStart())))}</div><h1>${esc(t("brief_h"))}</h1></div>
-      <div class="row">${S.sample ? `<button class="btn brass" id="polish">${esc(t("polish"))}</button>` : ""}${S.downloads ? `<button class="btn" id="dlBrief">${esc(t("dlBrief"))}</button>` : ""}</div></div>
-    <section><div class="label">${esc(t("headline"))}</div><ol class="head">${b.head.map((h) => `<li>${esc(h)}</li>`).join("")}</ol></section>
-    <div class="figs">${figs.map(([l, v]) => `<div class="fig"><div class="label">${esc(l)}</div><div class="v">${esc(v)}</div></div>`).join("")}</div>
-    <div class="two">
-      <section><div class="label">${esc(t("topPlays"))}</div><ol style="padding-inline-start:20px">${b.plays.map((p) => `<li><a href="#radar" data-goto="${esc(p.id)}" style="color:inherit" dir="auto">${esc(p.title)}</a><div style="font-size:12.5px;color:var(--brass)">${esc(angle(p))}</div> <span class="num" style="color:var(--ink-3);font-size:12px">${p.total}</span></li>`).join("") || "<li>—</li>"}</ol></section>
-      <section><div class="label">${esc(t("atRisk"))}</div><ol style="padding-inline-start:20px">${b.risks.map((x) => `<li><b>${esc(x.d.title)}</b> <span class="num" style="font-size:12px">${money(x.d.valueUsd)}</span><div style="font-size:12.5px;color:var(--${x.h.status === "at_risk" ? "bad" : "warn"})">${esc(x.h.reasons.slice(0, 2).join(" · "))}</div></li>`).join("") || "<li>—</li>"}</ol></section>
-    </div>
-    <section><div class="label">${esc(t("moves"))}</div><ul style="padding-inline-start:20px">${b.moves.map((p) => { const s = p.sources?.[0]; const u = s && safeUrl(s.url); return `<li>${esc(p.title)} ${u ? `<a class="cite" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(s.outlet.split(" —")[0])}</a>` : ""}</li>`; }).join("") || "<li>—</li>"}</ul></section>
-    <section class="decide"><div class="label">${esc(t("decide"))} · ${esc(t("sug"))}</div><ol style="padding-inline-start:20px;font-size:15.5px;margin-bottom:0">${b.decide.map((d) => `<li>${esc(d)}</li>`).join("")}</ol></section>
-  </article>`;
-}
 
 /* ---------------- SIZER ---------------- */
 function erlangC(n, a) { if (n <= a) return 1; let b = 1; for (let k = 1; k <= n; k++) b = (a * b) / (k + a * b); return b / (1 - (a / n) * (1 - b)); }
@@ -2244,19 +2045,6 @@ function sizeCalc() {
   const fte = [Math.max(1, Math.round(base * 0.8)), Math.max(1, Math.round(base * 1.1))];
   const seats = [Math.max(1, Math.round(fte[0] / Math.max(1, cov) * 1.05)), Math.max(1, Math.round(fte[1] / Math.max(1, cov) * 1.1))];
   const r = RATES[SZ.rate]; return { fte, seats, val: [seats[0] * r[0] * 12, seats[1] * r[1] * 12], voiceA, digA };
-}
-function viewSizer() {
-  const r = sizeCalc();
-  const sl = (k, label, min, max, step) => `<div class="slider"><label for="sz_${k}">${esc(label)}</label><output class="num" id="o_${k}">${new Intl.NumberFormat("en").format(SZ[k])}</output><input type="range" id="sz_${k}" data-sz="${k}" min="${min}" max="${max}" step="${step}" value="${SZ[k]}"></div>`;
-  const opts = S.deals.filter((d) => (d.status || "open") === "open").map((d) => `<option value="${esc(d.id)}">${esc(d.title)}</option>`).join("");
-  return `<div class="sizer"><section class="panel card"><h1 style="font-size:24px">${esc(t("sizer_h"))}</h1><p style="margin:0;color:var(--ink-3)">${esc(t("sizer_sub"))}</p>
-    ${sl("vol", t("volume"), 2000, 400000, 1000)}${sl("voice", t("voice"), 0, 100, 5)}${sl("aht", t("aht"), 60, 900, 10)}${sl("hours", t("hours"), 6, 24, 1)}${sl("days", t("days"), 5, 7, 1)}${sl("sl", t("sl"), 60, 95, 5)}${sl("shrink", t("shrink"), 15, 45, 1)}${sl("langs", t("langs"), 1, 5, 1)}
-    <label class="field"><span class="label">${esc(t("rate"))}</span><select id="szRate">${Object.entries(RATES).map(([c, v]) => `<option value="${c}" ${SZ.rate === c ? "selected" : ""}>${esc(L(...COUNTRY[c]))} · ${v[0]}–${v[1]}</option>`).join("")}</select></label></section>
-    <section class="panel card" aria-live="polite"><div class="label">${esc(t("fte"))}</div><div class="big" id="szFte">${r.fte[0]}–${r.fte[1]}</div>
-      <div class="label">${esc(t("seats"))}</div><div class="big" id="szSeats" style="font-size:28px">${r.seats[0]}–${r.seats[1]}</div>
-      <div class="label">${esc(t("annual"))}</div><div class="big" id="szVal" style="font-size:28px;color:var(--brass)">${money(r.val[0])} – ${money(r.val[1]).replace(/^\w+ /, "")}</div>
-      <p style="font-size:12.5px;color:var(--ink-3);margin:0" id="szDet">Erlang C at busy hour (1.3× average): ${r.voiceA} voice + ${r.digA} digital agents on shift; coverage ${(SZ.hours * SZ.days / 40).toFixed(2)}×, shrinkage ${SZ.shrink}%. Rate cards are placeholders until Admin enters approved ranges.</p>
-      ${opts ? `<div class="row"><select id="szDeal" class="btn" aria-label="Deal">${opts}</select><button class="btn primary" id="szApply">${esc(t("applyTo"))}</button></div>` : ""}</section></div>`;
 }
 
 /* ---------------- interactions ---------------- */
@@ -2293,8 +2081,6 @@ function bind() {
   m.querySelectorAll("[data-lsearch]").forEach((b) => (b.onclick = () => { S.lsearch = b.dataset.lsearch; S.lq = "all"; render(); scrollTo({ top: 0, behavior: "smooth" }); }));
   const ls = $("#lsearch"); if (ls) ls.oninput = () => { S.lsearch = ls.value; const pos = ls.selectionStart; render(); const n = $("#lsearch"); n.focus(); n.setSelectionRange(pos, pos); };
   const li = $("#lintl"); if (li) li.onclick = () => { S.lintl = !S.lintl; render(); };
-  m.querySelectorAll("[data-openplay]").forEach((b) => (b.onclick = () => { S.sel = b.dataset.openplay; S.filter = "all"; location.hash = "radar"; }));
-  m.querySelectorAll("[data-addlogo]").forEach((b) => (b.onclick = () => addLogoDeal(b.dataset.addlogo)));
   m.querySelectorAll("[data-opendeal2]").forEach((b) => (b.onclick = () => { location.hash = "pipeline"; setTimeout(() => openDeal(b.dataset.opendeal2), 50); }));
   m.querySelectorAll("[data-gocountry]").forEach((b) => (b.onclick = () => { S.ocountry = b.dataset.gocountry; S.ocat = b.dataset.gocat || "ALL"; if (b.dataset.goopp) S.osel = b.dataset.goopp; if (b.dataset.goev) S.oev = b.dataset.goev; S.oshow = "open"; location.hash = "opportunities"; render(); }));
   m.querySelectorAll("[data-ocountry]").forEach((b) => (b.onclick = () => { S.ocountry = b.dataset.ocountry; render(); }));
@@ -2420,13 +2206,12 @@ async function downloadBrief() {
 addEventListener("keydown", (e) => {
   if (e.target.closest("input,textarea,select") || e.metaKey || e.ctrlKey || e.altKey) return;
   if (e.key === "Escape") return closeLayer();
-  if (S.view !== "radar") return;
-  const k = e.key.toLowerCase();
-  if (k === "j") next(1); else if (k === "k") next(-1);
-  else if (k === "a" && playStatus(S.plays.find((p) => p.id === S.sel) || {}) === "new") act("accept");
-  else if (k === "s") act("snooze"); else if (k === "c") copyOut();
+  // j / k move through the opportunity list.
+  if (S.view !== "opportunities") return;
+  const k = e.key.toLowerCase(), list = oppList(), i = list.findIndex((p) => p.id === S.osel);
+  if (k === "j" || k === "k") { const n = list[Math.max(0, Math.min(list.length - 1, i + (k === "j" ? 1 : -1)))]; if (n) { S.osel = n.id; S.oto = "r0"; S.ocatEmail = null; render(); $(".olist .orow.sel")?.scrollIntoView({ block: "nearest" }); } }
 });
-function route() { const h = location.hash.slice(1); S.view = h === "expected" ? "pipeline" : ["markets", "industries", "wayin", "opportunities", "pipeline", "logos", "radar", "brief", "sizer"].includes(h) ? h : "markets"; document.querySelectorAll(".more").forEach((d) => d.removeAttribute("open")); closeLayer(); render(); scrollTo(0, 0); }
+function route() { const h = location.hash.slice(1); S.view = h === "expected" ? "pipeline" : ["markets", "industries", "wayin", "opportunities", "pipeline"].includes(h) ? h : "markets"; document.querySelectorAll(".more").forEach((d) => d.removeAttribute("open")); closeLayer(); render(); scrollTo(0, 0); }
 addEventListener("hashchange", route);
 { const lb = $("#langBtn"); if (lb) lb.remove(); }
 
